@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "ceiling_fan",
+   "diff": "ceiling_fan_diff_1k.jpg",
+   "nor": "ceiling_fan_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.465,
+  0.516,
+  1.465
+ ]
+}

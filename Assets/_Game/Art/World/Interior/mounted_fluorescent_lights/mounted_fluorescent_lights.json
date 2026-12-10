@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "mounted_fluorescent_lights",
+   "diff": "mounted_fluorescent_lights_diff_1k.jpg",
+   "nor": "mounted_fluorescent_lights_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "mounted_fluorescent_lights_glass",
+   "diff": "mounted_fluorescent_lights_diff_1k.jpg",
+   "nor": "mounted_fluorescent_lights_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.912,
+  0.035,
+  0.04
+ ]
+}

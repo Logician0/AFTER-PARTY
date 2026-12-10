@@ -28,6 +28,7 @@ namespace Game.EditorTools.World
         {
             s_Plan = plan;
             AssetDatabase.DeleteAsset(k_MeshFolder);
+            InteriorProps.Reset(); // rebuild the prop prefabs from their slimmed models once per world build
             var root = new GameObject("Locations").transform;
             int total = 0;
             foreach (Location l in plan.Locations)

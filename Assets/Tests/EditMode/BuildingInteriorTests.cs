@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.EditorTools.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,7 +7,8 @@ namespace Game.Tests.EditMode
 {
     /// <summary>
     /// Enterable buildings (D-127): a player sized capsule (0.35 m radius, 1.8 m tall, 0.35 m step) fits through the
-    /// front doorway, the stairs climb a storey in steps it can take with headroom, and furniture keeps both clear.
+    /// front doorway and every partition doorway, the stairs climb a storey in steps it can take with headroom, and
+    /// furniture and props keep all of them clear.
     /// </summary>
     public class BuildingInteriorTests
     {
@@ -19,6 +21,8 @@ namespace Game.Tests.EditMode
             if (m_Building != null) Object.DestroyImmediate(m_Building);
         }
 
+        List<Vector3> m_Doorways;
+
         Interior Build(float width, float depth, int floors, float floorHeight, RoomKind kind)
         {
             var kit = new BuildingKit();
@@ -29,9 +33,10 @@ namespace Game.Tests.EditMode
                 GroundDoor = true, Inside = Furniture.WallFinish(kind), Floor = Furniture.FloorFinish(kind),
             };
             Interior interior = kit.Block(width, depth, f, BuildingKit.Roof.Hip, BuildingMaterials.ClayTiles);
-            Furniture.Furnish(kit, interior, kind, new System.Random(7));
+            m_Doorways = Furniture.Furnish(kit, interior, kind, new System.Random(7));
             m_Building = new GameObject("Test Building");
             m_Building.AddComponent<MeshCollider>().sharedMesh = kit.ToMesh("Test Building");
+            kit.PlaceProps(m_Building.transform);
             Physics.SyncTransforms();
             return interior;
         }
@@ -75,6 +80,18 @@ namespace Game.Tests.EditMode
                 }
                 Assert.AreEqual((k + 1) * floorHeight, previous, 0.05f, $"storey {k}: flight does not reach the floor above");
             }
+        }
+
+        [TestCase(12f, 10f, 2, 3.1f, RoomKind.House)]
+        [TestCase(44f, 22f, 4, 3.6f, RoomKind.Ward)]
+        [TestCase(30f, 16f, 3, 3.4f, RoomKind.Office)]
+        public void PartitionDoorwaysAreClear(float width, float depth, int floors, float floorHeight, RoomKind kind)
+        {
+            Build(width, depth, floors, floorHeight, kind);
+            Assert.IsNotEmpty(m_Doorways, "no back rooms");
+            foreach (Vector3 d in m_Doorways)
+                for (float z = d.z - 1f; z <= d.z + 1f; z += 0.2f)
+                    Assert.IsTrue(CapsuleFree(new Vector3(d.x, d.y + 0.03f, z)), $"doorway at x {d.x:F2}, y {d.y:F2} blocked at z {z:F2}");
         }
     }
 }

@@ -41,3 +41,49 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Distressed Painted Planks (`distressed_painted_planks`) | https://polyhaven.com/a/distressed_painted_planks | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |
 | Brown Planks 05 (`brown_planks_05`) | https://polyhaven.com/a/brown_planks_05 | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |
 | Rusty Metal 02 (`rusty_metal_02`) | https://polyhaven.com/a/rusty_metal_02 | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |
+| Laminate Floor 02 (`laminate_floor_02`) | https://polyhaven.com/a/laminate_floor_02 | Dario Barresi, Charlotte Baglioni | CC0 | none required | 2026-12-11 | building interiors |
+| Floor Tiles 06 (`floor_tiles_06`) | https://polyhaven.com/a/floor_tiles_06 | Rob Tuytel | CC0 | none required | 2026-12-11 | building interiors |
+| Wood Floor Worn (`wood_floor_worn`) | https://polyhaven.com/a/wood_floor_worn | Dimitrios Savva | CC0 | none required | 2026-12-11 | building interiors |
+| Worn Concrete Floor (`worn_concrete_floor`) | https://polyhaven.com/a/worn_concrete_floor | Dimitrios Savva | CC0 | none required | 2026-12-11 | building interiors |
+| Old Linoleum Flooring 01 (`old_linoleum_flooring_01`) | https://polyhaven.com/a/old_linoleum_flooring_01 | Charlotte Baglioni | CC0 | none required | 2026-12-11 | building interiors |
+| White Plaster 02 (`white_plaster_02`) | https://polyhaven.com/a/white_plaster_02 | Rob Tuytel | CC0 | none required | 2026-12-11 | building interiors |
+| Sofa 01 (`Sofa_01`) | https://polyhaven.com/a/Sofa_01 | Kirill Sannikov | CC0 | none required | 2026-12-11 | building interiors |
+| Sofa 02 (`sofa_02`) | https://polyhaven.com/a/sofa_02 | Kirill Sannikov | CC0 | none required | 2026-12-11 | building interiors |
+| Arm Chair 01 (`ArmChair_01`) | https://polyhaven.com/a/ArmChair_01 | Kirill Sannikov | CC0 | none required | 2026-12-11 | building interiors |
+| Coffee Table 01 (`CoffeeTable_01`) | https://polyhaven.com/a/CoffeeTable_01 | Fernando Quinn | CC0 | none required | 2026-12-11 | building interiors |
+| Wooden Table 02 (`wooden_table_02`) | https://polyhaven.com/a/wooden_table_02 | Serhii Khromov | CC0 | none required | 2026-12-11 | building interiors |
+| Wooden Chair 01 (`WoodenChair_01`) | https://polyhaven.com/a/WoodenChair_01 | Jake Mobley | CC0 | none required | 2026-12-11 | building interiors |
+| Drawer Cabinet (`drawer_cabinet`) | https://polyhaven.com/a/drawer_cabinet | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| Painted Wooden Cabinet (`painted_wooden_cabinet`) | https://polyhaven.com/a/painted_wooden_cabinet | Kirill Sannikov | CC0 | none required | 2026-12-11 | building interiors |
+| Painted Wooden Nightstand (`painted_wooden_nightstand`) | https://polyhaven.com/a/painted_wooden_nightstand | Kirill Sannikov | CC0 | none required | 2026-12-11 | building interiors |
+| Television 01 (`Television_01`) | https://polyhaven.com/a/Television_01 | Gabriel Radić | CC0 | none required | 2026-12-11 | building interiors |
+| Potted Plant 01 (`potted_plant_01`) | https://polyhaven.com/a/potted_plant_01 | Rico Cilliers | CC0 | none required | 2026-12-11 | building interiors |
+| Potted Plant 02 (`potted_plant_02`) | https://polyhaven.com/a/potted_plant_02 | Rico Cilliers | CC0 | none required | 2026-12-11 | building interiors |
+| Wooden Bookshelf Worn (`wooden_bookshelf_worn`) | https://polyhaven.com/a/wooden_bookshelf_worn | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| Metal Office Desk (`metal_office_desk`) | https://polyhaven.com/a/metal_office_desk | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| School Chair 01 (`SchoolChair_01`) | https://polyhaven.com/a/SchoolChair_01 | Ethan Place | CC0 | none required | 2026-12-11 | building interiors |
+| Modern Arm Chair 01 (`modern_arm_chair_01`) | https://polyhaven.com/a/modern_arm_chair_01 | Vibrant Nordic | CC0 | none required | 2026-12-11 | building interiors |
+| Classic Laptop (`classic_laptop`) | https://polyhaven.com/a/classic_laptop | Arrangemonk | CC0 | none required | 2026-12-11 | building interiors |
+| Steel Frame Shelves 01 (`steel_frame_shelves_01`) | https://polyhaven.com/a/steel_frame_shelves_01 | James Ray Cock | CC0 | none required | 2026-12-11 | building interiors |
+| Cash Register 01 (`CashRegister_01`) | https://polyhaven.com/a/CashRegister_01 | Joe Seabuhr | CC0 | none required | 2026-12-11 | building interiors |
+| Cardboard Box 01 (`cardboard_box_01`) | https://polyhaven.com/a/cardboard_box_01 | Rahul Chaudhary | CC0 | none required | 2026-12-11 | building interiors |
+| Plastic Crate 01 (`plastic_crate_01`) | https://polyhaven.com/a/plastic_crate_01 | PierreB3D | CC0 | none required | 2026-12-11 | building interiors |
+| Worn Metal Rack (`worn_metal_rack`) | https://polyhaven.com/a/worn_metal_rack | Luca B | CC0 | none required | 2026-12-11 | building interiors |
+| Wooden Crate 01 (`wooden_crate_01`) | https://polyhaven.com/a/wooden_crate_01 | James Ray Cock | CC0 | none required | 2026-12-11 | building interiors |
+| Barrel_01 (`Barrel_01`) | https://polyhaven.com/a/Barrel_01 | Jorge Camacho | CC0 | none required | 2026-12-11 | building interiors |
+| Metal Tool Chest (`metal_tool_chest`) | https://polyhaven.com/a/metal_tool_chest | Yann Kervran, John Hutcheson | CC0 | none required | 2026-12-11 | building interiors |
+| Old Tyre (`old_tyre`) | https://polyhaven.com/a/old_tyre | MP | CC0 | none required | 2026-12-11 | building interiors |
+| Bar Chair Round 01 (`bar_chair_round_01`) | https://polyhaven.com/a/bar_chair_round_01 | Dairon Sanchez | CC0 | none required | 2026-12-11 | building interiors |
+| Round Wooden Table 01 (`round_wooden_table_01`) | https://polyhaven.com/a/round_wooden_table_01 | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| Plastic Monobloc Chair 01 (`plastic_monobloc_chair_01`) | https://polyhaven.com/a/plastic_monobloc_chair_01 | Kuutti Siitonen | CC0 | none required | 2026-12-11 | building interiors |
+| Wheelchair 01 (`wheelchair_01`) | https://polyhaven.com/a/wheelchair_01 | Garreth Dean | CC0 | none required | 2026-12-11 | building interiors |
+| Medical Box (`medical_box`) | https://polyhaven.com/a/medical_box | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| Metal Trash Can (`metal_trash_can`) | https://polyhaven.com/a/metal_trash_can | GurJas Studios | CC0 | none required | 2026-12-11 | building interiors |
+| Industrial Microscope (`industrial_microscope`) | https://polyhaven.com/a/industrial_microscope | Lukas Walzer | CC0 | none required | 2026-12-11 | building interiors |
+| Mounted Fluorescent Lights (`mounted_fluorescent_lights`) | https://polyhaven.com/a/mounted_fluorescent_lights | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| Modern Ceiling Lamp 01 (`modern_ceiling_lamp_01`) | https://polyhaven.com/a/modern_ceiling_lamp_01 | James Ray Cock | CC0 | none required | 2026-12-11 | building interiors |
+| Ceiling Fan (`ceiling_fan`) | https://polyhaven.com/a/ceiling_fan | Ulan Cabanilla | CC0 | none required | 2026-12-11 | building interiors |
+| Korean Fire Extinguisher 01 (`korean_fire_extinguisher_01`) | https://polyhaven.com/a/korean_fire_extinguisher_01 | UM JOORIN | CC0 | none required | 2026-12-11 | building interiors |
+| Hanging Picture Frame 01 (`hanging_picture_frame_01`) | https://polyhaven.com/a/hanging_picture_frame_01 | James Ray Cock | CC0 | none required | 2026-12-11 | building interiors |
+| Wall Clock (`wall_clock`) | https://polyhaven.com/a/wall_clock | PierreB3D | CC0 | none required | 2026-12-11 | building interiors |
+| Vintage Microwave (`vintage_microwave`) | https://polyhaven.com/a/vintage_microwave | Adam Nekola | CC0 | none required | 2026-12-11 | building interiors |

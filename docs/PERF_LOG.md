@@ -26,3 +26,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Building interiors (Mac, batch tools)
 * 88 enterable buildings with floors, stairs and furniture; mesh colliders on those. Building meshes 118 MB of assets (was 18 MB; largest: Island Plaza mall 14.8 MB, Grand Hotel 13 MB). Mac build 228.2 MB (was 208.9).
 * Interiors are lit by ambient light only (no probes or baked GI yet). Frame time not measured: needs a run on the target PC (OWNER_TODO).
+
+## 2026-12-11 Interior lighting and detail (Mac, batch tools)
+* Building meshes 76 MB (was 118: glass split out, goods merged); interior models and maps 40 MB; probe volume data 39 MB (debug support data deleted after the bake); reflection probes 64 px per building. 6,293 prop instances (static, instanced materials, LOD cull). Bake: about 75 s on the Mac GPU lightmapper.
+* Frame time not measured: needs a run on the target PC (OWNER_TODO).

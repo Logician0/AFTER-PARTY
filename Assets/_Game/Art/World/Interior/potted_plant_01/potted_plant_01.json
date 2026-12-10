@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "potted_plant_01_pot",
+   "diff": "potted_plant_01_pot_diff_1k.jpg",
+   "nor": "potted_plant_01_pot_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "potted_plant_01_leaves",
+   "diff": "potted_plant_01_leaves_diff_1k.jpg",
+   "nor": "potted_plant_01_leaves_nor_gl_1k.jpg",
+   "alpha": "potted_plant_01_leaves_diff_alpha_1k.png",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.586,
+  1.351,
+  0.628
+ ]
+}

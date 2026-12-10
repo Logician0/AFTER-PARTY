@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "CashRegister_01",
+   "diff": "CashRegister_01_diff_1k.jpg",
+   "nor": "CashRegister_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "CashRegister_01_glass",
+   "diff": "CashRegister_01_glass_diff_1k.jpg",
+   "nor": "CashRegister_01_glass_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.599,
+  0.621,
+  0.619
+ ]
+}

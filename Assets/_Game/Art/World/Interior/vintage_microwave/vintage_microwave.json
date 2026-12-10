@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "vintage_microwave",
+   "diff": "vintage_microwave_diff_1k.jpg",
+   "nor": "vintage_microwave_nor_gl_1k.jpg",
+   "alpha": "vintage_microwave_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "vintage_microwave_glass",
+   "diff": "vintage_microwave_diff_1k.jpg",
+   "nor": "vintage_microwave_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  1.073,
+  0.526,
+  0.746
+ ]
+}

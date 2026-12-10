@@ -72,11 +72,16 @@
 * 88 location buildings can be entered: open doorways, floors, ceilings, stairs between storeys with railings, see-through windows and furniture for each kind of building (homes, hotel, shops, mall, hospital wards, offices, lab, warehouses, church, barracks, bars, barn, garages). Walls, stairs and furniture collide.
 * Tests: `BuildingInteriorTests` walk a player sized capsule in through the door and up every storey. EditMode 69/69, PlayMode 22/22. Mac build 228.2 MB, smoke capture 1748 materials, 0 broken. Shots: `tools/unity.sh interior-shots` (`docs/screenshots/interior_*`).
 
+## Milestone 6f (2026-12-11): interior lighting and detail (D-128)
+* Baked interior light: probe volumes give bounce light and occlusion in every enterable building, reflection probes per building, exposure lifts indoors. Run `tools/unity.sh bake-island` after `tools/unity.sh world`.
+* Homes, hotel floors, offices and wards have back rooms with framed doorways and open doors; skirting boards, pictures, clocks; ceiling lamps, fans and strip lights; textured floors and plaster walls. 40 CC0 Poly Haven models (sofas, chairs, tables, desks, shelves, cabinets, TVs, plants, crates, barrels, tyres, microscopes, wheelchairs and more), 6,293 placed.
+* Tests: `PartitionDoorwaysAreClear` added. EditMode 72/72, PlayMode 22/22. Shots: `docs/screenshots/interiors_contact.jpg`.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
 ## Next
 1. Outdoor zombies on the island.
-2. Interior lighting, partitions, loot points and street props (B-021), characters from the character sheets.
+2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).

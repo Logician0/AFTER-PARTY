@@ -4,7 +4,7 @@
 Poly Haven (https://polyhaven.com, CC0): terrain textures at 2k (diffuse, OpenGL normal) and models as
 glTF at 1k with their maps. ambientCG (https://ambientcg.com, CC0): grass atlases. Files are checked by MD5
 where the source gives one and skipped when already present. Prints license rows for docs/ASSET_LICENSES.md.
-Usage: python3 tools/fetch_assets.py [--licenses [--buildings]]
+Usage: python3 tools/fetch_assets.py [--licenses [--buildings | --interiors | --skies]]
 """
 import hashlib
 import json
@@ -31,6 +31,20 @@ MODELS = [
     "rock_07", "rock_09", "stone_01", "boulder_01", "rock_face_01", "rock_face_02",
 ]
 AMBIENTCG = ["Foliage001"]
+# Interiors (D-128): furniture, fixtures and props as glTF at 1k, and floor finishes at 1k.
+INTERIOR_MODELS = [
+    "Sofa_01", "sofa_02", "ArmChair_01", "CoffeeTable_01", "wooden_table_02", "WoodenChair_01", "drawer_cabinet",
+    "painted_wooden_cabinet", "painted_wooden_nightstand", "Television_01", "potted_plant_01", "potted_plant_02",
+    "wooden_bookshelf_worn", "metal_office_desk", "SchoolChair_01", "modern_arm_chair_01", "classic_laptop",
+    "steel_frame_shelves_01", "CashRegister_01", "cardboard_box_01", "plastic_crate_01", "worn_metal_rack",
+    "wooden_crate_01", "Barrel_01", "metal_tool_chest", "old_tyre", "bar_chair_round_01", "round_wooden_table_01",
+    "plastic_monobloc_chair_01", "wheelchair_01", "medical_box", "metal_trash_can", "industrial_microscope",
+    "mounted_fluorescent_lights", "modern_ceiling_lamp_01", "ceiling_fan", "korean_fire_extinguisher_01",
+    "hanging_picture_frame_01", "wall_clock", "vintage_microwave",
+]
+# Outdoor sky (D-129): a cloudy daylight HDRI used as skybox, ambient light and reflections.
+SKIES = ["kloofendal_48d_partly_cloudy_puresky"]
+INTERIOR_TEXTURES = ["laminate_floor_02", "floor_tiles_06", "wood_floor_worn", "worn_concrete_floor", "old_linoleum_flooring_01", "white_plaster_02"]
 
 
 def get(url):
@@ -65,9 +79,14 @@ def polyhaven_model(asset):
     fetch(gltf["url"], os.path.join(folder, os.path.basename(gltf["url"])), gltf.get("md5"))
     for rel, entry in gltf.get("include", {}).items():
         fetch(entry["url"], os.path.join(folder, rel), entry.get("md5"))
-    if "Alpha" in files:  # leaf cut-out mask, separate from the glTF's JPG colour map
-        entry = files["Alpha"]["1k"]["png"]
+    for key in [k for k in files if k == "Alpha" or k.endswith("_alpha")]:  # leaf cut-out masks, apart from the JPG colour maps
+        entry = files[key]["1k"]["png"]
         fetch(entry["url"], os.path.join(folder, "textures", os.path.basename(entry["url"])), entry.get("md5"))
+
+
+def polyhaven_hdri(asset, resolution="4k"):
+    entry = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))["hdri"][resolution]["hdr"]
+    fetch(entry["url"], os.path.join(ROOT, "polyhaven", asset, os.path.basename(entry["url"])), entry.get("md5"))
 
 
 def ambientcg(asset):
@@ -82,12 +101,20 @@ def ambientcg(asset):
 
 
 def license_rows(date="2026-12-11"):
-    for asset in (BUILDING_TEXTURES if "--buildings" in sys.argv else TEXTURES + MODELS):
+    if "--interiors" in sys.argv:
+        chosen = INTERIOR_TEXTURES + INTERIOR_MODELS
+    elif "--skies" in sys.argv:
+        chosen = SKIES
+    else:
+        chosen = BUILDING_TEXTURES if "--buildings" in sys.argv else TEXTURES + MODELS
+    for asset in chosen:
         info = json.loads(get(f"https://api.polyhaven.com/info/{asset}"))
         authors = ", ".join(info.get("authors", {}).keys())
-        use = "location buildings" if asset in BUILDING_TEXTURES else "island terrain and props"
+        use = ("location buildings" if asset in BUILDING_TEXTURES else
+               "building interiors" if asset in INTERIOR_TEXTURES + INTERIOR_MODELS else
+               "island sky and ambient light" if asset in SKIES else "island terrain and props")
         print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | {use} |")
-    for asset in ([] if "--buildings" in sys.argv else AMBIENTCG):
+    for asset in ([] if any(a in sys.argv for a in ("--buildings", "--interiors", "--skies")) else AMBIENTCG):
         print(f"| {asset} | https://ambientcg.com/view?id={asset} | Lennart Demes (ambientCG) | CC0 | none required | {date} | terrain grass |")
 
 
@@ -103,4 +130,10 @@ if __name__ == "__main__":
         print("ambientcg", a); ambientcg(a)
     for a in BUILDING_TEXTURES:
         print("building texture", a); polyhaven_texture(a, "1k")
+    for a in INTERIOR_TEXTURES:
+        print("interior texture", a); polyhaven_texture(a, "1k")
+    for a in INTERIOR_MODELS:
+        print("interior model", a); polyhaven_model(a)
+    for a in SKIES:
+        print("sky", a); polyhaven_hdri(a)
     print("done:", os.path.abspath(ROOT))

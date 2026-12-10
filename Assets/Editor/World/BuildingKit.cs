@@ -102,9 +102,13 @@ namespace Game.EditorTools.World
         public static Material Hull => Plain("M_B_Hull", new Color(0.95f, 0.95f, 0.96f), 0.7f);
 
         // Interiors.
-        public static Material InteriorWall => Plaster("Interior", new Color(1.05f, 1.02f, 0.95f));
+        public static Material InteriorWall => Textured("M_B_InteriorWall", "white_plaster_02", new Color(1f, 0.98f, 0.93f), 3f);
         public static Material Ceiling => Plain("M_B_Ceiling", new Color(1f, 0.99f, 0.96f), 0.1f);
-        public static Material FloorTile => Plain("M_B_FloorTile", new Color(0.78f, 0.78f, 0.76f), 0.45f);
+        public static Material WoodFloor => Textured("M_B_WoodFloor", "laminate_floor_02", Color.white, 2f, 0.35f);
+        public static Material OldWoodFloor => Textured("M_B_OldWoodFloor", "wood_floor_worn", Color.white, 2f, 0.25f);
+        public static Material FloorTile => Textured("M_B_FloorTile", "floor_tiles_06", Color.white, 2f, 0.45f);
+        public static Material Linoleum => Textured("M_B_Linoleum", "old_linoleum_flooring_01", Color.white, 2f, 0.4f);
+        public static Material WornConcrete => Textured("M_B_WornConcrete", "worn_concrete_floor", Color.white, 3f, 0.2f);
         public static Material Wood => Textured("M_B_Wood", "brown_planks_05", new Color(0.55f, 0.38f, 0.25f), 1.5f, 0.3f);
         public static Material Mattress => Plain("M_B_Mattress", new Color(0.93f, 0.93f, 0.9f), 0.1f);
         public static Material Fabric(Color color) => Plain($"M_B_Fabric_{(int)(color.r * 100)}_{(int)(color.g * 100)}_{(int)(color.b * 100)}", color, 0.08f);
@@ -365,7 +369,7 @@ namespace Game.EditorTools.World
                 Box(f.Frame, new Vector3(-hw - 0.03f, y, 0f), new Vector3(0.06f, 0.16f, depth), bottom: true);
                 Box(f.Frame, new Vector3(hw + 0.03f, y, 0f), new Vector3(0.06f, 0.16f, depth), bottom: true);
             }
-            Interior interior = f.Inside != null ? Rooms(width, depth, f) : default;
+            Interior interior = f.Inside != null ? Rooms(width, depth, f, backDoor) : default;
 
             switch (roof)
             {
@@ -535,13 +539,42 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>The combined mesh (one submesh per material, in Materials order), not saved.</summary>
-        public Mesh ToMesh(string name)
+        public Mesh ToMesh(string name) => ToMesh(name, m => true, out _);
+
+        /// <summary>A mesh of the submeshes whose material passes keep, with only the vertices they use.</summary>
+        Mesh ToMesh(string name, System.Predicate<Material> keep, out Material[] materials)
         {
-            var mesh = new Mesh { name = name, indexFormat = m_Vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, subMeshCount = m_Materials.Count };
-            mesh.SetVertices(m_Vertices);
-            mesh.SetNormals(m_Normals);
-            mesh.SetUVs(0, m_Uvs);
-            for (int i = 0; i < m_Triangles.Count; i++) mesh.SetTriangles(m_Triangles[i], i);
+            var remap = new Dictionary<int, int>();
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var kept = new List<Material>();
+            var submeshes = new List<List<int>>();
+            for (int i = 0; i < m_Materials.Count; i++)
+            {
+                if (!keep(m_Materials[i])) continue;
+                var tris = new List<int>(m_Triangles[i].Count);
+                foreach (int v in m_Triangles[i])
+                {
+                    if (!remap.TryGetValue(v, out int n))
+                    {
+                        n = vertices.Count;
+                        remap[v] = n;
+                        vertices.Add(m_Vertices[v]);
+                        normals.Add(m_Normals[v]);
+                        uvs.Add(m_Uvs[v]);
+                    }
+                    tris.Add(n);
+                }
+                kept.Add(m_Materials[i]);
+                submeshes.Add(tris);
+            }
+            materials = kept.ToArray();
+            var mesh = new Mesh { name = name, indexFormat = vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, subMeshCount = kept.Count };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            for (int i = 0; i < submeshes.Count; i++) mesh.SetTriangles(submeshes[i], i);
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             return mesh;
@@ -553,11 +586,16 @@ namespace Game.EditorTools.World
         /// </summary>
         public GameObject Save(string name, string folder, Transform parent, Vector3 position, float yaw, bool collider = true)
         {
-            Mesh mesh = ToMesh(name);
+            // Glass is its own renderer: see-through, casting no shadow and left out of the light bake.
+            Material glass = BuildingMaterials.Glass;
+            Mesh mesh = ToMesh(name, m => m != glass, out Material[] materials);
+            bool hasGlass = m_Materials.Contains(glass);
+            Mesh glassMesh = hasGlass ? ToMesh(name + "_Glass", m => m == glass, out _) : null;
             Directory.CreateDirectory(folder);
             string path = $"{folder}/{name}.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(mesh, path);
+            if (hasGlass) AssetDatabase.AddObjectToAsset(glassMesh, mesh);
 
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
@@ -565,18 +603,34 @@ namespace Game.EditorTools.World
             go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterials = m_Materials.ToArray();
+            renderer.sharedMaterials = materials;
+            var renderers = new List<Renderer> { renderer };
+            if (hasGlass)
+            {
+                var pane = new GameObject("Glass", typeof(MeshFilter), typeof(MeshRenderer));
+                pane.transform.SetParent(go.transform, false);
+                pane.GetComponent<MeshFilter>().sharedMesh = glassMesh;
+                var paneRenderer = pane.GetComponent<MeshRenderer>();
+                paneRenderer.sharedMaterial = glass;
+                paneRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                if (collider && m_Enterable) pane.AddComponent<MeshCollider>().sharedMesh = glassMesh;
+                GameObjectUtility.SetStaticEditorFlags(pane, StaticEditorFlags.BatchingStatic);
+                renderers.Add(paneRenderer);
+            }
             if (collider && m_Enterable)
                 go.AddComponent<MeshCollider>().sharedMesh = mesh; // walk inside: walls, floors, stairs and furniture collide
             else if (collider)
             {
+                Bounds bounds = mesh.bounds;
+                if (hasGlass) bounds.Encapsulate(glassMesh.bounds);
                 var box = go.AddComponent<BoxCollider>();
-                box.center = mesh.bounds.center;
-                box.size = mesh.bounds.size;
+                box.center = bounds.center;
+                box.size = bounds.size;
             }
             var lod = go.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(0.006f, new Renderer[] { renderer }) });
+            lod.SetLODs(new[] { new LOD(0.006f, renderers.ToArray()) });
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+            PlaceProps(go.transform);
             return go;
         }
     }

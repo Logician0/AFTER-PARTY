@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "old_tyre",
+   "diff": "old_tyre_diff_1k.jpg",
+   "nor": "old_tyre_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.6,
+  0.6,
+  0.165
+ ]
+}

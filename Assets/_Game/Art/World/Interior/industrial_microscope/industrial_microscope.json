@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "industrial_microscope",
+   "diff": "industrial_microscope_diff_1k.jpg",
+   "nor": "industrial_microscope_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.213,
+  0.462,
+  0.496
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "wall_clock",
+   "diff": "wall_clock_diff_1k.jpg",
+   "nor": "wall_clock_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "wall_clock_glass",
+   "diff": "",
+   "nor": "",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.32,
+  0.32,
+  0.047
+ ]
+}

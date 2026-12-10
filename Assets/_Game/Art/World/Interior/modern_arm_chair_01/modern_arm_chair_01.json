@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "modern_arm_chair_01_legs",
+   "diff": "modern_arm_chair_01_legs_diff_1k.jpg",
+   "nor": "modern_arm_chair_01_legs_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modern_arm_chair_01_pillow",
+   "diff": "modern_arm_chair_01_pillow_diff_1k.jpg",
+   "nor": "modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.82,
+  1.023,
+  0.987
+ ]
+}

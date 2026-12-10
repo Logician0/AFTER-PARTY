@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "classic_laptop",
+   "diff": "classic_laptop_diff_1k.jpg",
+   "nor": "classic_laptop_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "classic_laptop_screen",
+   "diff": "",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.651,
+  0.541,
+  0.482
+ ]
+}

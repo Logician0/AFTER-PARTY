@@ -59,7 +59,10 @@ def plants():
 
 BUILDINGS = ["white_stucco", "painted_plaster_wall", "red_plaster_weathered", "concrete_wall_008", "corrugated_iron_02",
              "rusty_corrugated_iron", "clay_roof_tiles", "grey_roof_tiles", "distressed_painted_planks", "brown_planks_05",
-             "rusty_metal_02"]
+             "rusty_metal_02",
+             # interior floors and walls (D-128)
+             "laminate_floor_02", "floor_tiles_06", "wood_floor_worn", "worn_concrete_floor", "old_linoleum_flooring_01",
+             "white_plaster_02"]
 
 
 def buildings():
@@ -133,7 +136,8 @@ def jungle_leaves(size=512, seed=11):
 
 
 def grass(seed=5):
-    """Dense grass tuft from ambientCG Foliage001's nine single blades: blades rooted along the bottom, fanned."""
+    """Grass tuft from ambientCG Foliage001's single blades (D-129): narrow blades rooted along the bottom, bunched
+    toward the middle so the card has no straight edges, mixed heights, a few dry straw tips, darker roots."""
     src = os.path.join(SRC, "ambientcg", "Foliage001")
     atlas = Image.open(os.path.join(src, "Foliage001_2K-PNG_Color.png")).convert("RGB")
     atlas.putalpha(Image.open(os.path.join(src, "Foliage001_2K-PNG_Opacity.png")).convert("L"))
@@ -147,17 +151,26 @@ def grass(seed=5):
     rnd = random.Random(seed)
     size = 512
     tuft = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    for _ in range(70):
+    for _ in range(46):
         blade = rnd.choice(blades)
-        scale = rnd.uniform(0.55, 1.0) * size / blade.height
-        blade = blade.resize((max(1, int(blade.width * scale * 1.3)), int(blade.height * scale)), Image.LANCZOS)
-        blade = blade.rotate(rnd.uniform(-22, 22), resample=Image.BICUBIC, expand=True)
-        x = int(rnd.uniform(0.05, 0.95) * size - blade.width / 2)
-        tuft.alpha_composite(blade, (max(0, min(size - blade.width, x)), size - blade.height))
+        x = min(0.94, max(0.06, rnd.gauss(0.5, 0.17)))
+        edge = 1 - abs(x - 0.5) * 1.6  # shorter toward the card's sides
+        scale = rnd.uniform(0.35, 1.0) * max(0.3, edge) * size / blade.height
+        blade = blade.resize((max(1, int(blade.width * scale * rnd.uniform(0.55, 0.85))), max(1, int(blade.height * scale))), Image.LANCZOS)
+        if rnd.random() < 0.22:  # dry tip: straw toward the top
+            px = blade.load()
+            for y in range(blade.height):
+                t = max(0.0, 1 - y / (blade.height * 0.55))
+                for bx in range(blade.width):
+                    r, g, b, a = px[bx, y]
+                    if a:
+                        px[bx, y] = (int(r + (200 - r) * t * 0.8), int(g + (180 - g) * t * 0.6), int(b + (95 - b) * t * 0.8), a)
+        blade = blade.rotate(rnd.uniform(-20, 20), resample=Image.BICUBIC, expand=True)
+        tuft.alpha_composite(blade, (max(0, min(size - blade.width, int(x * size - blade.width / 2))), size - blade.height))
     # Darken toward the roots so tufts sit in the ground.
     px = tuft.load()
     for y in range(size):
-        f = 0.55 + 0.45 * (1 - y / size) ** 0.5
+        f = 0.45 + 0.55 * (1 - y / size) ** 0.6
         for x in range(size):
             r, g, b, a = px[x, y]
             if a:

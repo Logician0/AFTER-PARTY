@@ -46,14 +46,15 @@ case "$CMD" in
   world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
   shots)     "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.Capture ;;  # needs graphics
   location-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLocations ;;  # needs graphics
+  bake-island) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.Pipeline.InteriorLighting.BakeIsland ;;  # GPU baker needs graphics
   interior-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureInteriors ;;  # needs graphics
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots>" >&2; exit 64 ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e
 
 # Surface compile errors and our own log lines.
-grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
 case "$CMD" in test-*)
   [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
   [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"

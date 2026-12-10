@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "medical_box",
+   "diff": "medical_box_diff_1k.jpg",
+   "nor": "medical_box_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.525,
+  0.098,
+  0.35
+ ]
+}

@@ -107,9 +107,22 @@ namespace Game.EditorTools.World
                 LoadAround(building.transform.position);
                 Bounds b = building.sharedMesh.bounds;
                 float y = storey * storeyHeight + 1.65f;
-                // From inside the back wall looking toward the front (porticos and porches stretch the front of the bounds).
-                Vector3 eye = building.transform.TransformPoint(new Vector3(b.center.x - b.extents.x * 0.3f, y, b.max.z - 2.4f));
-                Vector3 target = building.transform.TransformPoint(new Vector3(b.center.x + b.extents.x * 0.1f, y - 0.5f, b.center.z - b.extents.z * 0.4f));
+                // Frame the furnished area of the storey (its props), from its front edge looking toward the back.
+                Transform t = building.transform;
+                Bounds room = b;
+                bool any = false;
+                Transform props = t.Find("Props");
+                if (props != null)
+                    foreach (Transform prop in props)
+                    {
+                        Vector3 local = t.InverseTransformPoint(prop.position);
+                        if (local.y < storey * storeyHeight - 0.1f || local.y > storey * storeyHeight + Mathf.Max(storeyHeight, 3f) - 0.3f) continue;
+                        if (!any) room = new Bounds(local, Vector3.zero);
+                        room.Encapsulate(local);
+                        any = true;
+                    }
+                Vector3 eye = t.TransformPoint(new Vector3(room.center.x - room.extents.x * 0.3f, y, room.min.z + 0.4f));
+                Vector3 target = t.TransformPoint(new Vector3(room.center.x + room.extents.x * 0.1f, y - 0.6f, room.max.z));
                 Shot($"interior_{name.ToLowerInvariant()}_{storey:0}", eye, Quaternion.LookRotation(target - eye), 80f);
             }
             Debug.Log("[WorldScreenshots] Wrote interior shots to " + k_Folder);
