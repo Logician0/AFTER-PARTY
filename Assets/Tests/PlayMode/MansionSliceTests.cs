@@ -78,7 +78,7 @@ namespace Game.Tests
             Assert.AreEqual(1f, Time.timeScale);
 
             yield return null;
-            var zombies = Object.FindObjectsByType<Game.AI.ZombieBrain>(FindObjectsSortMode.None);
+            var zombies = Object.FindObjectsByType<Game.AI.ZombieBrain>();
             Assert.AreEqual(4, zombies.Length, "outbreak activates the zombies");
             foreach (var zombie in zombies)
                 Assert.IsTrue(zombie.GetComponent<UnityEngine.AI.NavMeshAgent>().isOnNavMesh, $"{zombie.name} is on the baked NavMesh");
@@ -97,7 +97,7 @@ namespace Game.Tests
         public IEnumerator DoorsOpen()
         {
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
-            var doors = Object.FindObjectsByType<Door>(FindObjectsSortMode.None);
+            var doors = Object.FindObjectsByType<Door>();
             Assert.AreEqual(3, doors.Length);
             Door door = doors[0];
             float before = door.transform.eulerAngles.y;

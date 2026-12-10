@@ -37,7 +37,7 @@ namespace Game.Tests
         [TearDown]
         public void TearDown()
         {
-            foreach (ZombieBrain z in Object.FindObjectsByType<ZombieBrain>(FindObjectsSortMode.None)) Object.Destroy(z.gameObject);
+            foreach (ZombieBrain z in Object.FindObjectsByType<ZombieBrain>()) Object.Destroy(z.gameObject);
             Object.Destroy(m_Player);
             Object.Destroy(m_Ground);
             Time.timeScale = 1f;
