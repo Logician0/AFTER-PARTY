@@ -86,6 +86,35 @@ namespace Game.EditorTools.World
             Debug.Log("[WorldScreenshots] Wrote location shots to " + k_Folder);
         }
 
+        /// <summary>Views inside a few enterable buildings (docs/screenshots/interior_*.png), from inside the back wall.</summary>
+        [MenuItem("Game/World/Capture Interior Screenshots")]
+        public static void CaptureInteriors()
+        {
+            EditorSceneManager.OpenScene(MansionSliceBuilder.k_IslandScenePath, OpenSceneMode.Single);
+            Transform locations = GameObject.Find("Locations").transform;
+            (string building, float storey, float storeyHeight)[] views =
+            {
+                ("GrandHotel", 0f, 3.4f), ("GrandHotel", 2f, 3.4f), ("House", 0f, 3.1f), ("House", 1f, 3.1f), ("Church", 0f, 0f),
+                ("MainTower", 0f, 3.6f), ("MainTower", 2f, 3.6f), ("IslandPlaza", 0f, 6f), ("Warehouse", 0f, 0f), ("Farmhouse", 1f, 3f),
+                ("Barracks", 0f, 0f), ("ResearchLab", 1f, 3.8f), ("BeachBar", 0f, 0f), ("ShopRow", 0f, 4f),
+            };
+            foreach ((string name, float storey, float storeyHeight) in views)
+            {
+                MeshFilter building = null;
+                foreach (MeshFilter m in locations.GetComponentsInChildren<MeshFilter>())
+                    if (m.name.EndsWith("_" + name)) { building = m; break; }
+                if (building == null) { Debug.LogWarning("[WorldScreenshots] no building " + name); continue; }
+                LoadAround(building.transform.position);
+                Bounds b = building.sharedMesh.bounds;
+                float y = storey * storeyHeight + 1.65f;
+                // From inside the back wall looking toward the front (porticos and porches stretch the front of the bounds).
+                Vector3 eye = building.transform.TransformPoint(new Vector3(b.center.x - b.extents.x * 0.3f, y, b.max.z - 2.4f));
+                Vector3 target = building.transform.TransformPoint(new Vector3(b.center.x + b.extents.x * 0.1f, y - 0.5f, b.center.z - b.extents.z * 0.4f));
+                Shot($"interior_{name.ToLowerInvariant()}_{storey:0}", eye, Quaternion.LookRotation(target - eye), 80f);
+            }
+            Debug.Log("[WorldScreenshots] Wrote interior shots to " + k_Folder);
+        }
+
         /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>
         static Vector3 Shore(WorldPlan plan, Vector3 from, Vector3 direction)
         {

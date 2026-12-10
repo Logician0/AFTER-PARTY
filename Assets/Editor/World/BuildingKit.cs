@@ -39,6 +39,23 @@ namespace Game.EditorTools.World
             return material;
         }
 
+        /// <summary>Alpha blended surface (window glass you can see through).</summary>
+        static Material Transparent(Material material)
+        {
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         static Material Load(string name)
         {
             if (s_Cache.TryGetValue(name, out Material cached) && cached != null) return cached;
@@ -69,7 +86,7 @@ namespace Game.EditorTools.World
         public static Material RedPlanks => Textured("M_B_RedPlanks", "distressed_painted_planks", new Color(1.3f, 0.42f, 0.36f), 2.5f);
         public static Material Deck => Textured("M_B_Deck", "brown_planks_05", new Color(0.85f, 0.72f, 0.58f), 2.5f);
         public static Material RustyMetal => Textured("M_B_RustyMetal", "rusty_metal_02", Color.white, 3f, 0.3f);
-        public static Material Glass => Plain("M_B_Glass", new Color(0.12f, 0.2f, 0.26f), 0.92f, 0.3f);
+        public static Material Glass => Transparent(Plain("M_B_Glass", new Color(0.16f, 0.26f, 0.3f, 0.35f), 0.95f, 0.2f));
         public static Material Trim => Plain("M_B_Trim", new Color(0.9f, 0.9f, 0.88f), 0.3f);
         public static Material DarkTrim => Plain("M_B_DarkTrim", new Color(0.16f, 0.17f, 0.18f), 0.35f);
         public static Material Door => Plain("M_B_Door", new Color(0.3f, 0.2f, 0.13f), 0.25f);
@@ -83,6 +100,16 @@ namespace Game.EditorTools.World
         public static Material Awning => Plain("M_B_Awning", new Color(0.62f, 0.16f, 0.14f), 0.1f);
         public static Material PoolWater => Plain("M_B_PoolWater", new Color(0.1f, 0.6f, 0.72f), 0.95f);
         public static Material Hull => Plain("M_B_Hull", new Color(0.95f, 0.95f, 0.96f), 0.7f);
+
+        // Interiors.
+        public static Material InteriorWall => Plaster("Interior", new Color(1.05f, 1.02f, 0.95f));
+        public static Material Ceiling => Plain("M_B_Ceiling", new Color(1f, 0.99f, 0.96f), 0.1f);
+        public static Material FloorTile => Plain("M_B_FloorTile", new Color(0.78f, 0.78f, 0.76f), 0.45f);
+        public static Material Wood => Textured("M_B_Wood", "brown_planks_05", new Color(0.55f, 0.38f, 0.25f), 1.5f, 0.3f);
+        public static Material Mattress => Plain("M_B_Mattress", new Color(0.93f, 0.93f, 0.9f), 0.1f);
+        public static Material Fabric(Color color) => Plain($"M_B_Fabric_{(int)(color.r * 100)}_{(int)(color.g * 100)}_{(int)(color.b * 100)}", color, 0.08f);
+        public static Material Hay => Plain("M_B_Hay", new Color(0.78f, 0.66f, 0.32f), 0.05f);
+        public static Material Cardboard => Plain("M_B_Cardboard", new Color(0.62f, 0.47f, 0.3f), 0.1f);
     }
 
     /// <summary>
@@ -90,7 +117,7 @@ namespace Game.EditorTools.World
     /// one submesh per material, UVs in metres so photo textures keep their real size. Parts are placed through a
     /// transform stack so a building can be assembled in its own frame. Used by LocationBuilder (D-126).
     /// </summary>
-    public sealed class BuildingKit
+    public sealed partial class BuildingKit
     {
         readonly List<Vector3> m_Vertices = new List<Vector3>();
         readonly List<Vector3> m_Normals = new List<Vector3>();
@@ -217,11 +244,16 @@ namespace Game.EditorTools.World
             public bool GroundDoor;     // a door in the middle bay of the ground floor
             public bool Ribbon;         // continuous glass band per floor (modern blocks)
             public bool GroundShopfront; // tall glass ground floor (shops)
+            public Material Inside;     // set to make the building enterable: inner wall finish, doors become open doorways
+            public Material Floor;      // floor finish inside (wood planks when not set)
         }
+
+        enum Hole { Window, Door, Doorway }
 
         /// <summary>
         /// A wall from a to b (seen from the outside, a on the left), floors of window bays with real openings:
         /// recessed glass, reveals in the frame material, a sill. Ground floor can hold a door or a shopfront.
+        /// When the facade has an Inside finish the wall gets an inner face, inner glass and an open doorway.
         /// </summary>
         public void Wall(Vector3 a, Vector3 b, Facade f)
         {
@@ -233,14 +265,14 @@ namespace Game.EditorTools.World
             for (int floor = 0; floor < f.Floors; floor++)
             {
                 float y0 = floor * f.FloorHeight, y1 = y0 + f.FloorHeight;
-                if (f.Ribbon && (floor > 0 || !f.GroundShopfront))
+                if (f.Ribbon && (floor > 0 || (!f.GroundShopfront && !f.GroundDoor)))
                 {
                     float gy0 = y0 + f.Sill, gy1 = Mathf.Min(y1 - 0.4f, gy0 + f.WindowHeight);
-                    Panel(a, u, outward, 0f, length, y0, gy0, f.Wall);
-                    Panel(a, u, outward, 0f, length, gy1, y1, f.Wall);
-                    Opening(a, u, outward, 0.4f, length - 0.4f, gy0, gy1, f, false);
-                    Panel(a, u, outward, 0f, 0.4f, gy0, gy1, f.Wall);
-                    Panel(a, u, outward, length - 0.4f, length, gy0, gy1, f.Wall);
+                    Panel(a, u, outward, length, 0f, length, y0, gy0, f);
+                    Panel(a, u, outward, length, 0f, length, gy1, y1, f);
+                    Opening(a, u, outward, 0.4f, length - 0.4f, gy0, gy1, f, Hole.Window);
+                    Panel(a, u, outward, length, 0f, 0.4f, gy0, gy1, f);
+                    Panel(a, u, outward, length, length - 0.4f, length, gy0, gy1, f);
                     for (int m = 1; m < bays; m++) Mullion(a, u, outward, m * bay, gy0, gy1, f);
                     continue;
                 }
@@ -248,38 +280,48 @@ namespace Game.EditorTools.World
                 {
                     float x0 = i * bay, x1 = x0 + bay, cx = (x0 + x1) * 0.5f;
                     bool door = floor == 0 && f.GroundDoor && i == bays / 2;
-                    bool shop = floor == 0 && f.GroundShopfront;
+                    bool shop = floor == 0 && f.GroundShopfront && !door;
                     float w = shop ? bay - 0.6f : door ? Mathf.Min(1.6f, bay - 0.6f) : Mathf.Min(f.WindowWidth, bay - 0.5f);
                     float oy0 = shop || door ? y0 : y0 + f.Sill;
                     float oy1 = shop ? y1 - 0.6f : door ? y0 + 2.4f : Mathf.Min(y1 - 0.3f, oy0 + f.WindowHeight);
                     float ox0 = cx - w * 0.5f, ox1 = cx + w * 0.5f;
-                    Panel(a, u, outward, x0, ox0, y0, y1, f.Wall);
-                    Panel(a, u, outward, ox1, x1, y0, y1, f.Wall);
-                    Panel(a, u, outward, ox0, ox1, oy1, y1, f.Wall);
-                    if (oy0 > y0) Panel(a, u, outward, ox0, ox1, y0, oy0, f.Wall);
-                    Opening(a, u, outward, ox0, ox1, oy0, oy1, f, door);
+                    Panel(a, u, outward, length, x0, ox0, y0, y1, f);
+                    Panel(a, u, outward, length, ox1, x1, y0, y1, f);
+                    Panel(a, u, outward, length, ox0, ox1, oy1, y1, f);
+                    if (oy0 > y0) Panel(a, u, outward, length, ox0, ox1, y0, oy0, f);
+                    Opening(a, u, outward, ox0, ox1, oy0, oy1, f, door ? (f.Inside != null ? Hole.Doorway : Hole.Door) : Hole.Window);
                 }
             }
         }
 
-        void Panel(Vector3 a, Vector3 u, Vector3 outward, float x0, float x1, float y0, float y1, Material material)
+        /// <summary>Solid wall piece; with an Inside finish also its inner face, clipped to the inner corners.</summary>
+        void Panel(Vector3 a, Vector3 u, Vector3 outward, float length, float x0, float x1, float y0, float y1, Facade f)
         {
             if (x1 - x0 < 0.01f || y1 - y0 < 0.01f) return;
             Vector3 p(float x, float y) => a + u * x + Vector3.up * y;
-            Quad(material, p(x0, y0), p(x1, y0), p(x1, y1), p(x0, y1), x0, y0);
+            Quad(f.Wall, p(x0, y0), p(x1, y0), p(x1, y1), p(x0, y1), x0, y0);
+            if (f.Inside == null) return;
+            float t = f.Depth, i0 = Mathf.Max(x0, t), i1 = Mathf.Min(x1, length - t);
+            if (i1 - i0 < 0.01f) return;
+            Vector3 inset = -outward * t;
+            Quad(f.Inside, p(i1, y0) + inset, p(i0, y0) + inset, p(i0, y1) + inset, p(i1, y1) + inset, -i1, y0);
         }
 
-        void Opening(Vector3 a, Vector3 u, Vector3 outward, float x0, float x1, float y0, float y1, Facade f, bool door)
+        void Opening(Vector3 a, Vector3 u, Vector3 outward, float x0, float x1, float y0, float y1, Facade f, Hole hole)
         {
             Vector3 inset = -outward * f.Depth;
             Vector3 p(float x, float y) => a + u * x + Vector3.up * y;
-            Material back = door ? f.Door : f.Glass;
-            Quad(back, p(x0, y0) + inset, p(x1, y0) + inset, p(x1, y1) + inset, p(x0, y1) + inset);
+            if (hole != Hole.Doorway)
+            {
+                Material back = hole == Hole.Door ? f.Door : f.Glass;
+                Quad(back, p(x0, y0) + inset, p(x1, y0) + inset, p(x1, y1) + inset, p(x0, y1) + inset);
+                if (f.Inside != null) Quad(back, p(x1, y0) + inset, p(x0, y0) + inset, p(x0, y1) + inset, p(x1, y1) + inset);
+            }
             Quad(f.Frame, p(x0, y0), p(x0, y0) + inset, p(x0, y1) + inset, p(x0, y1));   // left reveal
             Quad(f.Frame, p(x1, y0) + inset, p(x1, y0), p(x1, y1), p(x1, y1) + inset);   // right reveal
             Quad(f.Frame, p(x0, y1) + inset, p(x1, y1) + inset, p(x1, y1), p(x0, y1));   // head
             Quad(f.Frame, p(x0, y0), p(x1, y0), p(x1, y0) + inset, p(x0, y0) + inset);   // sill
-            if (!door && y0 > 0.05f) // projecting sill ledge
+            if (hole == Hole.Window && y0 > 0.05f) // projecting sill ledge
             {
                 Vector3 o = outward * 0.08f;
                 Quad(f.Frame, p(x0 - 0.05f, y0) + o, p(x1 + 0.05f, y0) + o, p(x1 + 0.05f, y0), p(x0 - 0.05f, y0));
@@ -298,9 +340,10 @@ namespace Game.EditorTools.World
 
         /// <summary>
         /// A rectangular building centred on the origin of the current frame: four walls of window bays, a plinth,
-        /// cornice band and a roof. Width along x, depth along z; the front (door) faces -z.
+        /// cornice band and a roof. Width along x, depth along z; the front (door) faces -z. With an Inside finish
+        /// it is enterable: floors, ceilings and stairs are built and the returned Interior describes the rooms.
         /// </summary>
-        public void Block(float width, float depth, Facade f, Roof roof, Material roofMaterial, float pitch = 0.45f, float overhang = 0.5f, bool backDoor = false)
+        public Interior Block(float width, float depth, Facade f, Roof roof, Material roofMaterial, float pitch = 0.45f, float overhang = 0.5f, bool backDoor = false)
         {
             float hw = width * 0.5f, hd = depth * 0.5f, height = f.Floors * f.FloorHeight;
             Vector3 sw = new Vector3(-hw, 0f, -hd), se = new Vector3(hw, 0f, -hd), ne = new Vector3(hw, 0f, hd), nw = new Vector3(-hw, 0f, hd);
@@ -314,8 +357,15 @@ namespace Game.EditorTools.World
             Wall(ne, nw, rear);
             Wall(nw, sw, side);
             Box(BuildingMaterials.DarkConcrete, new Vector3(0f, -0.6f, 0f), new Vector3(width + 0.3f, 0.65f, depth + 0.3f), top: false); // plinth
-            for (int floor = 1; floor < f.Floors; floor++) // floor bands
-                Box(f.Frame, new Vector3(0f, floor * f.FloorHeight - 0.08f, 0f), new Vector3(width + 0.12f, 0.16f, depth + 0.12f), top: false, bottom: true);
+            for (int floor = 1; floor < f.Floors; floor++) // floor bands: a ring of strips proud of the walls
+            {
+                float y = floor * f.FloorHeight - 0.08f;
+                Box(f.Frame, new Vector3(0f, y, -hd - 0.03f), new Vector3(width + 0.12f, 0.16f, 0.06f), bottom: true);
+                Box(f.Frame, new Vector3(0f, y, hd + 0.03f), new Vector3(width + 0.12f, 0.16f, 0.06f), bottom: true);
+                Box(f.Frame, new Vector3(-hw - 0.03f, y, 0f), new Vector3(0.06f, 0.16f, depth), bottom: true);
+                Box(f.Frame, new Vector3(hw + 0.03f, y, 0f), new Vector3(0.06f, 0.16f, depth), bottom: true);
+            }
+            Interior interior = f.Inside != null ? Rooms(width, depth, f) : default;
 
             switch (roof)
             {
@@ -398,6 +448,7 @@ namespace Game.EditorTools.World
                     break;
                 }
             }
+            return interior;
         }
 
         /// <summary>Low wall around a flat roof.</summary>
@@ -483,8 +534,8 @@ namespace Game.EditorTools.World
             Box(BuildingMaterials.Hull, new Vector3(0f, h * 1.9f, -length * 0.15f), new Vector3(w * 0.6f, h * 0.6f, length * 0.28f));
         }
 
-        /// <summary>Saves the combined mesh as an asset and returns a static, shadow casting GameObject with an LOD fade and box collider.</summary>
-        public GameObject Save(string name, string folder, Transform parent, Vector3 position, float yaw, bool collider = true)
+        /// <summary>The combined mesh (one submesh per material, in Materials order), not saved.</summary>
+        public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = m_Vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, subMeshCount = m_Materials.Count };
             mesh.SetVertices(m_Vertices);
@@ -493,6 +544,16 @@ namespace Game.EditorTools.World
             for (int i = 0; i < m_Triangles.Count; i++) mesh.SetTriangles(m_Triangles[i], i);
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>
+        /// Saves the combined mesh as an asset and returns a static, shadow casting GameObject with an LOD cull and a
+        /// collider: the mesh itself for enterable buildings, otherwise its bounding box.
+        /// </summary>
+        public GameObject Save(string name, string folder, Transform parent, Vector3 position, float yaw, bool collider = true)
+        {
+            Mesh mesh = ToMesh(name);
             Directory.CreateDirectory(folder);
             string path = $"{folder}/{name}.asset";
             AssetDatabase.DeleteAsset(path);
@@ -505,7 +566,9 @@ namespace Game.EditorTools.World
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterials = m_Materials.ToArray();
-            if (collider)
+            if (collider && m_Enterable)
+                go.AddComponent<MeshCollider>().sharedMesh = mesh; // walk inside: walls, floors, stairs and furniture collide
+            else if (collider)
             {
                 var box = go.AddComponent<BoxCollider>();
                 box.center = mesh.bounds.center;

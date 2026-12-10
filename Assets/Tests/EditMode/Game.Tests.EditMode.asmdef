@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Game.Runtime"
+        "Game.Runtime",
+        "Game.Editor"
     ],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],

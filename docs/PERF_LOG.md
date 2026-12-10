@@ -22,3 +22,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Location buildings (Mac, batch tools)
 * 140 buildings, one combined mesh each (one draw per material, static batching, LOD cull at 0.6% screen height), 18 MB of mesh assets; 11 building textures at 1k (13 MB source JPGs). World generation still about 45 s. Mac build 208.9 MB (was 186.5).
 * Frame time not measured: needs a run on the target PC (OWNER_TODO).
+
+## 2026-12-11 Building interiors (Mac, batch tools)
+* 88 enterable buildings with floors, stairs and furniture; mesh colliders on those. Building meshes 118 MB of assets (was 18 MB; largest: Island Plaza mall 14.8 MB, Grand Hotel 13 MB). Mac build 228.2 MB (was 208.9).
+* Interiors are lit by ambient light only (no probes or baked GI yet). Frame time not measured: needs a run on the target PC (OWNER_TODO).

@@ -68,11 +68,15 @@
 * Tools: `BuildingKit` and `LocationBuilder` (run by `tools/unity.sh world`), `tools/unity.sh location-shots` (`docs/screenshots/location_*`).
 * Tests: EditMode 64/64, PlayMode 22/22. Mac player build 208.9 MB, smoke capture 907 materials, 0 broken.
 
+## Milestone 6e (2026-12-11): building interiors (D-127)
+* 88 location buildings can be entered: open doorways, floors, ceilings, stairs between storeys with railings, see-through windows and furniture for each kind of building (homes, hotel, shops, mall, hospital wards, offices, lab, warehouses, church, barracks, bars, barn, garages). Walls, stairs and furniture collide.
+* Tests: `BuildingInteriorTests` walk a player sized capsule in through the door and up every storey. EditMode 69/69, PlayMode 22/22. Mac build 228.2 MB, smoke capture 1748 materials, 0 broken. Shots: `tools/unity.sh interior-shots` (`docs/screenshots/interior_*`).
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
 ## Next
 1. Outdoor zombies on the island.
-2. Building interiors and street props (B-021), characters from the character sheets.
+2. Interior lighting, partitions, loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).

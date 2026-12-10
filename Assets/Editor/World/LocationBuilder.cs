@@ -8,8 +8,8 @@ namespace Game.EditorTools.World
 {
     /// <summary>
     /// The buildings of every island location, laid out after the Owner's environment sheets (D-126): exteriors
-    /// with window openings, roofs and props, one combined mesh per building (BuildingKit). Interiors are not
-    /// modelled yet (BACKLOG B-021). Crown Mansion keeps its own builder (MansionSliceBuilder).
+    /// with window openings, roofs and props, one combined mesh per building (BuildingKit). Most buildings can be
+    /// entered: floors, stairs and furniture by RoomKind (Furniture, D-127). Crown Mansion keeps its own builder.
     /// Local frame per location: origin at the pad centre on the pad, x east, z north.
     /// </summary>
     public static class LocationBuilder
@@ -90,12 +90,23 @@ namespace Game.EditorTools.World
         }
 
         static GameObject Building(string name, Vector3 position, float yaw, float width, float depth, BuildingKit.Facade f,
-            BuildingKit.Roof roof, Material roofMaterial, float pitch = 0.45f)
+            BuildingKit.Roof roof, Material roofMaterial, float pitch = 0.45f, RoomKind kind = RoomKind.None)
         {
             var kit = new BuildingKit();
-            kit.Block(width, depth, f, roof, roofMaterial, pitch);
+            Rooms(kit, kit.Block(width, depth, Enter(f, kind), roof, roofMaterial, pitch), kind);
             return Save(kit, name, position, yaw);
         }
+
+        /// <summary>Makes a facade enterable with the finishes of a kind of building (None keeps it solid).</summary>
+        static BuildingKit.Facade Enter(BuildingKit.Facade f, RoomKind kind)
+        {
+            if (kind == RoomKind.None) return f;
+            f.Inside = Furniture.WallFinish(kind);
+            f.Floor = Furniture.FloorFinish(kind);
+            return f;
+        }
+
+        static void Rooms(BuildingKit kit, Interior interior, RoomKind kind) => Furniture.Furnish(kit, interior, kind, s_Random);
 
         /// <summary>Decorative palms (the island's palm prefabs) at local points.</summary>
         static void Palms(params Vector3[] points)
@@ -295,15 +306,15 @@ namespace Game.EditorTools.World
         static void Resort()
         {
             var hotel = new BuildingKit();
-            hotel.Block(64f, 18f, F(M.Stucco, 4, 3.4f, 3.4f, 1.6f, 2.1f), BuildingKit.Roof.Hip, M.ClayTiles, 0.4f);
+            Rooms(hotel, hotel.Block(64f, 18f, Enter(F(M.Stucco, 4, 3.4f, 3.4f, 1.6f, 2.1f), RoomKind.Hotel), BuildingKit.Roof.Hip, M.ClayTiles, 0.4f), RoomKind.Hotel);
             Columns(hotel, M.Stucco, -12.5f, 0f, 8f, -6f, -2f, 2f, 6f);
             hotel.Box(M.Stucco, new Vector3(0f, 8f, -11f), new Vector3(16f, 0.9f, 5f), bottom: true);
             hotel.Push(new Vector3(0f, 8.9f, -13.4f));
             hotel.Triangle(M.Stucco, new Vector3(-8f, 0f, 0f), new Vector3(8f, 0f, 0f), new Vector3(0f, 2.4f, 0f));
             hotel.Pop();
             Save(hotel, "GrandHotel", new Vector3(0f, 0f, 24f));
-            Building("EastWing", new Vector3(48f, 0f, 14f), 270f, 30f, 16f, F(M.Stucco, 3, 3.4f, 3.4f, 1.5f, 2f), BuildingKit.Roof.Hip, M.ClayTiles, 0.4f);
-            Building("WestWing", new Vector3(-48f, 0f, 14f), 90f, 30f, 16f, F(M.Stucco, 3, 3.4f, 3.4f, 1.5f, 2f), BuildingKit.Roof.Hip, M.ClayTiles, 0.4f);
+            Building("EastWing", new Vector3(48f, 0f, 14f), 270f, 30f, 16f, F(M.Stucco, 3, 3.4f, 3.4f, 1.5f, 2f), BuildingKit.Roof.Hip, M.ClayTiles, 0.4f, kind: RoomKind.Hotel);
+            Building("WestWing", new Vector3(-48f, 0f, 14f), 90f, 30f, 16f, F(M.Stucco, 3, 3.4f, 3.4f, 1.5f, 2f), BuildingKit.Roof.Hip, M.ClayTiles, 0.4f, kind: RoomKind.Hotel);
 
             var pool = new BuildingKit();
             pool.Box(M.Stucco, new Vector3(0f, -0.2f, 0f), new Vector3(44f, 0.32f, 24f));
@@ -326,7 +337,7 @@ namespace Game.EditorTools.World
             Save(pool, "PoolDeck", new Vector3(0f, 0f, -6f), 0f, collider: false);
 
             foreach (float x in new[] { -58f, -38f, 38f, 58f })
-                Building("Villa", new Vector3(x, 0f, -33f), 180f, 11f, 9f, F(Pastel(), 2, 3.2f, 3f, 1.4f, 1.8f), BuildingKit.Roof.Hip, M.ClayTiles, 0.45f);
+                Building("Villa", new Vector3(x, 0f, -33f), 180f, 11f, 9f, F(Pastel(), 2, 3.2f, 3f, 1.4f, 1.8f), BuildingKit.Roof.Hip, M.ClayTiles, 0.45f, kind: RoomKind.House);
             Canopy(new Vector3(0f, 0f, -36f), 0f, 16f, 9f, 4f, M.Deck, M.Deck);
             Palms(new Vector3(-24f, 0f, -20f), new Vector3(24f, 0f, -20f), new Vector3(-24f, 0f, 8f), new Vector3(24f, 0f, 8f),
                 new Vector3(-12f, 0f, -38f), new Vector3(12f, 0f, -38f), new Vector3(-66f, 0f, 0f), new Vector3(66f, 0f, 0f));
@@ -335,14 +346,14 @@ namespace Game.EditorTools.World
         /// <summary>Luxury Marina sheet: clubhouse, marina market, fuel station, garage, security outpost, piers with moored yachts.</summary>
         static void Marina()
         {
-            Building("Clubhouse", new Vector3(-16f, 0f, 12f), 0f, 30f, 14f, F(M.Stucco, 2, 4f, 4f, 2f, 2.6f, 0.6f, M.DarkTrim, ribbon: true), BuildingKit.Roof.Flat, M.RoofFlat);
-            Building("MarinaMarket", new Vector3(24f, 0f, 16f), 0f, 14f, 10f, F(M.Plaster("Sky", new Color(0.7f, 0.84f, 0.95f)), 1, 4f, 3.5f, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("Clubhouse", new Vector3(-16f, 0f, 12f), 0f, 30f, 14f, F(M.Stucco, 2, 4f, 4f, 2f, 2.6f, 0.6f, M.DarkTrim, ribbon: true), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Bar);
+            Building("MarinaMarket", new Vector3(24f, 0f, 16f), 0f, 14f, 10f, F(M.Plaster("Sky", new Color(0.7f, 0.84f, 0.95f)), 1, 4f, 3.5f, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Shop);
             Canopy(new Vector3(24f, 0f, -10f), 0f, 11f, 8f, 4.6f, M.RedPaint, M.WhitePaint);
             var pumps = new BuildingKit();
             pumps.Box(M.WhitePaint, new Vector3(-2f, 0f, 0f), new Vector3(0.8f, 1.6f, 0.6f));
             pumps.Box(M.WhitePaint, new Vector3(2f, 0f, 0f), new Vector3(0.8f, 1.6f, 0.6f));
             Save(pumps, "FuelPumps", new Vector3(24f, 0f, -10f));
-            Building("Garage", new Vector3(-32f, 0f, -16f), 0f, 12f, 10f, F(M.Concrete, 1, 5f, 4f, 2.5f, 1.2f, 2.8f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("Garage", new Vector3(-32f, 0f, -16f), 0f, 12f, 10f, F(M.Concrete, 1, 5f, 4f, 2.5f, 1.2f, 2.8f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Garage);
             Watchtower(new Vector3(38f, 0f, -22f), 6f);
 
             Palms(new Vector3(-36f, 0f, 22f), new Vector3(4f, 0f, 22f), new Vector3(40f, 0f, 24f), new Vector3(8f, 0f, -24f));
@@ -366,9 +377,9 @@ namespace Game.EditorTools.World
         /// <summary>Reef Bay sheet: beach bar, colourful beach huts, lifeguard tower, a jetty.</summary>
         static void ReefBay()
         {
-            Building("BeachBar", new Vector3(0f, 0f, 8f), 180f, 12f, 8f, F(M.WhitePlanks, 1, 3.4f, 3f, 2.4f, 1.6f, 1.1f, shopfront: true), BuildingKit.Roof.Gable, M.ClayTiles, 0.5f);
+            Building("BeachBar", new Vector3(0f, 0f, 8f), 180f, 12f, 8f, F(M.WhitePlanks, 1, 3.4f, 3f, 2.4f, 1.6f, 1.1f, shopfront: true), BuildingKit.Roof.Gable, M.ClayTiles, 0.5f, kind: RoomKind.Bar);
             for (int i = 0; i < 3; i++)
-                Building("BeachHut", new Vector3(-24f + i * 9f, 0f, -12f), 0f, 5f, 4f, F(Pastel(), 1, 3f, 2.5f, 1.2f, 1.2f), BuildingKit.Roof.Gable, M.Corrugated, 0.6f);
+                Building("BeachHut", new Vector3(-24f + i * 9f, 0f, -12f), 0f, 5f, 4f, F(Pastel(), 1, 3f, 2.5f, 1.2f, 1.2f), BuildingKit.Roof.Gable, M.Corrugated, 0.6f, kind: RoomKind.House);
             Watchtower(new Vector3(24f, 0f, -14f), 4f, M.WhitePlanks);
             SeaPier(3f, 60f, "Jetty", out _, out _, out _);
             Palms(new Vector3(-30f, 0f, 14f), new Vector3(-14f, 0f, 18f), new Vector3(16f, 0f, 16f), new Vector3(30f, 0f, 6f));
@@ -391,7 +402,8 @@ namespace Game.EditorTools.World
                         int floors = s_Random.NextDouble() < 0.35 ? 3 : 2;
                         Material wall = s_Random.NextDouble() < 0.25 ? M.WornPlaster : Pastel();
                         var kit = new BuildingKit();
-                        kit.Block(w, d, F(wall, floors, 3.1f, 2.8f, 1.1f, 1.7f, 0.9f), s_Random.NextDouble() < 0.5 ? BuildingKit.Roof.Hip : BuildingKit.Roof.Gable, M.ClayTiles, 0.5f);
+                        BuildingKit.Roof roof = s_Random.NextDouble() < 0.5 ? BuildingKit.Roof.Hip : BuildingKit.Roof.Gable;
+                        Rooms(kit, kit.Block(w, d, Enter(F(wall, floors, 3.1f, 2.8f, 1.1f, 1.7f, 0.9f), RoomKind.House), roof, M.ClayTiles, 0.5f), RoomKind.House);
                         if (floors > 1) // first floor balcony
                         {
                             kit.Box(M.Concrete, new Vector3(0f, 3.1f, -d * 0.5f - 0.6f), new Vector3(w * 0.5f, 0.15f, 1.2f), bottom: true);
@@ -404,7 +416,7 @@ namespace Game.EditorTools.World
             }
 
             var church = new BuildingKit();
-            church.Block(14f, 26f, F(M.Stucco, 1, 9f, 4f, 1.4f, 4.2f, 3f), BuildingKit.Roof.Gable, M.ClayTiles, 0.55f);
+            Rooms(church, church.Block(14f, 26f, Enter(F(M.Stucco, 1, 9f, 4f, 1.4f, 4.2f, 3f), RoomKind.Hall), BuildingKit.Roof.Gable, M.ClayTiles, 0.55f), RoomKind.Hall);
             church.Push(new Vector3(-9.5f, 0f, -10f));
             church.Block(5f, 5f, F(M.Stucco, 1, 18f, 5f, 1f, 1.6f, 15f, door: false), BuildingKit.Roof.Hip, M.ClayTiles, 1.2f);
             church.Pop();
@@ -423,14 +435,14 @@ namespace Game.EditorTools.World
         static void Hospital()
         {
             var tower = new BuildingKit();
-            tower.Block(44f, 22f, F(M.Stucco, 4, 3.6f, 3.6f, 3f, 2.1f, 0.8f, M.DarkTrim, ribbon: true, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat);
+            Rooms(tower, tower.Block(44f, 22f, Enter(F(M.Stucco, 4, 3.6f, 3.6f, 3f, 2.1f, 0.8f, M.DarkTrim, ribbon: true, shopfront: true), RoomKind.Ward), BuildingKit.Roof.Flat, M.RoofFlat), RoomKind.Ward);
             tower.Helipad(new Vector3(8f, 14.4f, 0f), 7f);
             tower.Box(M.RedPaint, new Vector3(-10f, 10.4f, -11.15f), new Vector3(3.2f, 0.9f, 0.1f));
             tower.Box(M.RedPaint, new Vector3(-10f, 9.25f, -11.15f), new Vector3(0.9f, 3.2f, 0.1f));
             for (int i = 0; i < 4; i++) tower.Box(M.Steel, new Vector3(-16f + i * 3f, 14.4f, 6f), new Vector3(2.2f, 1.8f, 2.2f));
             Save(tower, "MainTower", new Vector3(0f, 0f, 10f));
-            Building("WestWing", new Vector3(-36f, 0f, 6f), 90f, 40f, 18f, F(M.Concrete, 3, 3.4f, 3.2f, 1.4f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat);
-            Building("EastWing", new Vector3(36f, 0f, 6f), 270f, 40f, 18f, F(M.Concrete, 3, 3.4f, 3.2f, 1.4f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("WestWing", new Vector3(-36f, 0f, 6f), 90f, 40f, 18f, F(M.Concrete, 3, 3.4f, 3.2f, 1.4f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Ward);
+            Building("EastWing", new Vector3(36f, 0f, 6f), 270f, 40f, 18f, F(M.Concrete, 3, 3.4f, 3.2f, 1.4f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Ward);
             Canopy(new Vector3(0f, 0f, -8f), 0f, 18f, 9f, 4.2f, M.Trim, M.Steel);
             var sign = new BuildingKit();
             sign.Box(M.RedPaint, new Vector3(0f, 4.65f, -4.55f), new Vector3(10f, 0.8f, 0.1f));
@@ -442,17 +454,17 @@ namespace Game.EditorTools.World
         static void Shopping()
         {
             var mall = new BuildingKit();
-            mall.Block(72f, 44f, F(M.Stucco, 2, 6f, 6f, 5f, 3.4f, 1.4f, M.DarkTrim, ribbon: true, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat);
+            Rooms(mall, mall.Block(72f, 44f, Enter(F(M.Stucco, 2, 6f, 6f, 5f, 3.4f, 1.4f, M.DarkTrim, ribbon: true, shopfront: true), RoomKind.Shop), BuildingKit.Roof.Flat, M.RoofFlat), RoomKind.Shop);
             mall.Cylinder(M.Stucco, new Vector3(0f, 12f, 0f), 10f, 1.4f, 32);
             mall.Dome(M.Glass, new Vector3(0f, 13.4f, 0f), 10f, 7.5f, 32);
-            mall.Box(M.Glass, new Vector3(0f, 0f, -22.6f), new Vector3(14f, 10f, 1.2f));
+            mall.Box(M.Glass, new Vector3(0f, 5.2f, -24f), new Vector3(14f, 0.15f, 3.6f), bottom: true); // entrance canopy
             mall.Box(M.Stucco, new Vector3(0f, 10f, -22.6f), new Vector3(16f, 1.6f, 1.8f));
             Save(mall, "IslandPlaza", new Vector3(0f, 0f, 22f));
             float hw = s_Location.Size.x * 0.5f, hd = s_Location.Size.y * 0.5f;
             foreach (float x in new[] { -hw + 14f, -hw + 34f, hw - 34f, hw - 14f })
-                Building("ShopRow", new Vector3(x, 0f, -hd + 14f), 0f, 18f, 12f, F(Pastel(), 2, 4f, 3.6f, 1.6f, 1.8f, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat);
+                Building("ShopRow", new Vector3(x, 0f, -hd + 14f), 0f, 18f, 12f, F(Pastel(), 2, 4f, 3.6f, 1.6f, 1.8f, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Shop);
             var flats = new BuildingKit();
-            flats.Block(18f, 14f, F(M.Plaster("Cream", new Color(0.98f, 0.9f, 0.74f)), 5, 3f, 3.2f, 1.4f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Rooms(flats, flats.Block(18f, 14f, Enter(F(M.Plaster("Cream", new Color(0.98f, 0.9f, 0.74f)), 5, 3f, 3.2f, 1.4f, 1.6f), RoomKind.House), BuildingKit.Roof.Flat, M.RoofFlat), RoomKind.House);
             for (int floor = 1; floor < 5; floor++)
             {
                 flats.Box(M.Concrete, new Vector3(0f, floor * 3f, -7.7f), new Vector3(14f, 0.15f, 1.4f), bottom: true);
@@ -477,10 +489,10 @@ namespace Game.EditorTools.World
         /// <summary>Industrial Complex sheet: main factory, warehouses, control building, tank farm, smokestacks, perimeter wall.</summary>
         static void Industrial()
         {
-            Building("MainFactory", new Vector3(-38f, 0f, 30f), 0f, 52f, 30f, F(M.Corrugated, 1, 12f, 6f, 4f, 2f, 8.5f, M.DarkTrim), BuildingKit.Roof.Gable, M.Corrugated, 0.22f);
-            Building("Warehouse", new Vector3(42f, 0f, 44f), 0f, 38f, 20f, F(M.RustyIron, 1, 8f, 6f, 3f, 1.2f, 6f, M.DarkTrim), BuildingKit.Roof.Gable, M.Corrugated, 0.2f);
-            Building("Warehouse", new Vector3(42f, 0f, 12f), 0f, 38f, 20f, F(M.RustyIron, 1, 8f, 6f, 3f, 1.2f, 6f, M.DarkTrim), BuildingKit.Roof.Gable, M.Corrugated, 0.2f);
-            Building("ControlCenter", new Vector3(-62f, 0f, -34f), 0f, 16f, 12f, F(M.Concrete, 3, 3.4f, 3f, 1.6f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("MainFactory", new Vector3(-38f, 0f, 30f), 0f, 52f, 30f, F(M.Corrugated, 1, 12f, 6f, 4f, 2f, 8.5f, M.DarkTrim), BuildingKit.Roof.Gable, M.Corrugated, 0.22f, kind: RoomKind.Storage);
+            Building("Warehouse", new Vector3(42f, 0f, 44f), 0f, 38f, 20f, F(M.RustyIron, 1, 8f, 6f, 3f, 1.2f, 6f, M.DarkTrim), BuildingKit.Roof.Gable, M.Corrugated, 0.2f, kind: RoomKind.Storage);
+            Building("Warehouse", new Vector3(42f, 0f, 12f), 0f, 38f, 20f, F(M.RustyIron, 1, 8f, 6f, 3f, 1.2f, 6f, M.DarkTrim), BuildingKit.Roof.Gable, M.Corrugated, 0.2f, kind: RoomKind.Storage);
+            Building("ControlCenter", new Vector3(-62f, 0f, -34f), 0f, 16f, 12f, F(M.Concrete, 3, 3.4f, 3f, 1.6f, 1.6f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
             var tanks = new BuildingKit();
             for (int i = 0; i < 6; i++) Tank(tanks, new Vector3((i % 3) * 13f, 0f, (i / 3) * 13f), 5f, 10f, i % 2 == 0 ? M.WhitePaint : M.Steel);
             Save(tanks, "TankFarm", new Vector3(10f, 0f, -48f));
@@ -496,7 +508,7 @@ namespace Game.EditorTools.World
         /// <summary>Power plant: turbine hall, two cooling towers, chimney, transformer yard.</summary>
         static void PowerPlant()
         {
-            Building("TurbineHall", new Vector3(-18f, 0f, 16f), 0f, 46f, 22f, F(M.Concrete, 1, 14f, 6f, 3f, 6f, 5f, M.DarkTrim), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("TurbineHall", new Vector3(-18f, 0f, 16f), 0f, 46f, 22f, F(M.Concrete, 1, 14f, 6f, 3f, 6f, 5f, M.DarkTrim), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Garage);
             var cooling = new BuildingKit();
             var profile = new List<Vector2>();
             for (int i = 0; i <= 10; i++)
@@ -521,13 +533,13 @@ namespace Game.EditorTools.World
         static void Farm()
         {
             var house = new BuildingKit();
-            house.Block(14f, 10f, F(M.WhitePlanks, 2, 3f, 2.8f, 1.1f, 1.5f), BuildingKit.Roof.Gable, M.GreyTiles, 0.8f);
+            Rooms(house, house.Block(14f, 10f, Enter(F(M.WhitePlanks, 2, 3f, 2.8f, 1.1f, 1.5f), RoomKind.House), BuildingKit.Roof.Gable, M.GreyTiles, 0.8f), RoomKind.House);
             house.Box(M.Deck, new Vector3(0f, -0.1f, -7f), new Vector3(14f, 0.3f, 4f));
             for (float x = -6.5f; x <= 6.5f; x += 3.25f) house.Box(M.WhitePlanks, new Vector3(x, 0f, -8.8f), new Vector3(0.2f, 3f, 0.2f));
             house.Box(M.GreyTiles, new Vector3(0f, 3f, -7.2f), new Vector3(15f, 0.2f, 4.6f), bottom: true);
-            house.Box(M.DarkConcrete, new Vector3(5f, 4f, 2f), new Vector3(1.2f, 6.5f, 1.2f));
+            house.Box(M.DarkConcrete, new Vector3(7.6f, -0.3f, 2f), new Vector3(1.2f, 10.8f, 1.2f)); // chimney on the gable wall
             Save(house, "Farmhouse", new Vector3(-42f, 0f, 32f));
-            Building("Barn", new Vector3(22f, 0f, 26f), 90f, 22f, 14f, F(M.RedPlanks, 1, 7f, 7f, 1.2f, 1.2f, 4.6f), BuildingKit.Roof.Gable, M.RustyIron, 0.9f);
+            Building("Barn", new Vector3(22f, 0f, 26f), 90f, 22f, 14f, F(M.RedPlanks, 1, 7f, 7f, 1.2f, 1.2f, 4.6f), BuildingKit.Roof.Gable, M.RustyIron, 0.9f, kind: RoomKind.Barn);
             var silos = new BuildingKit();
             for (int i = 0; i < 2; i++)
             {
@@ -547,7 +559,7 @@ namespace Game.EditorTools.World
             gf.Glass = M.Glass;
             glass.Block(14f, 7f, gf, BuildingKit.Roof.Gable, M.Glass, 0.6f);
             Save(glass, "Greenhouse", new Vector3(-44f, 0f, -26f));
-            Building("Shed", new Vector3(-14f, 0f, -30f), 0f, 6f, 5f, F(M.Deck, 1, 3f, 3f), BuildingKit.Roof.Shed, M.RustyIron, 0.4f);
+            Building("Shed", new Vector3(-14f, 0f, -30f), 0f, 6f, 5f, F(M.Deck, 1, 3f, 3f), BuildingKit.Roof.Shed, M.RustyIron, 0.4f, kind: RoomKind.Garage);
             var pen = new BuildingKit();
             for (int i = 0; i <= 10; i++)
             {
@@ -588,12 +600,12 @@ namespace Game.EditorTools.World
             gate.Box(M.Corrugated, new Vector3(-3.5f, 0f, -0.3f), new Vector3(4.2f, 5f, 0.3f));
             Save(gate, "GateLeaf", new Vector3(0f, 0f, -hd), 35f);
             var command = new BuildingKit();
-            command.Block(16f, 12f, F(M.Concrete, 2, 3.2f, 3f, 1.3f, 1.4f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Rooms(command, command.Block(16f, 12f, Enter(F(M.Concrete, 2, 3.2f, 3f, 1.3f, 1.4f), RoomKind.Office), BuildingKit.Roof.Flat, M.RoofFlat), RoomKind.Office);
             command.Helipad(new Vector3(0f, 6.4f, 0f), 5.2f);
             command.Cylinder(M.Steel, new Vector3(6.5f, 6.4f, 4.5f), 0.12f, 8f, 6);
             Save(command, "CommandCenter", new Vector3(0f, 0f, 12f));
             for (int i = 0; i < 3; i++)
-                Building("Barracks", new Vector3(-26f, 0f, -16f + i * 14f), 90f, 12f, 6f, F(M.RustyIron, 1, 3f, 3f, 1f, 1f, 1f), BuildingKit.Roof.Shed, M.Corrugated, 0.3f);
+                Building("Barracks", new Vector3(-26f, 0f, -16f + i * 14f), 90f, 12f, 6f, F(M.RustyIron, 1, 3f, 3f, 1f, 1f, 1f), BuildingKit.Roof.Shed, M.Corrugated, 0.3f, kind: RoomKind.Barracks);
             var tent = new BuildingKit();
             tent.Push(new Vector3(0f, 0f, 0f));
             tent.Quad(M.WhiteCanvas, new Vector3(-4f, 0f, -2.5f), new Vector3(4f, 0f, -2.5f), new Vector3(4f, 3.2f, 0f), new Vector3(-4f, 3.2f, 0f));
@@ -603,7 +615,7 @@ namespace Game.EditorTools.World
             tent.Box(M.RedPaint, new Vector3(0f, 1.55f, -1.32f), new Vector3(1.4f, 0.4f, 0.05f));
             tent.Pop();
             Save(tent, "MedicalTent", new Vector3(26f, 0f, 14f));
-            Building("Workshop", new Vector3(26f, 0f, -12f), 270f, 10f, 8f, F(M.Corrugated, 1, 4f, 3.5f, 2.5f, 2.4f, 0.1f), BuildingKit.Roof.Shed, M.RustyIron, 0.3f);
+            Building("Workshop", new Vector3(26f, 0f, -12f), 270f, 10f, 8f, F(M.Corrugated, 1, 4f, 3.5f, 2.5f, 2.4f, 0.1f), BuildingKit.Roof.Shed, M.RustyIron, 0.3f, kind: RoomKind.Garage);
             var bags = new BuildingKit();
             for (int i = 0; i < 10; i++) bags.Box(M.Canvas, new Vector3(-9f + i * 2f, (i % 2) * 0.45f, 0f), new Vector3(1.8f, 0.45f, 0.9f));
             Save(bags, "Sandbags", new Vector3(0f, 0f, -hd + 4f), 0f, collider: false);
@@ -613,14 +625,14 @@ namespace Game.EditorTools.World
         static void Lab()
         {
             var lab = new BuildingKit();
-            lab.Block(50f, 22f, F(M.Stucco, 3, 3.8f, 3.8f, 3f, 2.2f, 0.8f, M.DarkTrim, ribbon: true), BuildingKit.Roof.Flat, M.RoofFlat);
+            Rooms(lab, lab.Block(50f, 22f, Enter(F(M.Stucco, 3, 3.8f, 3.8f, 3f, 2.2f, 0.8f, M.DarkTrim, ribbon: true), RoomKind.Lab), BuildingKit.Roof.Flat, M.RoofFlat), RoomKind.Lab);
             for (int i = 0; i < 5; i++) lab.Box(M.Steel, new Vector3(-18f + i * 4f, 11.4f, 5f), new Vector3(2.6f, 2f, 2.6f));
             lab.Cylinder(M.Steel, new Vector3(16f, 11.4f, 0f), 0.25f, 3f, 8);
             lab.Push(new Vector3(16f, 14.4f, 0f));
             lab.Dome(M.WhitePaint, Vector3.zero, 2.6f, 0.9f, 20);
             lab.Pop();
             Save(lab, "ResearchLab", new Vector3(0f, 0f, 10f));
-            Building("Annex", new Vector3(-28f, 0f, -18f), 0f, 18f, 14f, F(M.Concrete, 2, 3.4f, 3.2f, 1.4f, 1.4f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("Annex", new Vector3(-28f, 0f, -18f), 0f, 18f, 14f, F(M.Concrete, 2, 3.4f, 3.2f, 1.4f, 1.4f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
             PerimeterWall(2f, 2.2f, M.Concrete, 10f);
         }
 
@@ -644,7 +656,7 @@ namespace Game.EditorTools.World
             kit.Cylinder(M.Steel, new Vector3(18f, 0f, -18f), 0.1f, 6f, 6);
             kit.Lathe(M.RedPaint, new Vector3(18f, 5.2f, -17.4f), new[] { new Vector2(0.4f, 0f), new Vector2(0.15f, 0f) }, 8);
             Save(kit, "Helipad", Vector3.zero, 0f, collider: false);
-            Building("ControlHut", new Vector3(17f, 0f, 17f), 225f, 6f, 5f, F(M.Stucco, 1, 3f, 2.5f, 1.4f, 1.2f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("ControlHut", new Vector3(17f, 0f, 17f), 225f, 6f, 5f, F(M.Stucco, 1, 3f, 2.5f, 1.4f, 1.2f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
         }
 
         /// <summary>Summit radio mast with red and white bands, a dish and an equipment hut.</summary>
@@ -661,7 +673,7 @@ namespace Game.EditorTools.World
             mast.Dome(M.WhitePaint, Vector3.zero, 1.6f, 0.6f, 16);
             mast.Pop();
             Save(mast, "RadioMast", new Vector3(5f, 0f, 0f));
-            Building("EquipmentHut", new Vector3(-6f, 0f, -2f), 0f, 6f, 5f, F(M.Concrete, 1, 3f, 3f, 1f, 1f, 1.2f), BuildingKit.Roof.Flat, M.RoofFlat);
+            Building("EquipmentHut", new Vector3(-6f, 0f, -2f), 0f, 6f, 5f, F(M.Concrete, 1, 3f, 3f, 1f, 1f, 1.2f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Garage);
         }
 
         /// <summary>Lighthouse: tapered white tower with red bands, gallery, glazed lantern, keeper's cottage.</summary>
@@ -678,7 +690,7 @@ namespace Game.EditorTools.World
             kit.Cylinder(M.Glass, new Vector3(0f, 21.3f, 0f), 1.6f, 2.6f, 16, cap: false);
             kit.Dome(M.RedPaint, new Vector3(0f, 23.9f, 0f), 1.9f, 1.4f, 16);
             Save(kit, "Lighthouse", new Vector3(-3f, 0f, 0f));
-            Building("KeeperCottage", new Vector3(6f, 0f, 0f), 90f, 7f, 6f, F(M.Stucco, 1, 3f, 2.5f, 1.1f, 1.3f), BuildingKit.Roof.Gable, M.ClayTiles, 0.6f);
+            Building("KeeperCottage", new Vector3(6f, 0f, 0f), 90f, 7f, 6f, F(M.Stucco, 1, 3f, 2.5f, 1.1f, 1.3f), BuildingKit.Roof.Gable, M.ClayTiles, 0.6f, kind: RoomKind.House);
         }
     }
 }
