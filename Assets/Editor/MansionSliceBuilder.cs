@@ -7,6 +7,8 @@ using Game.Characters;
 using Game.Combat;
 using Game.Core;
 using Game.Cutscenes;
+using Game.Inventory;
+using Game.Vehicles;
 using Game.Interaction;
 using Game.Player;
 using Game.Story;
@@ -37,7 +39,9 @@ namespace Game.EditorTools
         public const string k_FlagOpeningDone = "opening_done";
         public const string k_FlagJacketFound = "mansion_jacket_found";
         public const string k_FlagCctvReviewed = "mansion_cctv_reviewed";
-        public const string k_FlagEscaped = "mansion_escaped";
+        public const string k_FlagVehicleRepaired = "mansion_vehicle_repaired";
+        public const string k_FlagVehicleStarted = "mansion_vehicle_started";
+        public const string k_RepairJobPath = "Assets/_Game/Data/Vehicles/SO_RepairJob_MansionCar.asset";
         public const string k_FlagPistolTaken = "mansion_pistol_taken";
         public const string k_Ammo9mm = "ammo_9mm";
         const string k_WeaponFolder = "Assets/_Game/Data/Weapons";
@@ -47,7 +51,7 @@ namespace Game.EditorTools
         const float k_WallThickness = 0.3f;
         const float k_DoorHeight = 2.4f;
 
-        static Material s_Wall, s_Floor, s_Ground, s_Prop, s_Accent, s_Screen;
+        static Material s_Wall, s_Floor, s_Ground, s_Prop, s_Accent, s_Screen, s_Part;
 
         struct Gap
         {
@@ -79,7 +83,7 @@ namespace Game.EditorTools
             BuildWeaponPickups(weapons);
             BuildPeople(characters);
             GameObject zombies = BuildZombies(characters["zombie_placeholder"]);
-            BuildEscapeTrigger();
+            BuildRepairParts(CreateRepairJob());
             BakeNavMesh();
             BuildSystems(catalog, player, zombies);
 
@@ -141,6 +145,41 @@ namespace Game.EditorTools
             });
             EditorUtility.SetDirty(archive);
             return archive;
+        }
+
+        /// <summary>PLACEHOLDER parts and locations (DECISIONS D-118). Position is where the pickup lies.</summary>
+        static readonly (string id, string name, string hint, Vector3 pos)[] k_Parts =
+        {
+            ("car_battery", "Car battery", "Garage workbench", new Vector3(28.6f, 1.0f, 21.4f)),
+            ("spark_plugs", "Spark plugs", "Kitchen counter", new Vector3(1f, 0.95f, 19.5f)),
+            ("fuel_can", "Fuel can", "Behind the mansion", new Vector3(16f, 0.2f, 25f)),
+            ("spare_tyre", "Spare tyre", "Outside the garage door", new Vector3(34f, 0.3f, 13.5f)),
+            ("fan_belt", "Fan belt", "Security room", new Vector3(16.8f, 0.1f, 13f)),
+            ("radiator_hose", "Radiator hose", "Party hall bar", new Vector3(30.5f, 1.15f, 4f)),
+            ("engine_oil", "Engine oil", "Foyer", new Vector3(8.5f, 0.15f, 1f)),
+            ("fuse", "Fuse", "Party hall table", new Vector3(16f, 0.85f, 4f)),
+            ("car_keys", "Car keys", "Kitchen island", new Vector3(5.5f, 0.95f, 17f)),
+            ("wrench", "Wrench", "Front lawn", new Vector3(10f, 0.1f, -4f)),
+        };
+
+        static RepairJob CreateRepairJob()
+        {
+            var job = LoadOrCreate<RepairJob>(k_RepairJobPath);
+            job.Configure("Car", k_Parts.Select(p => new RepairPart { Id = p.id, DisplayName = p.name, LocationHint = p.hint }));
+            EditorUtility.SetDirty(job);
+            return job;
+        }
+
+        static void BuildRepairParts(RepairJob job)
+        {
+            Transform root = new GameObject("Repair Parts (placeholder)").transform;
+            foreach (var part in k_Parts)
+            {
+                GameObject go = Box(root, "Part_" + part.id, part.pos, new Vector3(0.25f, 0.2f, 0.25f), s_Part);
+                go.isStatic = false;
+                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                go.AddComponent<ItemPickup>().Configure(part.id, part.name);
+            }
         }
 
         /// <summary>Placeholder weapon tuning (DECISIONS D-114). Existing assets are re-tuned, models are kept.</summary>
@@ -209,6 +248,7 @@ namespace Game.EditorTools
             s_Prop = LoadOrCreateMaterial("M_Greybox_Prop", new Color(0.35f, 0.3f, 0.27f));
             s_Accent = LoadOrCreateMaterial("M_Greybox_Accent", new Color(0.6f, 0.1f, 0.12f));
             s_Screen = LoadOrCreateMaterial("M_Greybox_Screen", new Color(0.1f, 0.35f, 0.5f), emissive: true);
+            s_Part = LoadOrCreateMaterial("M_Greybox_Part", new Color(0.95f, 0.7f, 0.1f), emissive: true);
         }
 
         static Material LoadOrCreateMaterial(string name, Color color, bool emissive = false)
@@ -314,6 +354,9 @@ namespace Game.EditorTools
             // Garage: the vehicle for the ten item repair mission (Milestone 5).
             GameObject vehicle = Box(rooms, "Vehicle_Placeholder (repair mission)", new Vector3(25f, 0.8f, 17f), new Vector3(2f, 1.6f, 4.6f), s_Prop);
             vehicle.isStatic = false;
+            vehicle.AddComponent<VehicleRepair>().Configure(CreateRepairJob(), new[] { k_FlagPistolTaken },
+                new[] { k_FlagVehicleRepaired }, new[] { k_FlagVehicleStarted });
+            Box(rooms, "Garage_Workbench", new Vector3(28f, 0.45f, 21.4f), new Vector3(3f, 0.9f, 0.8f), s_Prop);
         }
 
         /// <summary>Five ceiling cameras, ids match the archive's CameraId.</summary>
@@ -419,6 +462,7 @@ namespace Game.EditorTools
             go.AddComponent<Health>().Configure(100f);
             go.AddComponent<PlayerDeathHandler>();
             go.AddComponent<PlayerWeapons>().Configure(fists);
+            go.AddComponent<PlayerItems>();
             go.AddComponent<WeaponViewModel>();
             go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
@@ -495,16 +539,6 @@ namespace Game.EditorTools
             return root;
         }
 
-        static void BuildEscapeTrigger()
-        {
-            var go = new GameObject("Trigger_Escape (outside front door)");
-            go.transform.position = new Vector3(5f, 1f, -3.5f);
-            var box = go.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.size = new Vector3(8f, 2f, 3f);
-            go.AddComponent<StoryTrigger>().Configure(null, new[] { k_FlagEscaped }, requiredFlags: new[] { k_FlagPistolTaken });
-        }
-
         /// <summary>Bakes the NavMesh from colliders (doors, player and zombies excluded) and saves it as an asset.</summary>
         static void BakeNavMesh()
         {
@@ -529,14 +563,16 @@ namespace Game.EditorTools
                 k_FlagOpeningDone);
             go.AddComponent<CutscenePlayer>().Configure(catalog);
             go.AddComponent<GameHud>().Configure(player);
+            go.AddComponent<RepairChecklistHud>().Configure(Object.FindAnyObjectByType<VehicleRepair>(), player.GetComponent<PlayerItems>());
             go.AddComponent<StoryFlagActivator>().Configure(k_FlagCctvReviewed, zombies);
             go.AddComponent<ObjectiveTracker>().Configure(new[]
             {
                 new ObjectiveStep { Text = "Find your jacket in the foyer", RequiredFlag = k_FlagOpeningDone, DoneFlag = k_FlagJacketFound },
                 new ObjectiveStep { Text = "Search the CCTV recordings in the security room for what happened", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
                 new ObjectiveStep { Text = "They are inside. Take the pistol from the security desk", RequiredFlag = k_FlagCctvReviewed, DoneFlag = k_FlagPistolTaken },
-                new ObjectiveStep { Text = "Get out through the front door", RequiredFlag = k_FlagPistolTaken, DoneFlag = k_FlagEscaped },
-                new ObjectiveStep { Text = "End of mansion slice (the vehicle repair mission comes next)", RequiredFlag = k_FlagEscaped },
+                new ObjectiveStep { Text = "Find the 10 missing parts and fit them to the car in the garage", RequiredFlag = k_FlagPistolTaken, DoneFlag = k_FlagVehicleRepaired },
+                new ObjectiveStep { Text = "Start the car", RequiredFlag = k_FlagVehicleRepaired, DoneFlag = k_FlagVehicleStarted },
+                new ObjectiveStep { Text = "End of mansion slice (the island comes next)", RequiredFlag = k_FlagVehicleStarted },
             });
             go.SetActive(true);
         }

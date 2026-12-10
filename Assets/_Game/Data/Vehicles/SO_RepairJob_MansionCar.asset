@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 409d80c30ef654f7a934f0a041e66183, type: 3}
+  m_Name: SO_RepairJob_MansionCar
+  m_EditorClassIdentifier: Game.Runtime::Game.Vehicles.RepairJob
+  m_VehicleName: Car
+  m_Parts:
+  - Id: car_battery
+    DisplayName: Car battery
+    LocationHint: Garage workbench
+  - Id: spark_plugs
+    DisplayName: Spark plugs
+    LocationHint: Kitchen counter
+  - Id: fuel_can
+    DisplayName: Fuel can
+    LocationHint: Behind the mansion
+  - Id: spare_tyre
+    DisplayName: Spare tyre
+    LocationHint: Outside the garage door
+  - Id: fan_belt
+    DisplayName: Fan belt
+    LocationHint: Security room
+  - Id: radiator_hose
+    DisplayName: Radiator hose
+    LocationHint: Party hall bar
+  - Id: engine_oil
+    DisplayName: Engine oil
+    LocationHint: Foyer
+  - Id: fuse
+    DisplayName: Fuse
+    LocationHint: Party hall table
+  - Id: car_keys
+    DisplayName: Car keys
+    LocationHint: Kitchen island
+  - Id: wrench
+    DisplayName: Wrench
+    LocationHint: Front lawn

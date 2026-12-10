@@ -19,3 +19,5 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-013 | Weapons | Gunshot, swing, reload and hit sounds (no audio yet). | 14 |
 | B-014 | `CctvConsole` | Replace placeholder clips, captions, timestamps and clue texts with the Owner's story (B-007). | next |
 | B-015 | `CctvScreen` | Scan lines, noise, rewind and fast forward, camera move, CCTV audio. | 16 |
+| B-016 | `ItemBag` / `PlayerItems` | Replace with the Phase 5 slot and weight inventory; parts as real items with icons. | 5 |
+| B-017 | `VehicleRepair` | Driving, fuel, damage (Phase 13); cutscene or drive out for the slice ending; fit animation and sounds. | 13 |

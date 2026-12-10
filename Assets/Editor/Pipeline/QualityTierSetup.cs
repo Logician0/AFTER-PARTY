@@ -83,11 +83,32 @@ namespace Game.EditorTools.Pipeline
             asset.shadowCascadeCount = tier.Cascades;
             asset.msaaSampleCount = tier.Msaa;
             asset.supportsHDR = true;
-            asset.upscalingFilter = UpscalingFilterSelection.STP;
+            SetUpscalerPriority(asset);
             asset.gpuResidentDrawerMode = GPUResidentDrawerMode.InstancedDrawing;
             asset.gpuResidentDrawerEnableOcclusionCullingInCameras = true;
             EditorUtility.SetDirty(asset);
             return asset;
+        }
+
+        /// <summary>STP first, then Auto. URP 17.7 only exposes the priority list as a serialized field.</summary>
+        static void SetUpscalerPriority(UniversalRenderPipelineAsset asset)
+        {
+            var so = new SerializedObject(asset);
+            SerializedProperty list = so.FindProperty("m_UpscalerPriority");
+            if (list == null) return;
+            list.arraySize = 2;
+            (string id, string name)[] entries =
+            {
+                ("unity.stp", "Spatial-Temporal Post-Processing"),
+                ("unity.auto", "Auto (Bilinear or Nearest-Neighbor)"),
+            };
+            for (int i = 0; i < entries.Length; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("upscalerId").stringValue = entries[i].id;
+                entry.FindPropertyRelative("upscalerName").stringValue = entries[i].name;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Forward+ is required by the GPU Resident Drawer (Bible 3.2). Tiers share the template's renderer.</summary>

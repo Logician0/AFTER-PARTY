@@ -49,8 +49,11 @@ namespace Game.EditorTools
             CreateSceneIfMissing(k_MainMenuScene, NewSceneSetup.DefaultGameObjects);
             CreateSceneIfMissing(k_TestScene, NewSceneSetup.DefaultGameObjects);
 
-            EditorBuildSettings.scenes = new[] { k_BootScene, k_MainMenuScene, k_TestScene }
+            // Core scenes first; scenes other tools added (e.g. MansionSlice) are kept after them.
+            string[] core = { k_BootScene, k_MainMenuScene, k_TestScene };
+            EditorBuildSettings.scenes = core
                 .Select(path => new EditorBuildSettingsScene(path, true))
+                .Concat(EditorBuildSettings.scenes.Where(s => !core.Contains(s.path)))
                 .ToArray();
 
             PlayerSettings.productName = k_ProductName;

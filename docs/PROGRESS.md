@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 4 done (CCTV investigation). Next: Milestone 5, ten item vehicle repair mission.
+**Current milestone:** 5 done (ten item vehicle repair). Next: expand to the 8 km² island.
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -34,11 +34,17 @@
 * Recording videos: drop `<recording id>.mp4` into `Assets/StreamingAssets/Cctv/`; until then the screen shows the clip's [PLACEHOLDER] caption.
 * Tests: EditMode 42/42, PlayMode 20/20 (investigation rules, archive, console flow and input lock, full mansion chain through the console). Compile: 0 errors, 0 warnings.
 
+## Milestone 5 (2026-12-11): ten item vehicle repair mission
+* After taking the pistol: "Find the 10 missing parts and fit them to the car in the garage". A checklist under the objective shows each part as missing (with a location hint), carried or fitted.
+* Parts (PLACEHOLDER): car battery (garage workbench), spark plugs (kitchen counter), fuel can (behind the mansion), spare tyre (outside the garage door), fan belt (security room), radiator hose (party hall bar), engine oil (foyer), fuse (party hall table), car keys (kitchen island), wrench (front lawn). Glowing yellow boxes; E to take.
+* At the car: hold E to fit carried parts; when all 10 are in, "Start the engine" ends the slice. Front door escape removed.
+* Also: URP upscaler set through the new priority list (STP now really on), setup keeps extra build scenes (D-119).
+* Tests: EditMode 46/46, PlayMode 20/20 (bag, fitting rules, saved progress; mansion chain now collects all parts, fits them and starts the car). Compile: 0 errors, 0 warnings.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
 ## Next
-1. Milestone 5: ten item vehicle repair mission.
-2. Then expand to the 8 km² island.
-3. When the Owner's design document arrives: replace placeholders (BACKLOG B-007, B-014).
+1. Expand to the 8 km² irregular island (terrain, mansion placed on it, streaming, zombies outdoors).
+2. When the Owner's design document arrives: replace placeholders (BACKLOG B-007, B-014, D-118 parts).

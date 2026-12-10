@@ -116,14 +116,29 @@ namespace Game.Tests
             Assert.AreEqual(12, weapons.Reserve("ammo_9mm"));
             Assert.IsTrue(state.Has("mansion_pistol_taken"));
 
-            var cc = controller.GetComponent<CharacterController>();
-            cc.enabled = false;
-            controller.transform.position = new Vector3(5f, 0.1f, -3.5f);
-            cc.enabled = true;
-            yield return new WaitForFixedUpdate();
-            yield return new WaitForFixedUpdate();
+            // Vehicle repair: collect all ten parts, fit them, start the car.
+            var vehicle = Object.FindAnyObjectByType<Game.Vehicles.VehicleRepair>();
+            var bag = controller.GetComponent<Game.Inventory.PlayerItems>().Bag;
+            Assert.AreEqual(10, vehicle.Progress.Required);
+            Assert.IsTrue(vehicle.IsActive, "mission opens once the pistol is taken");
+            Assert.IsFalse(vehicle.CanInteract(controller.gameObject), "nothing to fit yet");
+
+            var parts = Object.FindObjectsByType<Game.Inventory.ItemPickup>();
+            Assert.AreEqual(10, parts.Length);
+            parts[0].Interact(controller.gameObject);
+            Assert.AreEqual(1.5f, vehicle.HoldSeconds, "fitting is a hold");
+            vehicle.Interact(controller.gameObject);
+            Assert.AreEqual(1, vehicle.Progress.Fitted);
+            StringAssert.Contains("[fitted]", Game.UI.RepairChecklistHud.Build(vehicle, bag));
+            for (int i = 1; i < parts.Length; i++) parts[i].Interact(controller.gameObject);
+            vehicle.Interact(controller.gameObject);
+            Assert.IsTrue(state.Has("mansion_vehicle_repaired"));
+            Assert.AreEqual("Start the engine", vehicle.Prompt);
+            vehicle.Interact(controller.gameObject);
+            Assert.IsTrue(state.Has("mansion_vehicle_started"));
+            Assert.IsFalse(vehicle.IsActive);
             yield return null;
-            Assert.IsTrue(state.Has("mansion_escaped"), "stepping outside the front door completes the escape");
+            Assert.AreEqual(0, Object.FindObjectsByType<Game.Inventory.ItemPickup>().Length, "parts consumed");
         }
 
         [UnityTest]
