@@ -30,3 +30,14 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Foliage001 | https://ambientcg.com/view?id=Foliage001 | Lennart Demes (ambientCG) | CC0 | none required | 2026-12-11 | terrain grass |
 | Painted palm frond and jungle leaf textures (`Art/World/Nature/Generated`) | made by `tools/art/paint_textures.py` | this project | ours | n/a | 2026-12-11 | palm and canopy tree leaves |
 | Grass tuft texture (`Art/World/Terrain/Foliage001/T_Grass.png`) | composited from ambientCG Foliage001 by `tools/art/paint_textures.py` | Lennart Demes (ambientCG) | CC0 | none required | 2026-12-11 | terrain grass |
+| White Stucco (`white_stucco`) | https://polyhaven.com/a/white_stucco | Amal Kumar | CC0 | none required | 2026-12-11 | location buildings |
+| Painted Plaster Wall (`painted_plaster_wall`) | https://polyhaven.com/a/painted_plaster_wall | Amal Kumar | CC0 | none required | 2026-12-11 | location buildings |
+| Red Plaster Weathered (`red_plaster_weathered`) | https://polyhaven.com/a/red_plaster_weathered | Amal Kumar | CC0 | none required | 2026-12-11 | location buildings |
+| Concrete Wall 008 (`concrete_wall_008`) | https://polyhaven.com/a/concrete_wall_008 | Dario Barresi, Charlotte Baglioni | CC0 | none required | 2026-12-11 | location buildings |
+| Corrugated Iron 02 (`corrugated_iron_02`) | https://polyhaven.com/a/corrugated_iron_02 | Jenelle van Heerden, Sergej Majboroda | CC0 | none required | 2026-12-11 | location buildings |
+| Rusty Corrugated Iron (`rusty_corrugated_iron`) | https://polyhaven.com/a/rusty_corrugated_iron | Charlotte Baglioni | CC0 | none required | 2026-12-11 | location buildings |
+| Clay Roof Tiles (`clay_roof_tiles`) | https://polyhaven.com/a/clay_roof_tiles | Amal Kumar | CC0 | none required | 2026-12-11 | location buildings |
+| Grey Roof Tiles (`grey_roof_tiles`) | https://polyhaven.com/a/grey_roof_tiles | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |
+| Distressed Painted Planks (`distressed_painted_planks`) | https://polyhaven.com/a/distressed_painted_planks | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |
+| Brown Planks 05 (`brown_planks_05`) | https://polyhaven.com/a/brown_planks_05 | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |
+| Rusty Metal 02 (`rusty_metal_02`) | https://polyhaven.com/a/rusty_metal_02 | Rob Tuytel | CC0 | none required | 2026-12-11 | location buildings |

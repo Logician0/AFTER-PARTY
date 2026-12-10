@@ -2,6 +2,7 @@
 """Prepare island textures for Unity (DECISIONS D-123). Needs Pillow; run tools/fetch_assets.py first.
 
 * Terrain maps (Poly Haven, 2k diffuse and normal): copied to Assets/_Game/Art/World/Terrain/<id>/.
+* Building maps (Poly Haven, 1k diffuse and normal): copied to Assets/_Game/Art/World/Buildings/<id>/.
 * Plant maps: colour and alpha merged into one RGBA PNG (Unity cut-out), normals copied, to .../Nature/<id>/.
 * Rock maps: colour and normal copied to .../Nature/<id>/.
 * Painted by this script, seeded (no source asset): T_PalmFrond.png (one coconut palm frond: rachis and
@@ -54,6 +55,18 @@ def plants():
         for name in os.listdir(tex):
             if ("_diff_" in name or "_nor_gl_" in name) and name.endswith(".jpg"):
                 copy(os.path.join(tex, name), os.path.join(ART, "Nature", p, name))
+
+
+BUILDINGS = ["white_stucco", "painted_plaster_wall", "red_plaster_weathered", "concrete_wall_008", "corrugated_iron_02",
+             "rusty_corrugated_iron", "clay_roof_tiles", "grey_roof_tiles", "distressed_painted_planks", "brown_planks_05",
+             "rusty_metal_02"]
+
+
+def buildings():
+    for t in BUILDINGS:
+        for kind in ("diff", "nor_gl"):
+            name = f"{t}_{kind}_1k.jpg"
+            copy(os.path.join(SRC, "polyhaven", t, name), os.path.join(ART, "Buildings", t, name))
 
 
 def lerp(a, b, t):
@@ -156,6 +169,7 @@ def grass(seed=5):
 
 if __name__ == "__main__":
     terrain()
+    buildings()
     plants()
     grass()
     gen = os.path.join(ART, "Nature", "Generated")

@@ -4,7 +4,7 @@
 Poly Haven (https://polyhaven.com, CC0): terrain textures at 2k (diffuse, OpenGL normal) and models as
 glTF at 1k with their maps. ambientCG (https://ambientcg.com, CC0): grass atlases. Files are checked by MD5
 where the source gives one and skipped when already present. Prints license rows for docs/ASSET_LICENSES.md.
-Usage: python3 tools/fetch_assets.py [--licenses]
+Usage: python3 tools/fetch_assets.py [--licenses [--buildings]]
 """
 import hashlib
 import json
@@ -19,6 +19,12 @@ AGENT = {"User-Agent": "game-dev-asset-fetch"}
 TEXTURES = [
     "coast_sand_01", "damp_beach_sand", "leafy_grass", "forest_leaves_04", "brown_mud_leaves_01",
     "aerial_rocks_02", "cliff_side", "mossy_rock", "red_laterite_soil_stones", "asphalt_02", "palm_tree_bark",
+]
+# Building surfaces (location buildings, D-126), 1k is plenty for walls seen at street level.
+BUILDING_TEXTURES = [
+    "white_stucco", "painted_plaster_wall", "red_plaster_weathered", "concrete_wall_008", "corrugated_iron_02",
+    "rusty_corrugated_iron", "clay_roof_tiles", "grey_roof_tiles", "distressed_painted_planks", "brown_planks_05",
+    "rusty_metal_02",
 ]
 MODELS = [
     "fern_02", "calathea_orbifolia_01", "anthurium_botany_01", "shrub_03", "shrub_04", "pachira_aquatica_01",
@@ -45,10 +51,10 @@ def fetch(url, path, md5=None):
     print("  got", os.path.relpath(path, ROOT), len(data) // 1024, "KB")
 
 
-def polyhaven_texture(asset):
+def polyhaven_texture(asset, resolution="2k"):
     files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))
     for kind in ("Diffuse", "nor_gl"):
-        entry = files[kind]["2k"]["jpg"]
+        entry = files[kind][resolution]["jpg"]
         fetch(entry["url"], os.path.join(ROOT, "polyhaven", asset, os.path.basename(entry["url"])), entry.get("md5"))
 
 
@@ -76,11 +82,12 @@ def ambientcg(asset):
 
 
 def license_rows(date="2026-12-11"):
-    for asset in TEXTURES + MODELS:
+    for asset in (BUILDING_TEXTURES if "--buildings" in sys.argv else TEXTURES + MODELS):
         info = json.loads(get(f"https://api.polyhaven.com/info/{asset}"))
         authors = ", ".join(info.get("authors", {}).keys())
-        print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | island terrain and props |")
-    for asset in AMBIENTCG:
+        use = "location buildings" if asset in BUILDING_TEXTURES else "island terrain and props"
+        print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | {use} |")
+    for asset in ([] if "--buildings" in sys.argv else AMBIENTCG):
         print(f"| {asset} | https://ambientcg.com/view?id={asset} | Lennart Demes (ambientCG) | CC0 | none required | {date} | terrain grass |")
 
 
@@ -94,4 +101,6 @@ if __name__ == "__main__":
         print("model", a); polyhaven_model(a)
     for a in AMBIENTCG:
         print("ambientcg", a); ambientcg(a)
+    for a in BUILDING_TEXTURES:
+        print("building texture", a); polyhaven_texture(a, "1k")
     print("done:", os.path.abspath(ROOT))

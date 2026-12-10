@@ -38,6 +38,7 @@ docs/screenshots/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Data/World/Terrain/*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Data/World/Far/*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Data/World/Water/*.asset filter=lfs diff=lfs merge=lfs -text
+Assets/_Game/Data/World/Buildings/**/*.asset filter=lfs diff=lfs merge=lfs -text
 # Generated nature meshes (tools/unity.sh world)
 Assets/_Game/Art/World/Generated/*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Art/World/Terrain/Layers/*.asset filter=lfs diff=lfs merge=lfs -text

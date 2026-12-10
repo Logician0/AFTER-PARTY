@@ -24,6 +24,6 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-018 | `IslandGenerator` | Hydraulic erosion, Owner biome mask PNG import, POIs on the road end pads, bridges where roads ford rivers, more roads and tracks (Bible 7.5). | 12 |
 | B-019 | World | Done in D-125: photo terrain layers, CC0 rocks and plants, code built palms and jungle trees, grass and plant details, turquoise sea. Left: tree LOD billboards for 1 km+ views, wind, foam at the shore, caustics, a real water shader. | 12 |
 | B-020 | `WorldStreamer` | Addressables based tile loading, vehicle prefetch, floating origin (D-121). | 2 |
-| B-021 | World locations | Grey placeholder blocks stand in for every location building (resort, marina, town, hospital, shopping district, industrial, power plant, farm, settlement, lab, bunker, radio tower, lighthouses, helipad) until modelled from the Owner's sheets; ocean research platform and beach club not placed yet. | 12 |
+| B-021 | World locations | Location buildings are exteriors only (D-126): no interiors, doors do not open, one box collider per building (walls are not walkable inside). Next: enterable interiors for the key buildings (hospital, mall, police and settlement), street props (cars, signs, lamps, fences), beach club and ocean research platform not placed yet, Crown Mansion still the slice builder's box house. | 24 |
 | B-021 | World | NavMesh per tile and the zombie Spawn Director outdoors; swimming. | 10 |
 | B-022 | World | Minimap and full map from the island colour map, fog of war (Bible 7.8). | 16 |

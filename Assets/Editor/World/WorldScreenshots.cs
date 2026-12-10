@@ -61,6 +61,31 @@ namespace Game.EditorTools.World
             Debug.Log("[WorldScreenshots] Wrote shots to " + k_Folder);
         }
 
+        /// <summary>One aerial three quarter view of every location's buildings (docs/screenshots/location_*.png).</summary>
+        [MenuItem("Game/World/Capture Location Screenshots")]
+        public static void CaptureLocations()
+        {
+            EditorSceneManager.OpenScene(MansionSliceBuilder.k_IslandScenePath, OpenSceneMode.Single);
+            var plan = new WorldPlan(WorldBuilder.k_Seed, WorldBuilder.k_HeightSamplesPerTile);
+            foreach (Location l in plan.Locations)
+            {
+                if (l.Name == WorldPlan.k_Mansion) continue;
+                LoadAround(l.Position);
+                float reach = Mathf.Max(l.Size.x, l.Size.y, 40f);
+                Vector3 eye = l.Position + new Vector3(reach * 0.55f, reach * 0.42f + 6f, -reach * 0.75f);
+                Shot("location_" + l.Name.Replace(" ", "_").ToLowerInvariant(), eye, Quaternion.LookRotation(l.Position + Vector3.up * 4f - eye), 60f);
+                // Street level view from the pad's south edge.
+                Vector3 street = l.Position + new Vector3(-l.Size.x * 0.2f, 1.7f, -l.Size.y * 0.5f - 6f);
+                street.y = Mathf.Max(street.y, plan.Map.Sample(street.x, street.z) + 1.7f);
+                Shot("location_" + l.Name.Replace(" ", "_").ToLowerInvariant() + "_street", street, Quaternion.LookRotation(l.Position + new Vector3(0f, 5f, 0f) - street), 70f);
+            }
+            // The marina's piers and yachts from the water.
+            Vector3 marina = plan.Find("Yacht Marina").Position;
+            Vector3 boat = new Vector3(marina.x + 70f, 30f, marina.z - 190f);
+            Shot("location_yacht_marina_from_sea", boat, Quaternion.LookRotation(marina + new Vector3(0f, 0f, -70f) - boat), 60f);
+            Debug.Log("[WorldScreenshots] Wrote location shots to " + k_Folder);
+        }
+
         /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>
         static Vector3 Shore(WorldPlan plan, Vector3 from, Vector3 direction)
         {

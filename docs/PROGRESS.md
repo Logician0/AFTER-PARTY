@@ -63,11 +63,16 @@
 * Tools: `tools/fetch_assets.py` (CC0 downloads to `SourceArt/`, licenses), `tools/art/paint_textures.py`, `tools/art/blender_slim_models.py`. Shots: `docs/screenshots/island_*`.
 * Tests: EditMode 64/64, PlayMode 22/22. Mac player build 186.5 MB, smoke capture 192 materials, 0 broken.
 
+## Milestone 6d (2026-12-11): location buildings (D-126)
+* 140 buildings across the 16 locations outside the mansion, modelled after the Owner's environment sheets with real window openings, tile, metal and flat roofs, piers with yachts, tanks, stacks, cooling towers, silos, watchtowers and walls. Exteriors only (B-021).
+* Tools: `BuildingKit` and `LocationBuilder` (run by `tools/unity.sh world`), `tools/unity.sh location-shots` (`docs/screenshots/location_*`).
+* Tests: EditMode 64/64, PlayMode 22/22. Mac player build 208.9 MB, smoke capture 907 materials, 0 broken.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
 ## Next
 1. Outdoor zombies on the island.
-2. Buildings for the locations from the sheets (B-021), characters from the character sheets.
+2. Building interiors and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).

@@ -18,3 +18,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Detailed tropical island (Mac, batch tools)
 * World generation: 43 s for 49 land tiles; 52,440 trees and rocks (palms 800, canopy trees 700, scans 1,500 to 2,200 triangles with LOD cull at 1.5% screen height), 450 m tree distance. Per tile: 256² splat over 8 layers, 256² detail cells (grass, ferns, plants, pebbles; instanced, 90 m).
 * Mac build: 186.5 MB (was about 107). Frame time not measured: needs a run on the target PC (OWNER_TODO).
+
+## 2026-12-11 Location buildings (Mac, batch tools)
+* 140 buildings, one combined mesh each (one draw per material, static batching, LOD cull at 0.6% screen height), 18 MB of mesh assets; 11 building textures at 1k (13 MB source JPGs). World generation still about 45 s. Mac build 208.9 MB (was 186.5).
+* Frame time not measured: needs a run on the target PC (OWNER_TODO).

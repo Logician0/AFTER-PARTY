@@ -45,7 +45,8 @@ case "$CMD" in
   island-preview) run -quit -executeMethod Game.EditorTools.World.IslandPreview.Write ;;
   world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
   shots)     "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.Capture ;;  # needs graphics
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots>" >&2; exit 64 ;;
+  location-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLocations ;;  # needs graphics
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e

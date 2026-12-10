@@ -30,7 +30,6 @@ namespace Game.EditorTools.World
         const string k_FarFolder = "Assets/_Game/Data/World/Far";
         const string k_LayerFolder = "Assets/_Game/Art/World/Terrain/Layers";
         const string k_TerrainArt = "Assets/_Game/Art/World/Terrain";
-        const string k_LocationFolder = "Assets/_Game/Art/World/Locations";
         const string k_WaterFolder = "Assets/_Game/Data/World/Water";
         public const float k_RiverSkirt = 2f;        // metres beyond the water where the river mesh skirt ends
         public const float k_RiverSkirtDepth = 1.5f; // how far under the water surface the skirt ends
@@ -333,7 +332,7 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>FNV-1a of a string (string.GetHashCode differs between runtimes and runs).</summary>
-        static int StableHash(string text)
+        internal static int StableHash(string text)
         {
             uint h = 2166136261u;
             foreach (char ch in text) h = (h ^ ch) * 16777619u;
@@ -375,7 +374,8 @@ namespace Game.EditorTools.World
             Texture2D ripples = WaterNormal();
             BuildOcean(plan, ripples);
             BuildRivers(plan, ripples);
-            BuildLocations(plan);
+            int buildings = LocationBuilder.Build(plan);
+            Debug.Log($"[WorldBuilder] {buildings} location buildings");
             List<GameObject> proxies = BuildFarProxies(plan, landTiles);
 
             // Mansion site on the pad; the house centre (16, 11) sits on the site point.
@@ -621,65 +621,6 @@ namespace Game.EditorTools.World
             material.SetFloat("_EnvironmentReflections", 1f);
             EditorUtility.SetDirty(material);
             return material;
-        }
-
-        /// <summary>
-        /// Placeholder blocks on every location pad (grey boxes standing in for buildings until real art, BACKLOG B-020):
-        /// a few blocks per town pad, a mast for the radio tower, towers for lighthouses, a half sunk bunker, a helipad slab.
-        /// </summary>
-        static void BuildLocations(WorldPlan plan)
-        {
-            Material block = LoadOrCreateMaterial($"{k_LocationFolder}/M_PlaceholderBlock.mat", new Color(0.74f, 0.72f, 0.68f), null, 0.1f);
-            Material white = LoadOrCreateMaterial($"{k_LocationFolder}/M_PlaceholderWhite.mat", new Color(0.92f, 0.92f, 0.9f), null, 0.2f);
-            Material dark = LoadOrCreateMaterial($"{k_LocationFolder}/M_PlaceholderDark.mat", new Color(0.2f, 0.21f, 0.22f), null, 0.15f);
-            var root = new GameObject("Locations (placeholder blocks)").transform;
-            void Box(Transform parent, string name, Vector3 centre, Vector3 size, Material material, PrimitiveType type = PrimitiveType.Cube)
-            {
-                GameObject go = GameObject.CreatePrimitive(type);
-                go.name = name;
-                go.transform.SetParent(parent, false);
-                go.transform.position = centre;
-                go.transform.localScale = type == PrimitiveType.Cylinder ? new Vector3(size.x, size.y * 0.5f, size.z) : size;
-                go.GetComponent<Renderer>().sharedMaterial = material;
-                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-            }
-            foreach (Location l in plan.Locations)
-            {
-                if (l.Name == WorldPlan.k_Mansion) continue;
-                var parent = new GameObject(l.Name).transform;
-                parent.SetParent(root, false);
-                Vector3 p = l.Position;
-                var random = new System.Random(StableHash(l.Name) ^ k_Seed);
-                switch (l.Name)
-                {
-                    case "Helipad": Box(parent, "Pad", p + Vector3.up * 0.1f, new Vector3(22f, 0.2f, 22f), dark); break;
-                    case "Radio Tower":
-                        Box(parent, "Hut", p + Vector3.up * 1.5f, new Vector3(6f, 3f, 5f), block);
-                        Box(parent, "Mast", p + new Vector3(6f, 22f, 0f), new Vector3(1.2f, 44f, 1.2f), white);
-                        break;
-                    case "Bunker": Box(parent, "Bunker", p + Vector3.up * 0.6f, new Vector3(12f, 2.4f, 9f), dark); break;
-                    default:
-                        if (l.Name.StartsWith("Lighthouse"))
-                        {
-                            Box(parent, "Tower", p + Vector3.up * 11f, new Vector3(4.5f, 22f, 4.5f), white, PrimitiveType.Cylinder);
-                            Box(parent, "Keeper House", p + new Vector3(6f, 2f, 2f), new Vector3(6f, 4f, 5f), block);
-                            break;
-                        }
-                        // Grid of building plots; some left open as yards and car parks.
-                        int columns = Mathf.Max(1, Mathf.RoundToInt(l.Size.x / 45f)), rows = Mathf.Max(1, Mathf.RoundToInt(l.Size.y / 45f));
-                        float cw = l.Size.x / columns, ch = l.Size.y / rows;
-                        for (int r = 0; r < rows; r++)
-                        for (int c = 0; c < columns; c++)
-                        {
-                            if (columns * rows > 2 && random.NextDouble() < 0.3) continue;
-                            float bw = cw * (0.5f + 0.3f * (float)random.NextDouble()), bd = ch * (0.5f + 0.3f * (float)random.NextDouble());
-                            float bh = l.Name == "Rural Farm" || l.Name == "Survivor Settlement" ? 4f + 3f * (float)random.NextDouble() : 6f + 14f * (float)random.NextDouble();
-                            var centre = new Vector3(l.Pad.xMin + (c + 0.5f) * cw, p.y + bh * 0.5f, l.Pad.yMin + (r + 0.5f) * ch);
-                            Box(parent, $"Block {r * columns + c + 1}", centre, new Vector3(bw, bh, bd), block);
-                        }
-                        break;
-                }
-            }
         }
 
         /// <summary>One low detail mesh per land tile, coloured by a whole-island colour map (one shared material).</summary>
