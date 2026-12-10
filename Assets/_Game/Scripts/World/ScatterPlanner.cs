@@ -3,22 +3,24 @@ using UnityEngine;
 
 namespace Game.World
 {
-    /// <summary>Kinds of scattered nature props. The world builder has one terrain tree prototype per kind.</summary>
-    public enum ScatterKind { Conifer, Broadleaf, Bush, Cactus, Rock, Boulder, DeadTree }
+    /// <summary>Kinds of scattered trees and rocks. The world builder has one or more terrain tree prototypes per kind.</summary>
+    public enum ScatterKind { Palm, CanopyTree, SmallTree, MangroveTree, Boulder, RockFace }
 
     /// <summary>One scattered prop in world space.</summary>
     public struct ScatterInstance
     {
         public ScatterKind Kind;
+        public int Variant;  // 0..255: picks one of the kind's prototypes
         public Vector3 Position;
-        public float Yaw;   // radians
+        public float Yaw;    // radians
         public float Scale;
     }
 
     /// <summary>
-    /// Vegetation and rock scatter by biome (Bible 7.5): a jittered 6 m grid, one draw per cell from a per-biome
+    /// Tree and rock scatter by biome (Bible 7.5, D-123): a jittered 6 m grid, one draw per cell from a per-biome
     /// table, hashed from the seed and the global cell so every tile is reproducible on its own. Nothing on
-    /// roads, rivers, the sea, the mansion pad or steep slopes (rocks tolerate steeper ground).
+    /// roads, rivers, the sea, location pads or steep slopes; rocks tolerate steeper ground and cliff rocks need it.
+    /// Ground cover (grass, ferns, plants) is painted by the world builder as terrain detail, not here.
     /// </summary>
     public static class ScatterPlanner
     {
@@ -28,24 +30,23 @@ namespace Game.World
         /// <summary>Chance per cell for each kind, by biome (index = Biome).</summary>
         static readonly (ScatterKind kind, float chance)[][] k_Table =
         {
-            new (ScatterKind, float)[0],                                                                                     // Ocean
-            new[] { (ScatterKind.Broadleaf, 0.01f), (ScatterKind.Bush, 0.03f), (ScatterKind.Rock, 0.012f) },                   // Coast
-            new[] { (ScatterKind.Conifer, 0.21f), (ScatterKind.Broadleaf, 0.13f), (ScatterKind.Bush, 0.14f), (ScatterKind.Rock, 0.015f) }, // Forest
-            new[] { (ScatterKind.Broadleaf, 0.02f), (ScatterKind.Bush, 0.05f), (ScatterKind.Rock, 0.008f) },                   // Grassland
-            new[] { (ScatterKind.Conifer, 0.06f), (ScatterKind.Rock, 0.05f), (ScatterKind.Boulder, 0.012f) },                  // Mountain
-            new[] { (ScatterKind.Conifer, 0.008f), (ScatterKind.Rock, 0.03f), (ScatterKind.Boulder, 0.008f) },                 // Snow
-            new[] { (ScatterKind.Cactus, 0.025f), (ScatterKind.Bush, 0.015f), (ScatterKind.Rock, 0.03f), (ScatterKind.Boulder, 0.006f) }, // Desert
-            new[] { (ScatterKind.DeadTree, 0.06f), (ScatterKind.Broadleaf, 0.05f), (ScatterKind.Bush, 0.12f) },                // Swamp
+            new (ScatterKind, float)[0],                                                                                       // Ocean
+            new[] { (ScatterKind.Palm, 0.06f), (ScatterKind.Boulder, 0.004f) },                                                 // Beach
+            new[] { (ScatterKind.CanopyTree, 0.2f), (ScatterKind.Palm, 0.09f), (ScatterKind.SmallTree, 0.1f), (ScatterKind.Boulder, 0.008f) }, // Jungle
+            new[] { (ScatterKind.Palm, 0.025f), (ScatterKind.SmallTree, 0.02f), (ScatterKind.Boulder, 0.006f) },               // Grassland
+            new[] { (ScatterKind.CanopyTree, 0.27f), (ScatterKind.SmallTree, 0.1f), (ScatterKind.Palm, 0.02f), (ScatterKind.Boulder, 0.02f), (ScatterKind.RockFace, 0.012f) }, // Highland
+            new[] { (ScatterKind.Boulder, 0.04f), (ScatterKind.RockFace, 0.03f), (ScatterKind.SmallTree, 0.01f) },             // Peak
+            new[] { (ScatterKind.Palm, 0.012f), (ScatterKind.SmallTree, 0.008f) },                                             // Farmland
+            new[] { (ScatterKind.MangroveTree, 0.16f), (ScatterKind.SmallTree, 0.06f), (ScatterKind.Palm, 0.03f) },            // Mangrove
         };
 
-        public static bool IsRock(ScatterKind kind) => kind == ScatterKind.Rock || kind == ScatterKind.Boulder;
+        public static bool IsRock(ScatterKind kind) => kind == ScatterKind.Boulder || kind == ScatterKind.RockFace;
 
         /// <summary>All instances whose position lies inside the tile, in a fixed order.</summary>
         public static List<ScatterInstance> ForTile(WorldPlan plan, Vector2Int tile)
         {
             var result = new List<ScatterInstance>();
             Vector3 origin = WorldGrid.TileOrigin(tile);
-            Rect pad = new Rect(plan.Pad.xMin - k_PadMargin, plan.Pad.yMin - k_PadMargin, plan.Pad.width + 2f * k_PadMargin, plan.Pad.height + 2f * k_PadMargin);
             int c0x = Mathf.FloorToInt(origin.x / k_Cell) - 1, c1x = Mathf.CeilToInt((origin.x + WorldGrid.k_TileSize) / k_Cell);
             int c0z = Mathf.FloorToInt(origin.z / k_Cell) - 1, c1z = Mathf.CeilToInt((origin.z + WorldGrid.k_TileSize) / k_Cell);
             uint seed = (uint)plan.Generator.Seed;
@@ -55,19 +56,21 @@ namespace Game.World
             {
                 float x = (cx + Hash01(seed, cx, cz, 0)) * k_Cell, z = (cz + Hash01(seed, cx, cz, 1)) * k_Cell;
                 if (x < origin.x || z < origin.z || x >= origin.x + WorldGrid.k_TileSize || z >= origin.z + WorldGrid.k_TileSize) continue;
-                if (x < 0f || z < 0f || x >= WorldGrid.k_SizeX || z >= WorldGrid.k_SizeZ || pad.Contains(new Vector2(x, z))) continue;
+                if (x < 0f || z < 0f || x >= WorldGrid.k_SizeX || z >= WorldGrid.k_SizeZ || plan.TryGetPad(x, z, k_PadMargin, out _)) continue;
 
                 float h = plan.Map.Sample(x, z);
                 if (h < 1.5f) continue;
                 Biome biome = plan.Generator.BiomeAt(x, z, h);
                 if (!TryPick(k_Table[(int)biome], Hash01(seed, cx, cz, 2), out ScatterKind kind)) continue;
                 if (plan.RoadMask.Sample(x, z) > 0.02f || plan.WetMask.Sample(x, z) > 0.05f) continue;
-                if (Slope(plan.Map, x, z) > (IsRock(kind) ? 45f : 32f)) continue;
+                float slope = Slope(plan.Map, x, z);
+                if (slope > (kind == ScatterKind.RockFace ? 75f : IsRock(kind) ? 55f : 32f) || (kind == ScatterKind.RockFace && slope < 22f)) continue;
 
                 float variety = Hash01(seed, cx, cz, 3);
                 result.Add(new ScatterInstance
                 {
                     Kind = kind,
+                    Variant = (int)(Hash01(seed, cx, cz, 5) * 256f),
                     Position = new Vector3(x, h, z),
                     Yaw = Hash01(seed, cx, cz, 4) * Mathf.PI * 2f,
                     Scale = IsRock(kind) ? Mathf.Lerp(0.6f, 1.6f, variety * variety) : Mathf.Lerp(0.75f, 1.3f, variety),

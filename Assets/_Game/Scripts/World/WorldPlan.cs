@@ -3,62 +3,140 @@ using UnityEngine;
 
 namespace Game.World
 {
+    /// <summary>A named place on the island with a flattened building pad (Owner environment sheets, D-123).</summary>
+    public struct Location
+    {
+        public string Name;
+        public Vector3 Position;   // pad centre; y is the pad height
+        public Vector2 Size;       // pad size in metres
+        public bool OnRoads;       // joined to the road network
+
+        public Rect Pad => new Rect(Position.x - Size.x * 0.5f, Position.z - Size.y * 0.5f, Size.x, Size.y);
+    }
+
     /// <summary>
-    /// Everything the world generator decides from one seed, in order: heights, the mansion pad, rivers, roads
-    /// and their masks (Bible 7.5). Shared by the world builder, the preview map and tests so they always agree.
+    /// Everything the world generator decides from one seed, in order: heights, location pads, rivers, the road
+    /// network and their masks (Bible 7.5). Shared by the world builder, the preview map and tests.
     /// </summary>
     public class WorldPlan
     {
+        public const string k_Mansion = "Crown Mansion";
+        public const int k_RiverCount = 3;
+
         public readonly IslandGenerator Generator;
         public readonly IslandMap Map;
-        public readonly Vector3 MansionSite;
-        public readonly Rect Pad;
+        public readonly List<Location> Locations = new List<Location>();
         public readonly List<River> Rivers;
         public readonly List<List<Vector3>> Roads = new List<List<Vector3>>();
-        /// <summary>Road ends away from the mansion: future POI pads (B-018).</summary>
-        public readonly List<Vector3> Destinations = new List<Vector3>();
         public readonly FeatureMask RoadMask;
         public readonly FeatureMask WetMask;
 
-        public const int k_RiverCount = 3;
+        public Vector3 MansionSite => Find(k_Mansion).Position;
+        public Rect Pad => Find(k_Mansion).Pad;
 
-        /// <summary>Destination search boxes: island centre, east (desert edge), north coast.</summary>
-        static readonly Rect[] k_DestinationAreas =
+        /// <summary>Where each sheet puts its location: search box, height range, pad size (metres).</summary>
+        static readonly (string name, Rect area, float minH, float maxH, Vector2 size)[] k_Sites =
         {
-            new Rect(1750f, 1050f, 500f, 450f),
-            new Rect(3150f, 1250f, 450f, 550f),
-            new Rect(1450f, 2050f, 600f, 450f),
+            (k_Mansion, new Rect(430f, 1150f, 520f, 650f), 12f, 45f, new Vector2(100f, 90f)),   // central west coast, cliff top
+            ("Main Resort", new Rect(1450f, 380f, 750f, 380f), 3f, 22f, new Vector2(140f, 90f)), // south coast
+            ("Yacht Marina", new Rect(2150f, 380f, 650f, 380f), 1.5f, 9f, new Vector2(90f, 60f)),
+            ("Reef Bay", new Rect(600f, 380f, 650f, 500f), 2f, 16f, new Vector2(70f, 50f)),     // south west
+            ("Coastal Town", new Rect(3750f, 1550f, 450f, 450f), 3f, 40f, new Vector2(170f, 130f)),  // east coast
+            ("Island Medical Center", new Rect(2550f, 780f, 550f, 480f), 8f, 65f, new Vector2(110f, 90f)),
+            ("Shopping District", new Rect(1750f, 1050f, 550f, 500f), 8f, 75f, new Vector2(160f, 120f)),
+            ("Industrial Complex", new Rect(3050f, 2050f, 750f, 500f), 3f, 40f, new Vector2(180f, 140f)),
+            ("Power Plant", new Rect(2150f, 2250f, 700f, 350f), 3f, 45f, new Vector2(110f, 90f)),
+            ("Rural Farm", new Rect(3250f, 1250f, 500f, 450f), 8f, 140f, new Vector2(160f, 140f)), // in the farmland
+            ("Survivor Settlement", new Rect(2250f, 1350f, 550f, 450f), 45f, 160f, new Vector2(90f, 90f)),
+            ("Research Lab", new Rect(750f, 1950f, 650f, 500f), 5f, 65f, new Vector2(90f, 70f)),
+            ("Bunker", new Rect(1250f, 1550f, 550f, 550f), 25f, 130f, new Vector2(24f, 20f)),
         };
 
         public WorldPlan(int seed, int samplesPerTile)
         {
             Generator = new IslandGenerator(seed);
-
-            // Mansion: flattest spot near the south west coast (Bible 7.3 start area).
-            MansionSite = Generator.FindSite(new Rect(450f, 350f, 1100f, 850f), 8f, 30f);
             Map = new IslandMap(Generator, samplesPerTile);
-            Pad = new Rect(MansionSite.x - 50f, MansionSite.z - 45f, 100f, 90f);
-            Map.Flatten(Pad, MansionSite.y - 0.05f, 45f);
-
             RoadMask = new FeatureMask(Map);
             WetMask = new FeatureMask(Map);
 
-            foreach (Rect area in k_DestinationAreas)
-                Destinations.Add(Generator.FindSite(area, 6f, 70f));
+            foreach ((string name, Rect area, float minH, float maxH, Vector2 size) in k_Sites)
+            {
+                Vector3 p = Generator.FindSite(area, minH, maxH, Mathf.Max(size.x, size.y) * 0.45f, q => TooClose(q, 220f));
+                Add(name, p, size, true);
+            }
+            Vector3 mansion = MansionSite;
+            Add("Helipad", Generator.FindSite(new Rect(mansion.x + 60f, mansion.z - 220f, 260f, 440f), 10f, 60f, 30f, q => TooClose(q, 110f)), new Vector2(50f, 50f), true);
+            Add("Radio Tower", Generator.FindPeak(new Rect(2250f, 1450f, 1000f, 900f)), new Vector2(30f, 30f), false);
+            Add("Lighthouse South East", Generator.FindHeadland(new Rect(3200f, 380f, 750f, 520f)), new Vector2(16f, 16f), false);
+            Add("Lighthouse North West", Generator.FindHeadland(new Rect(450f, 1850f, 650f, 700f)), new Vector2(16f, 16f), false);
 
-            // Rivers keep away from the mansion and the road ends.
-            var keepDry = new List<Rect> { new Rect(Pad.xMin - 80f, Pad.yMin - 80f, Pad.width + 160f, Pad.height + 160f) };
-            foreach (Vector3 d in Destinations) keepDry.Add(new Rect(d.x - 90f, d.z - 90f, 180f, 180f));
-            Rivers = RiverPlanner.Plan(Map, k_RiverCount, p => keepDry.Exists(r => r.Contains(p)));
+            foreach (Location l in Locations)
+                Map.Flatten(l.Pad, l.Position.y - 0.05f, Mathf.Clamp(Mathf.Max(l.Size.x, l.Size.y) * 0.4f, 10f, 45f));
+
+            // Rivers keep away from every pad.
+            var keepDry = new List<Rect>();
+            foreach (Location l in Locations) keepDry.Add(Grow(l.Pad, 80f));
+            Rivers = RiverPlanner.Plan(Map, k_RiverCount, q => keepDry.Exists(r => r.Contains(q)));
             foreach (River river in Rivers) RiverPlanner.Carve(Map, river, WetMask);
-            // Mansion to the centre, the centre on to the east and the north.
-            Vector3 gate = new Vector3(Mathf.Clamp(Destinations[0].x, Pad.xMin, Pad.xMax), 0f, Pad.yMax);
-            AddRoad(gate, Destinations[0]);
-            AddRoad(Destinations[0], Destinations[1]);
-            AddRoad(Destinations[0], Destinations[2]);
 
-            // Keep the house floor exactly level after the road blends near it.
-            Map.Flatten(Pad, MansionSite.y - 0.05f, 0.01f);
+            // Road network: a minimum spanning tree over the road locations, nearest pairs first.
+            var connected = new List<Location> { Find(k_Mansion) };
+            var waiting = Locations.FindAll(l => l.OnRoads && l.Name != k_Mansion);
+            while (waiting.Count > 0)
+            {
+                float best = float.MaxValue;
+                int bi = 0, bj = 0;
+                for (int i = 0; i < connected.Count; i++)
+                for (int j = 0; j < waiting.Count; j++)
+                {
+                    float d = Vector2.Distance(Flat(connected[i].Position), Flat(waiting[j].Position));
+                    if (d < best) { best = d; bi = i; bj = j; }
+                }
+                AddRoad(Gate(connected[bi], waiting[bj].Position), Gate(waiting[bj], connected[bi].Position));
+                connected.Add(waiting[bj]);
+                waiting.RemoveAt(bj);
+            }
+
+            // Keep every pad exactly level after roads blend near it.
+            foreach (Location l in Locations) Map.Flatten(l.Pad, l.Position.y - 0.05f, 0.01f);
+        }
+
+        /// <summary>The location whose pad (grown by margin metres) contains the point, if any.</summary>
+        public bool TryGetPad(float x, float z, float margin, out Location location)
+        {
+            foreach (Location l in Locations)
+            {
+                Rect pad = Grow(l.Pad, margin);
+                if (pad.Contains(new Vector2(x, z))) { location = l; return true; }
+            }
+            location = default;
+            return false;
+        }
+
+        /// <summary>The location with this name (throws if it does not exist).</summary>
+        public Location Find(string name) => Locations.Find(l => l.Name == name);
+
+        void Add(string name, Vector3 position, Vector2 size, bool onRoads)
+        {
+            position.y = Mathf.Max(position.y, 1.5f);
+            Locations.Add(new Location { Name = name, Position = position, Size = size, OnRoads = onRoads });
+        }
+
+        bool TooClose(Vector2 p, float distance) => Locations.Exists(l => Vector2.Distance(Flat(l.Position), p) < distance);
+
+        static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
+
+        static Rect Grow(Rect r, float by) => new Rect(r.xMin - by, r.yMin - by, r.width + 2f * by, r.height + 2f * by);
+
+        /// <summary>The point on the pad edge facing a target: roads start at the pad, never cross the buildings.</summary>
+        static Vector3 Gate(Location l, Vector3 toward)
+        {
+            Rect pad = l.Pad;
+            Vector2 c = pad.center, d = (Flat(toward) - c).normalized;
+            float tx = Mathf.Abs(d.x) > 1e-4f ? pad.width * 0.5f / Mathf.Abs(d.x) : float.MaxValue;
+            float tz = Mathf.Abs(d.y) > 1e-4f ? pad.height * 0.5f / Mathf.Abs(d.y) : float.MaxValue;
+            Vector2 edge = c + d * (Mathf.Min(tx, tz) + 4f);
+            return new Vector3(edge.x, 0f, edge.y);
         }
 
         void AddRoad(Vector3 from, Vector3 to)

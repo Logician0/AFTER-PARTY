@@ -22,7 +22,7 @@ namespace Game.World
         readonly Vector2[] m_Offsets = new Vector2[8];
         readonly Vector3[] m_Lobes = new Vector3[3];   // x, z, radius
         readonly Vector3[] m_Islets = new Vector3[3];  // x, z, radius
-        readonly Vector2 m_MountainCentre, m_SwampCentre, m_DesertCentre;
+        readonly Vector2 m_MountainCentre, m_SwampCentre, m_FarmCentre, m_CliffCentre;
 
         /// <summary>Coast threshold on the shape field; solved in the constructor.</summary>
         public float Threshold { get; private set; }
@@ -51,7 +51,8 @@ namespace Game.World
 
             m_MountainCentre = new Vector2(k_CentreX + 450f, k_CentreZ + 380f);
             m_SwampCentre = new Vector2(k_CentreX + 1000f, k_CentreZ - 620f);
-            m_DesertCentre = new Vector2(k_CentreX + 1450f, k_CentreZ + 80f);
+            m_FarmCentre = new Vector2(k_CentreX + 1250f, k_CentreZ + 0f);
+            m_CliffCentre = new Vector2(k_CentreX - 1650f, k_CentreZ + 0f); // central west coast: the mansion cliffs
             Threshold = SolveThreshold(targetArea);
         }
 
@@ -167,12 +168,16 @@ namespace Game.World
         public float Height(float x, float z)
         {
             float land = Landness(x, z);
-            if (land <= 0f) return Mathf.Max(WorldGrid.k_MinHeight, land * 420f - 0.5f);
+            // Shallow sandy shelf first (the turquoise lagoon), then the drop to open sea.
+            if (land <= 0f) return Mathf.Max(WorldGrid.k_MinHeight, land * 110f - 0.4f + Mathf.Min(0f, land + 0.03f) * 500f);
 
-            float coastRise = Smooth(0f, 0.025f, land);
-            float inland = Smooth(0.015f, 0.4f, land);
-            float h = 0.5f + 5f * coastRise + 45f * inland;
-            h += 22f * (Fbm(x * 0.004f, z * 0.004f, 7, 4) - 0.4f) * coastRise;
+            // Wide, low beaches: under 3 m for the first 50 m or so, then the rise inland.
+            float coastRise = 0.5f * Smooth(0f, 0.035f, land) + 0.5f * Smooth(0.025f, 0.07f, land);
+            float inland = Smooth(0.03f, 0.42f, land);
+            float h = 0.5f + 2.6f * Smooth(0f, 0.035f, land) + 3f * Smooth(0.025f, 0.07f, land) + 45f * inland;
+            // Granite cliffs along stretches of coast: the ground leaps up within a few metres of the water.
+            h += 26f * CliffWeight(x, z) * Smooth(0.002f, 0.03f, land);
+            h += 22f * (Fbm(x * 0.004f, z * 0.004f, 7, 4) - 0.4f) * Smooth(0.03f, 0.08f, land); // rolling ground, not on the beach
 
             float mountain = RegionWeight(x, z, m_MountainCentre, 720f) * Smooth(0.03f, 0.2f, land);
             h += mountain * 240f * Ridged(x * 0.0022f, z * 0.0022f);
@@ -180,21 +185,60 @@ namespace Game.World
             float swamp = RegionWeight(x, z, m_SwampCentre, 460f);
             h = Mathf.Lerp(h, 1.2f + 2.5f * coastRise, Smooth(0.35f, 0.75f, swamp));
 
+            // Round the summit off below the height limit instead of clipping it flat.
+            const float knee = 215f, room = WorldGrid.k_MaxHeight - 8f - knee;
+            if (h > knee) h = knee + room * (1f - Mathf.Exp(-(h - knee) / room));
             return Mathf.Clamp(h, WorldGrid.k_MinHeight, WorldGrid.k_MaxHeight);
+        }
+
+        /// <summary>0..1: how strongly the coast here is a cliff (the west coast always; elsewhere in stretches).</summary>
+        public float CliffWeight(float x, float z)
+        {
+            float stretches = Smooth(0.5f, 0.6f, Fbm(x * 0.0021f, z * 0.0021f, 3, 2));
+            return Mathf.Max(stretches, Smooth(0.25f, 0.6f, RegionWeight(x, z, m_CliffCentre, 650f)));
         }
 
         /// <summary>Biome at a position given its height (pass Height(x, z)).</summary>
         public Biome BiomeAt(float x, float z, float height)
         {
             if (height < WorldGrid.k_SeaLevel) return Biome.Ocean;
-            if (height < 5f) return RegionWeight(x, z, m_SwampCentre, 460f) > 0.55f ? Biome.Swamp : Biome.Coast;
-            if (height > 185f) return Biome.Snow;
-            if (RegionWeight(x, z, m_MountainCentre, 720f) > 0.45f && height > 60f) return Biome.Mountain;
-            if (RegionWeight(x, z, m_SwampCentre, 460f) > 0.55f) return Biome.Swamp;
-            if (RegionWeight(x, z, m_DesertCentre, 480f) > 0.5f) return Biome.Desert;
+            bool mangrove = RegionWeight(x, z, m_SwampCentre, 460f) > 0.55f;
+            if (height < 4f) return mangrove ? Biome.Mangrove : Biome.Beach;
+            if (height > 185f) return Biome.Peak;
+            if (RegionWeight(x, z, m_MountainCentre, 720f) > 0.45f && height > 60f) return Biome.Highland;
+            if (mangrove) return Biome.Mangrove;
+            if (RegionWeight(x, z, m_FarmCentre, 480f) > 0.5f) return Biome.Farmland;
             float meadow = Fbm(x * 0.0009f, z * 0.0009f, 5, 3) + (k_CentreZ - z) * 0.00012f;
-            if (meadow > 0.5f) return Biome.Grassland;
-            return Biome.Forest;
+            if (meadow > 0.52f) return Biome.Grassland;
+            return Biome.Jungle;
+        }
+
+        /// <summary>Highest land point in a search box (the radio tower summit).</summary>
+        public Vector3 FindPeak(Rect area, float step = 15f)
+        {
+            Vector3 best = new Vector3(area.center.x, float.MinValue, area.center.y);
+            for (float z = area.yMin; z <= area.yMax; z += step)
+            for (float x = area.xMin; x <= area.xMax; x += step)
+            {
+                float h = Height(x, z);
+                if (h > best.y) best = new Vector3(x, h, z);
+            }
+            return best;
+        }
+
+        /// <summary>Highest point within a few tens of metres of the water in a search box (lighthouse headlands).</summary>
+        public Vector3 FindHeadland(Rect area, float step = 10f)
+        {
+            Vector3 best = new Vector3(area.center.x, float.MinValue, area.center.y);
+            for (float z = area.yMin; z <= area.yMax; z += step)
+            for (float x = area.xMin; x <= area.xMax; x += step)
+            {
+                float land = Landness(x, z);
+                if (land <= 0.004f || land > 0.03f) continue;
+                float h = Height(x, z);
+                if (h > best.y) best = new Vector3(x, h, z);
+            }
+            return best;
         }
 
         /// <summary>Land area in m² sampled at the given spacing (coarse check for tests and logs).</summary>
@@ -211,7 +255,7 @@ namespace Game.World
         /// Best flat-ish building site in a search box: on land, height in range, far enough from the coast,
         /// lowest local slope. Used to place the mansion deterministically.
         /// </summary>
-        public Vector3 FindSite(Rect area, float minHeight, float maxHeight, float probe = 40f)
+        public Vector3 FindSite(Rect area, float minHeight, float maxHeight, float probe = 40f, System.Func<Vector2, bool> blocked = null)
         {
             Vector3 best = new Vector3(area.center.x, Height(area.center.x, area.center.y), area.center.y);
             float bestScore = float.MaxValue;
@@ -219,7 +263,7 @@ namespace Game.World
             for (float x = area.xMin; x <= area.xMax; x += 25f)
             {
                 float h = Height(x, z);
-                if (h < minHeight || h > maxHeight || Landness(x, z) < 0.04f) continue;
+                if (h < minHeight || h > maxHeight || Landness(x, z) < 0.04f || (blocked != null && blocked(new Vector2(x, z)))) continue;
                 float slope = 0f;
                 for (int k = 0; k < 8; k++)
                 {

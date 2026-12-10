@@ -1,15 +1,15 @@
 namespace Game.World
 {
-    /// <summary>Biomes of the island (Bible 7.3). Values are stored in the generated biome map.</summary>
+    /// <summary>Biomes of the tropical island (Owner environment sheets, DECISIONS D-123).</summary>
     public enum Biome : byte
     {
         Ocean,
-        Coast,
-        Forest,
-        Grassland,
-        Mountain,
-        Snow,
-        Desert,
-        Swamp,
+        Beach,     // white sand at the water
+        Jungle,    // dense palms, canopy trees, ferns
+        Grassland, // open grassy hills with lone palms
+        Highland,  // rainforest on the central mountain
+        Peak,      // bare rock near the summit and radio tower
+        Farmland,  // the rural farm district in the east
+        Mangrove,  // low wet ground in the south east
     }
 }

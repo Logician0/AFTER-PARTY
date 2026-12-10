@@ -10,7 +10,8 @@ namespace Game.EditorTools.World
 {
     /// <summary>
     /// Renders review shots of the Island scene to docs/screenshots (Bible 31.4): the mansion from the player's
-    /// eye, the mansion from above, and an aerial of the island. Needs graphics: tools/unity.sh shots.
+    /// eye and from above, an aerial of the island, and ground views of a road, a river, the jungle, a beach,
+    /// the lagoon and the west cliffs. Needs graphics: tools/unity.sh shots.
     /// </summary>
     public static class WorldScreenshots
     {
@@ -43,10 +44,29 @@ namespace Game.EditorTools.World
             Vector3 eye = Eye(plan, w0 + side) + Vector3.up * 3f;
             Shot("island_river_view", eye, Quaternion.LookRotation(w0 + Flat(w1 - w0) * 25f - eye), 75f);
 
-            Vector3 forest = plan.Destinations[2] + new Vector3(0f, 0f, 120f);
+            Vector3 forest = plan.Find("Research Lab").Position + new Vector3(0f, 0f, 120f);
             LoadAround(forest);
-            Shot("island_forest_view", Eye(plan, forest), Quaternion.Euler(2f, 30f, 0f), 75f);
+            Shot("island_jungle_view", Eye(plan, forest), Quaternion.Euler(2f, 30f, 0f), 75f);
+
+            // South coast below the resort: along the beach, then the lagoon from the air.
+            Vector3 beach = Shore(plan, plan.Find("Main Resort").Position, Vector3.back);
+            LoadAround(beach);
+            Shot("island_beach_view", Eye(plan, beach), Quaternion.Euler(4f, 110f, 0f), 75f);
+            Shot("island_lagoon_aerial", beach + new Vector3(-40f, 70f, -150f), Quaternion.Euler(26f, 15f, 0f), 70f);
+
+            // The mansion's cliffs from the sea to the west.
+            Vector3 mansion = plan.MansionSite;
+            LoadAround(mansion);
+            Shot("island_cliffs_from_sea", new Vector3(mansion.x - 260f, 18f, mansion.z - 60f), Quaternion.Euler(2f, 75f, 0f), 70f);
             Debug.Log("[WorldScreenshots] Wrote shots to " + k_Folder);
+        }
+
+        /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>
+        static Vector3 Shore(WorldPlan plan, Vector3 from, Vector3 direction)
+        {
+            Vector3 p = from;
+            for (int i = 0; i < 400 && plan.Map.Sample(p.x, p.z) > 1.5f; i++) p += direction * 2f;
+            return p - direction * 6f;
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
@@ -75,6 +95,7 @@ namespace Game.EditorTools.World
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 4000f;
             camera.clearFlags = CameraClearFlags.Skybox;
+            WorldBuilder.CallPipeline("EnablePost", camera);
             var target = new RenderTexture(1600, 900, 24);
             camera.targetTexture = target;
             camera.Render();

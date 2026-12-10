@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Download the CC0 art sources for the island (DECISIONS D-123) into SourceArt/Downloads (not in git).
+
+Poly Haven (https://polyhaven.com, CC0): terrain textures at 2k (diffuse, OpenGL normal) and models as
+glTF at 1k with their maps. ambientCG (https://ambientcg.com, CC0): grass atlases. Files are checked by MD5
+where the source gives one and skipped when already present. Prints license rows for docs/ASSET_LICENSES.md.
+Usage: python3 tools/fetch_assets.py [--licenses]
+"""
+import hashlib
+import json
+import os
+import sys
+import urllib.request
+import zipfile
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "SourceArt", "Downloads")
+AGENT = {"User-Agent": "game-dev-asset-fetch"}
+
+TEXTURES = [
+    "coast_sand_01", "damp_beach_sand", "leafy_grass", "forest_leaves_04", "brown_mud_leaves_01",
+    "aerial_rocks_02", "cliff_side", "mossy_rock", "red_laterite_soil_stones", "asphalt_02", "palm_tree_bark",
+]
+MODELS = [
+    "fern_02", "calathea_orbifolia_01", "anthurium_botany_01", "shrub_03", "shrub_04", "pachira_aquatica_01",
+    "rock_07", "rock_09", "stone_01", "boulder_01", "rock_face_01", "rock_face_02",
+]
+AMBIENTCG = ["Foliage001"]
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=120) as response:
+        return response.read()
+
+
+def fetch(url, path, md5=None):
+    if os.path.exists(path) and (md5 is None or hashlib.md5(open(path, "rb").read()).hexdigest() == md5):
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    data = get(url)
+    if md5 and hashlib.md5(data).hexdigest() != md5:
+        raise SystemExit(f"MD5 mismatch for {url}")
+    with open(path + ".part", "wb") as f:
+        f.write(data)
+    os.replace(path + ".part", path)
+    print("  got", os.path.relpath(path, ROOT), len(data) // 1024, "KB")
+
+
+def polyhaven_texture(asset):
+    files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))
+    for kind in ("Diffuse", "nor_gl"):
+        entry = files[kind]["2k"]["jpg"]
+        fetch(entry["url"], os.path.join(ROOT, "polyhaven", asset, os.path.basename(entry["url"])), entry.get("md5"))
+
+
+def polyhaven_model(asset):
+    files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))
+    gltf = files["gltf"]["1k"]["gltf"]
+    folder = os.path.join(ROOT, "polyhaven", asset)
+    fetch(gltf["url"], os.path.join(folder, os.path.basename(gltf["url"])), gltf.get("md5"))
+    for rel, entry in gltf.get("include", {}).items():
+        fetch(entry["url"], os.path.join(folder, rel), entry.get("md5"))
+    if "Alpha" in files:  # leaf cut-out mask, separate from the glTF's JPG colour map
+        entry = files["Alpha"]["1k"]["png"]
+        fetch(entry["url"], os.path.join(folder, "textures", os.path.basename(entry["url"])), entry.get("md5"))
+
+
+def ambientcg(asset):
+    folder = os.path.join(ROOT, "ambientcg", asset)
+    archive = os.path.join(folder, f"{asset}_2K-PNG.zip")
+    fetch(f"https://ambientcg.com/get?file={asset}_2K-PNG.zip", archive)
+    with zipfile.ZipFile(archive) as z:
+        for name in z.namelist():
+            if name.lower().endswith(".png") and not os.path.exists(os.path.join(folder, os.path.basename(name))):
+                with open(os.path.join(folder, os.path.basename(name)), "wb") as f:
+                    f.write(z.read(name))
+
+
+def license_rows(date="2026-12-11"):
+    for asset in TEXTURES + MODELS:
+        info = json.loads(get(f"https://api.polyhaven.com/info/{asset}"))
+        authors = ", ".join(info.get("authors", {}).keys())
+        print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | island terrain and props |")
+    for asset in AMBIENTCG:
+        print(f"| {asset} | https://ambientcg.com/view?id={asset} | Lennart Demes (ambientCG) | CC0 | none required | {date} | terrain grass |")
+
+
+if __name__ == "__main__":
+    if "--licenses" in sys.argv:
+        license_rows()
+        sys.exit(0)
+    for a in TEXTURES:
+        print("texture", a); polyhaven_texture(a)
+    for a in MODELS:
+        print("model", a); polyhaven_model(a)
+    for a in AMBIENTCG:
+        print("ambientcg", a); ambientcg(a)
+    print("done:", os.path.abspath(ROOT))

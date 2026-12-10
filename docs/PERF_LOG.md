@@ -13,3 +13,8 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Island detail pass (Mac, batch tools)
 * World generation: 19 s; preview map: 4 s. 59,770 scattered props over 48 tiles (busiest forest tiles about 3,000). Props: 40 to 300 triangles each, instanced terrain trees, 400 m draw distance.
 * Windows build: 106.9 MB (was 104.7 MB). FPS still needs a run on the target PC (OWNER_TODO).
+
+
+## 2026-12-11 Detailed tropical island (Mac, batch tools)
+* World generation: 43 s for 49 land tiles; 52,440 trees and rocks (palms 800, canopy trees 700, scans 1,500 to 2,200 triangles with LOD cull at 1.5% screen height), 450 m tree distance. Per tile: 256² splat over 8 layers, 256² detail cells (grass, ferns, plants, pebbles; instanced, 90 m).
+* Mac build: 186.5 MB (was about 107). Frame time not measured: needs a run on the target PC (OWNER_TODO).

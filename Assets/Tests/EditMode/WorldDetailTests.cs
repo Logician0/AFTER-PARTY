@@ -37,10 +37,11 @@ namespace Game.Tests
             {
                 for (int i = 1; i < river.Path.Count; i++)
                     Assert.LessOrEqual(river.Path[i].y, river.Path[i - 1].y + 1e-4f, "water never flows uphill");
-                Assert.Greater(Geometry.Length(river.Path), 500f);
                 Vector3 mouth = river.Path[river.Path.Count - 1];
                 Assert.That(Plan.Map.Sample(mouth.x, mouth.z) < 1f || river.Path[0].y - mouth.y > 40f, "ends at the sea or far downhill");
             }
+            // Lengths on the shipped map (on the coarse one a tributary can meet its river early).
+            foreach (River river in FullPlan.Rivers) Assert.Greater(Geometry.Length(river.Path), 500f);
         }
 
         /// <summary>
@@ -81,13 +82,20 @@ namespace Game.Tests
         }
 
         [Test]
-        public void RoadsLinkTheMansionToTheDestinationsOnLand()
+        public void RoadNetworkReachesEveryRoadLocationOnLand()
         {
-            Assert.AreEqual(3, Plan.Roads.Count);
-            Assert.Greater(Plan.RoadLength(), 2500f);
-            List<Vector3> first = Plan.Roads[0];
-            Assert.Less(Vector2.Distance(new Vector2(first[0].x, first[0].z), new Vector2(Plan.MansionSite.x, Plan.MansionSite.z)), 120f);
-            foreach (List<Vector3> road in Plan.Roads)
+            int roadLocations = Plan.Locations.FindAll(l => l.OnRoads).Count;
+            Assert.AreEqual(roadLocations - 1, Plan.Roads.Count, "a spanning tree: one road per location after the mansion");
+            Assert.Greater(Plan.RoadLength(), 6000f);
+            foreach (Location l in Plan.Locations)
+            {
+                if (!l.OnRoads) continue;
+                Rect near = new Rect(l.Pad.xMin - 15f, l.Pad.yMin - 15f, l.Pad.width + 30f, l.Pad.height + 30f);
+                Assert.IsTrue(Plan.Roads.Exists(road => near.Contains(new Vector2(road[0].x, road[0].z)) || near.Contains(new Vector2(road[road.Count - 1].x, road[road.Count - 1].z))),
+                    l.Name + " has a road at its pad");
+            }
+            // Grades on the shipped map: the coarse one smooths hills into steeper single cells.
+            foreach (List<Vector3> road in FullPlan.Roads)
             for (int i = 0, j = 0; i < road.Count; i++)
             {
                 Assert.Greater(road[i].y, 0.5f, "roads stay out of the sea");
@@ -100,42 +108,69 @@ namespace Game.Tests
         }
 
         [Test]
+        public void EveryLocationFromTheSheetsIsOnLandApartAndLevel()
+        {
+            string[] names = { WorldPlan.k_Mansion, "Main Resort", "Yacht Marina", "Reef Bay", "Coastal Town", "Island Medical Center", "Shopping District",
+                "Industrial Complex", "Power Plant", "Rural Farm", "Survivor Settlement", "Research Lab", "Bunker", "Helipad", "Radio Tower",
+                "Lighthouse South East", "Lighthouse North West" };
+            Assert.AreEqual(names.Length, Plan.Locations.Count);
+            foreach (string name in names)
+            {
+                Location l = Plan.Find(name);
+                Assert.AreEqual(name, l.Name);
+                Assert.Greater(l.Position.y, 1f, name + " is above the sea");
+                float inset = Plan.Map.Spacing + 1f; // samples one map cell in: the edge cell blends with the slope outside
+                for (float z = l.Pad.yMin + inset; z < l.Pad.yMax - inset; z += 8f)
+                for (float x = l.Pad.xMin + inset; x < l.Pad.xMax - inset; x += 8f)
+                    Assert.AreEqual(l.Position.y - 0.05f, Plan.Map.Sample(x, z), 0.05f, name + " pad is level");
+                foreach (Location other in Plan.Locations)
+                    if (other.Name != name && other.Name != "Helipad" && name != "Helipad")
+                        Assert.IsFalse(l.Pad.Overlaps(other.Pad), $"{name} and {other.Name} pads overlap");
+            }
+            Assert.Greater(Plan.Find("Radio Tower").Position.y, 120f, "the radio tower stands on the high ground");
+        }
+
+        [Test]
         public void MansionPadStaysLevel()
         {
             Rect pad = Plan.Pad;
-            for (float z = pad.yMin + 2f; z < pad.yMax - 2f; z += 10f)
-            for (float x = pad.xMin + 2f; x < pad.xMax - 2f; x += 10f)
+            float inset = Plan.Map.Spacing + 1f;
+            for (float z = pad.yMin + inset; z < pad.yMax - inset; z += 10f)
+            for (float x = pad.xMin + inset; x < pad.xMax - inset; x += 10f)
                 Assert.AreEqual(Plan.MansionSite.y - 0.05f, Plan.Map.Sample(x, z), 0.01f);
         }
 
         [Test]
         public void ScatterFollowsBiomesAndKeepsClear()
         {
-            int forest = 0, grass = 0, forestCells = 0, grassCells = 0;
+            int jungle = 0, grass = 0, jungleCells = 0, grassCells = 0;
             for (int tz = 0; tz < WorldGrid.k_TilesZ; tz++)
             for (int tx = 0; tx < WorldGrid.k_TilesX; tx++)
             foreach (ScatterInstance s in ScatterPlanner.ForTile(Plan, new Vector2Int(tx, tz)))
             {
                 Vector3 p = s.Position;
                 Assert.Greater(p.y, 1f, "nothing in the sea");
-                Assert.IsFalse(Plan.Pad.Contains(new Vector2(p.x, p.z)), "nothing on the mansion pad");
+                Assert.IsFalse(Plan.TryGetPad(p.x, p.z, 0f, out Location pad), "nothing on " + pad.Name);
                 Assert.LessOrEqual(Plan.RoadMask.Sample(p.x, p.z), 0.02f, "nothing on roads");
                 Assert.LessOrEqual(Plan.WetMask.Sample(p.x, p.z), 0.05f, "nothing in rivers");
                 Biome biome = Plan.Generator.BiomeAt(p.x, p.z, p.y);
-                if (biome == Biome.Desert) Assert.AreNotEqual(ScatterKind.Conifer, s.Kind);
-                if (s.Kind == ScatterKind.Cactus) Assert.AreEqual(Biome.Desert, biome);
-                if (biome == Biome.Forest && !ScatterPlanner.IsRock(s.Kind) && s.Kind != ScatterKind.Bush) forest++;
-                if (biome == Biome.Grassland && !ScatterPlanner.IsRock(s.Kind) && s.Kind != ScatterKind.Bush) grass++;
+                if (s.Kind == ScatterKind.MangroveTree) Assert.AreEqual(Biome.Mangrove, biome);
+                if (s.Kind == ScatterKind.CanopyTree) Assert.IsTrue(biome == Biome.Jungle || biome == Biome.Highland, "canopy trees grow in the jungle");
+                if (biome == Biome.Beach) Assert.IsTrue(s.Kind == ScatterKind.Palm || s.Kind == ScatterKind.Boulder, "the beach has palms");
+                if (biome == Biome.Jungle && !ScatterPlanner.IsRock(s.Kind)) jungle++;
+                if (biome == Biome.Grassland && !ScatterPlanner.IsRock(s.Kind)) grass++;
             }
             // Tree density per biome area, sampled on the scatter grid.
             for (float z = 3f; z < WorldGrid.k_SizeZ; z += 30f)
             for (float x = 3f; x < WorldGrid.k_SizeX; x += 30f)
             {
                 Biome biome = Plan.Generator.BiomeAt(x, z, Plan.Map.Sample(x, z));
-                if (biome == Biome.Forest) forestCells++;
+                if (biome == Biome.Jungle) jungleCells++;
                 if (biome == Biome.Grassland) grassCells++;
             }
-            Assert.Greater(forest / (float)forestCells, 5f * grass / grassCells, "forest is much denser than grassland");
+            Assert.Greater(jungleCells, 0);
+            Assert.Greater(grassCells, 0);
+            Assert.Greater(jungle / (float)jungleCells, 5f * grass / grassCells, "jungle is much denser than grassland");
         }
     }
 }

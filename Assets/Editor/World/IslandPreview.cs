@@ -12,14 +12,14 @@ namespace Game.EditorTools.World
 
         public static readonly Color[] k_BiomeColors =
         {
-            new Color(0.10f, 0.25f, 0.45f), // Ocean
-            new Color(0.86f, 0.80f, 0.58f), // Coast
-            new Color(0.18f, 0.36f, 0.16f), // Forest
-            new Color(0.48f, 0.60f, 0.28f), // Grassland
-            new Color(0.46f, 0.43f, 0.40f), // Mountain
-            new Color(0.93f, 0.94f, 0.97f), // Snow
-            new Color(0.82f, 0.66f, 0.40f), // Desert
-            new Color(0.30f, 0.36f, 0.22f), // Swamp
+            new Color(0.10f, 0.45f, 0.60f), // Ocean
+            new Color(0.93f, 0.87f, 0.68f), // Beach
+            new Color(0.13f, 0.36f, 0.12f), // Jungle
+            new Color(0.50f, 0.66f, 0.28f), // Grassland
+            new Color(0.20f, 0.42f, 0.24f), // Highland
+            new Color(0.52f, 0.50f, 0.47f), // Peak
+            new Color(0.70f, 0.52f, 0.30f), // Farmland
+            new Color(0.30f, 0.38f, 0.22f), // Mangrove
         };
 
         [MenuItem("Game/World/Write Island Preview")]
@@ -40,7 +40,7 @@ namespace Game.EditorTools.World
                 maxHeight = Mathf.Max(maxHeight, height);
                 Color c = k_BiomeColors[(int)plan.Generator.BiomeAt(x, z, height)];
                 if (height >= 0f) c *= 0.8f + 0.2f * Mathf.Clamp01(height / 120f);
-                else c *= 1f + Mathf.Clamp(height / 60f, -0.5f, 0f);
+                else c = Color.Lerp(new Color(0.35f, 0.85f, 0.82f), new Color(0.04f, 0.2f, 0.38f), Mathf.InverseLerp(0f, 22f, -height));
                 c = Color.Lerp(c, new Color(0.15f, 0.35f, 0.65f), plan.WetMask.Sample(x, z));
                 c = Color.Lerp(c, new Color(0.45f, 0.33f, 0.20f), plan.RoadMask.Sample(x, z));
                 if (i % 100 == 0 || j % 100 == 0) c = Color.Lerp(c, Color.black, 0.35f); // 500 m tile lines
@@ -55,12 +55,13 @@ namespace Game.EditorTools.World
                     if (i >= 0 && j >= 0 && i < w && j < h && di * di + dj * dj <= 16) pixels[j * w + i] = color;
                 }
             }
-            Dot(plan.MansionSite, Color.red);
-            foreach (Vector3 destination in plan.Destinations) Dot(destination, new Color(1f, 0.85f, 0.1f));
+            foreach (Location l in plan.Locations) Dot(l.Position, l.Name == WorldPlan.k_Mansion ? Color.red : new Color(1f, 0.85f, 0.1f));
             texture.SetPixels(pixels);
             Directory.CreateDirectory(Path.GetDirectoryName(k_Path)!);
             File.WriteAllBytes(k_Path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
+            foreach (Location l in plan.Locations)
+                Debug.Log($"[IslandPreview] {l.Name}: ({l.Position.x:F0}, {l.Position.z:F0}) height {l.Position.y:F1} m, biome {plan.Generator.BiomeAt(l.Position.x, l.Position.z, l.Position.y + 0.05f)}");
             Debug.Log($"[IslandPreview] seed {WorldBuilder.k_Seed}: land {plan.Generator.LandArea(10f) / 1e6f:F2} km², max height {maxHeight:F0} m, " +
                       $"{plan.Rivers.Count} rivers ({RiverLengths(plan)}), {plan.Roads.Count} roads {plan.RoadLength() / 1000f:F1} km, {timer.Elapsed.TotalSeconds:F0} s -> {k_Path}");
         }

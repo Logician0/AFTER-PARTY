@@ -57,13 +57,17 @@
 ## Fix (2026-12-11): Mac player rendering (D-124)
 * Placeholder characters and weapon models drew magenta in player builds; they now use a shipped URP material. Verified in a Mac player build with the new smoke capture (`GAME_NAME -smokeShot <png> -smokeDelay 15`): 128 renderer materials, 0 broken, mansion and characters visible (`docs/screenshots/player_smoke_mac.png`).
 
+## Milestone 6c (2026-12-11): detailed tropical island (D-123, D-125)
+* Tropical island from the Owner's sheets: beaches, turquoise lagoon, west coast granite cliffs, jungle, grassland, highland rainforest, rocky peak, farmland, mangrove. 17 locations on level pads (placeholder blocks), 13 asphalt roads (11.2 km), 3 rivers.
+* Photo terrain (8 CC0 layers with normal maps), 52,440 palms, jungle trees, mangroves, small trees and rocks, grass, ferns and tropical plants as terrain detail, depth coloured sea, tropical light and URP post processing.
+* Tools: `tools/fetch_assets.py` (CC0 downloads to `SourceArt/`, licenses), `tools/art/paint_textures.py`, `tools/art/blender_slim_models.py`. Shots: `docs/screenshots/island_*`.
+* Tests: EditMode 64/64, PlayMode 22/22. Mac player build 186.5 MB, smoke capture 192 materials, 0 broken.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
-## Next (in progress: detailed tropical map, D-123)
-1. `tools/fetch_assets.py`: download CC0 sources to `/SourceArt` and log licenses. Textures (2k): coast_sand_01, damp_beach_sand, leafy_grass, forest_leaves_04, brown_mud_leaves_01, aerial_rocks_02, cliff_side, mossy_rock, red_laterite_soil_stones, asphalt_02, palm_tree_bark (Poly Haven); grass atlas Foliage001 (ambientCG). Models: fern_02, calathea_orbifolia_01, anthurium_botany_01, shrub_03, shrub_04, pachira_aquatica_01, rock_07, rock_09, stone_01, boulder_01, rock_face_01, rock_face_02 (Poly Haven).
-2. Blender batch script: decimate the models with LODs; build 3 palm variants (bark texture, script painted frond texture) and 2 jungle canopy trees.
-3. Reshape biomes to tropical (beach, jungle, highland rainforest, grassland and farmland, rocky peak, mangrove), steeper cliff coasts, location pads joined by a road network, placeholder landmark blocks per location.
-4. Real terrain layers with normal maps, grass details, turquoise shallow water shader, URP post processing (tonemapping, bloom).
-5. Outdoor zombies after the map pass.
+## Next
+1. Outdoor zombies on the island.
+2. Buildings for the locations from the sheets (B-021), characters from the character sheets.
+3. Tree billboards for far views, shore foam, wind (B-019).

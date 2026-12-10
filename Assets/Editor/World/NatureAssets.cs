@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Game.World;
 using UnityEditor;
 using UnityEngine;
@@ -7,162 +8,350 @@ using UnityEngine.Rendering;
 
 namespace Game.EditorTools.World
 {
+    /// <summary>Ground cover painted as terrain detail; index = detail prototype.</summary>
+    public enum DetailKind { Grass, Fern, Calathea, Anthurium, Pebble }
+
+    /// <summary>The terrain tree prototypes (several per ScatterKind) and detail prototypes the world builder uses.</summary>
+    public sealed class NatureSet
+    {
+        public GameObject[] Trees;
+        public int[] First, Count;          // per ScatterKind: prototype range in Trees
+        public DetailPrototype[] Details;   // index = DetailKind
+
+        public int Prototype(ScatterKind kind, int variant) => First[(int)kind] + variant % Count[(int)kind];
+    }
+
     /// <summary>
-    /// Placeholder nature props, one prefab per ScatterKind: flat shaded low poly meshes built in code (trunk and
-    /// foliage submeshes), URP Lit materials with instancing, capsule colliders on solid props. Replaced by real
-    /// art later (Bible Part 12); the scatter rules stay.
+    /// Island nature props (D-123). Trees are built in code from painted textures: coconut palms (curved banded
+    /// trunk, drooping frond crown), jungle canopy trees (buttressed trunk, branches, leaf clusters) and mangroves
+    /// (stilt roots). Understory trees, rocks and ground cover come from Poly Haven CC0 scans (slimmed by
+    /// tools/art/blender_slim_models.py), rescaled into world sized meshes here. Rerun safe: assets are refreshed.
     /// </summary>
     public static class NatureAssets
     {
         const string k_Folder = "Assets/_Game/Art/World/Generated";
+        const string k_Nature = "Assets/_Game/Art/World/Nature";
+        const string k_Terrain = "Assets/_Game/Art/World/Terrain";
 
-        /// <summary>Creates or refreshes the prefabs; index = (int)ScatterKind.</summary>
-        public static GameObject[] CreatePrefabs()
+        /// <summary>Creates or refreshes every prefab and material.</summary>
+        public static NatureSet Create()
         {
             Directory.CreateDirectory(k_Folder);
-            Material bark = Mat("M_Bark", new Color(0.33f, 0.24f, 0.16f));
-            Material needles = Mat("M_Needles", new Color(0.12f, 0.26f, 0.14f));
-            Material leaves = Mat("M_Leaves", new Color(0.24f, 0.40f, 0.15f));
-            Material bush = Mat("M_Bush", new Color(0.27f, 0.37f, 0.16f));
-            Material cactus = Mat("M_Cactus", new Color(0.30f, 0.45f, 0.25f));
-            Material rock = Mat("M_Rock", new Color(0.46f, 0.44f, 0.41f));
-            Material deadWood = Mat("M_DeadWood", new Color(0.36f, 0.33f, 0.29f));
+            Material palmBark = Lit("M_PalmBark", $"{k_Terrain}/palm_tree_bark/palm_tree_bark_diff_2k.jpg", $"{k_Terrain}/palm_tree_bark/palm_tree_bark_nor_gl_2k.jpg", false);
+            Material frond = Lit("M_PalmFrond", $"{k_Nature}/Generated/T_PalmFrond.png", null, true);
+            Material jungleBark = Lit("M_JungleBark", $"{k_Nature}/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.jpg", $"{k_Nature}/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.jpg", false);
+            Material leaves = Lit("M_JungleLeaves", $"{k_Nature}/Generated/T_JungleLeaves.png", null, true);
 
-            var prefabs = new GameObject[System.Enum.GetValues(typeof(ScatterKind)).Length];
-            prefabs[(int)ScatterKind.Conifer] = Save(ScatterKind.Conifer, Conifer(), new[] { bark, needles }, capsule: (0.4f, 8f));
-            prefabs[(int)ScatterKind.Broadleaf] = Save(ScatterKind.Broadleaf, Broadleaf(), new[] { bark, leaves }, capsule: (0.45f, 7f));
-            prefabs[(int)ScatterKind.Bush] = Save(ScatterKind.Bush, Blob("Bush", new Vector3(0f, 0.55f, 0f), new Vector3(1.1f, 0.8f, 1.1f), 0.25f, 11), new[] { bush }, capsule: null);
-            prefabs[(int)ScatterKind.Cactus] = Save(ScatterKind.Cactus, Cactus(), new[] { cactus }, capsule: (0.4f, 3.2f));
-            prefabs[(int)ScatterKind.Rock] = Save(ScatterKind.Rock, Blob("Rock", new Vector3(0f, 0.15f, 0f), new Vector3(0.9f, 0.6f, 0.8f), 0.35f, 23), new[] { rock }, capsule: (0.6f, 1.2f));
-            prefabs[(int)ScatterKind.Boulder] = Save(ScatterKind.Boulder, Blob("Boulder", new Vector3(0f, 0.7f, 0f), new Vector3(2.6f, 1.9f, 2.2f), 0.3f, 37), new[] { rock }, capsule: (1.9f, 3.8f));
-            prefabs[(int)ScatterKind.DeadTree] = Save(ScatterKind.DeadTree, DeadTree(), new[] { deadWood }, capsule: (0.35f, 6f));
+            var trees = new List<GameObject>();
+            var first = new int[System.Enum.GetValues(typeof(ScatterKind)).Length];
+            var count = new int[first.Length];
+            void Kind(ScatterKind kind, params GameObject[] prefabs)
+            {
+                first[(int)kind] = trees.Count;
+                count[(int)kind] = prefabs.Length;
+                trees.AddRange(prefabs);
+            }
+
+            Kind(ScatterKind.Palm,
+                Tree("Palm_0", Palm(101), new[] { palmBark, frond }, (0.28f, 8f), lod: false),
+                Tree("Palm_1", Palm(202), new[] { palmBark, frond }, (0.28f, 8f), lod: false),
+                Tree("Palm_2", Palm(303), new[] { palmBark, frond }, (0.28f, 8f), lod: false));
+            Kind(ScatterKind.CanopyTree,
+                Tree("Canopy_0", Canopy(11, mangrove: false), new[] { jungleBark, leaves }, (0.5f, 10f), lod: false),
+                Tree("Canopy_1", Canopy(22, mangrove: false), new[] { jungleBark, leaves }, (0.5f, 10f), lod: false));
+            Material[] pachira = { ScanMaterial("pachira_aquatica_01", "pachira_aquatica_01_bark", false), ScanMaterial("pachira_aquatica_01", "pachira_aquatica_01_leaves", false) };
+            Kind(ScatterKind.SmallTree,
+                Tree("SmallTree_0", Scan("pachira_aquatica_01_a", 4.2f), pachira, (0.2f, 4f), lod: true),
+                Tree("SmallTree_1", Scan("pachira_aquatica_01_c", 4.6f), pachira, (0.2f, 4f), lod: true),
+                Tree("SmallTree_2", Scan("pachira_aquatica_01_d", 3.2f), pachira, (0.2f, 4f), lod: true));
+            Kind(ScatterKind.MangroveTree,
+                Tree("Mangrove_0", Canopy(33, mangrove: true), new[] { jungleBark, leaves }, (0.35f, 5f), lod: false),
+                Tree("Mangrove_1", Canopy(44, mangrove: true), new[] { jungleBark, leaves }, (0.35f, 5f), lod: false));
+            Kind(ScatterKind.Boulder,
+                Tree("Boulder_0", Scan("boulder_01_a", 1.8f), new[] { ScanMaterial("boulder_01", "boulder_01", false) }, null, lod: true),
+                Tree("Boulder_1", Scan("rock_07_a", 9f), new[] { ScanMaterial("rock_07", "rock_07", false) }, null, lod: true));
+            Kind(ScatterKind.RockFace,
+                Tree("RockFace_0", Scan("rock_face_01_a", 1.6f), new[] { ScanMaterial("rock_face_01", "rock_face_01", false) }, null, lod: true),
+                Tree("RockFace_1", Scan("rock_face_02_a", 2.6f), new[] { ScanMaterial("rock_face_02", "rock_face_02", false) }, null, lod: true));
+
+            var details = new DetailPrototype[System.Enum.GetValues(typeof(DetailKind)).Length];
+            details[(int)DetailKind.Grass] = new DetailPrototype
+            {
+                prototypeTexture = Texture($"{k_Terrain}/Foliage001/T_Grass.png", normal: false, cutout: true, 512),
+                usePrototypeMesh = false,
+                renderMode = DetailRenderMode.Grass,
+                healthyColor = new Color(0.9f, 1f, 0.82f),
+                dryColor = new Color(0.86f, 0.8f, 0.55f),
+                minWidth = 0.7f, maxWidth = 1.3f, minHeight = 0.45f, maxHeight = 0.95f,
+                noiseSpread = 0.2f,
+            };
+            details[(int)DetailKind.Fern] = MeshDetail("Fern", Scan("fern_02_b", 1f), ScanMaterial("fern_02", "fern_02", true), 1.4f, 2.4f);
+            details[(int)DetailKind.Calathea] = MeshDetail("Calathea", Scan("calathea_orbifolia_01_a", 1f), ScanMaterial("calathea_orbifolia_01", "calathea_orbifolia_01", true), 1.6f, 2.6f);
+            details[(int)DetailKind.Anthurium] = MeshDetail("Anthurium", Scan("anthurium_botany_01_a", 1f), ScanMaterial("anthurium_botany_01", "anthurium_botany_01", true), 1.3f, 2.1f);
+            details[(int)DetailKind.Pebble] = MeshDetail("Pebble", Scan("stone_01_a", 1f), ScanMaterial("stone_01", "stone_01", false), 3f, 7f);
             AssetDatabase.SaveAssets();
-            return prefabs;
+            return new NatureSet { Trees = trees.ToArray(), First = first, Count = count, Details = details };
         }
 
-        // ── Shapes (triangle soup per submesh: unshared vertices give flat shading) ──
+        // ── Procedural trees ─────────────────────────────────────────────────────
 
-        sealed class Builder
+        /// <summary>Mesh with explicit normals and UVs, one triangle list per submesh.</summary>
+        sealed class MeshBuilder
         {
             public readonly List<Vector3> Vertices = new List<Vector3>();
+            public readonly List<Vector3> Normals = new List<Vector3>();
+            public readonly List<Vector2> Uvs = new List<Vector2>();
             public readonly List<int>[] Triangles;
-            public Builder(int submeshes)
+
+            public MeshBuilder(int submeshes)
             {
                 Triangles = new List<int>[submeshes];
                 for (int i = 0; i < submeshes; i++) Triangles[i] = new List<int>();
             }
 
-            public void Tri(int sub, Vector3 a, Vector3 b, Vector3 c)
+            public int Vertex(Vector3 p, Vector3 n, Vector2 uv)
             {
-                Triangles[sub].Add(Vertices.Count); Vertices.Add(a);
-                Triangles[sub].Add(Vertices.Count); Vertices.Add(b);
-                Triangles[sub].Add(Vertices.Count); Vertices.Add(c);
+                Vertices.Add(p); Normals.Add(n.normalized); Uvs.Add(uv);
+                return Vertices.Count - 1;
             }
 
-            /// <summary>Tapered tube from a to b, optionally closed with a cone tip.</summary>
-            public void Tube(int sub, Vector3 a, Vector3 b, float ra, float rb, int sides, bool cap = true)
+            public void Quad(int sub, int a, int b, int c, int d) => Triangles[sub].AddRange(new[] { a, b, c, a, c, d });
+
+            /// <summary>Tube along a spine with a radius per spine point; bark UVs repeat every uvMetres.</summary>
+            public void Tube(int sub, IList<Vector3> spine, IList<float> radii, int sides, float uvMetres)
             {
-                Vector3 axis = (b - a).normalized;
-                Vector3 u = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.9f ? Vector3.right : Vector3.up).normalized, v = Vector3.Cross(axis, u);
+                int start = Vertices.Count;
+                float along = 0f;
+                float around = Mathf.Max(1f, Mathf.Round(radii[0] * Mathf.PI * 2f / uvMetres));
+                Vector3 reference = Vector3.forward;
+                for (int i = 0; i < spine.Count; i++)
+                {
+                    Vector3 tangent = (spine[Mathf.Min(i + 1, spine.Count - 1)] - spine[Mathf.Max(i - 1, 0)]).normalized;
+                    if (Mathf.Abs(Vector3.Dot(tangent, reference)) > 0.95f) reference = Vector3.right;
+                    Vector3 u = Vector3.Cross(tangent, reference).normalized, v = Vector3.Cross(tangent, u);
+                    if (i > 0) along += Vector3.Distance(spine[i], spine[i - 1]);
+                    for (int s = 0; s <= sides; s++)
+                    {
+                        float a = s / (float)sides * Mathf.PI * 2f;
+                        Vector3 n = u * Mathf.Cos(a) + v * Mathf.Sin(a);
+                        Vertex(spine[i] + n * radii[i], n, new Vector2(s / (float)sides * around, along / uvMetres));
+                    }
+                }
+                for (int i = 0; i < spine.Count - 1; i++)
                 for (int s = 0; s < sides; s++)
                 {
-                    float t0 = s / (float)sides * Mathf.PI * 2f, t1 = (s + 1) / (float)sides * Mathf.PI * 2f;
-                    Vector3 d0 = u * Mathf.Cos(t0) + v * Mathf.Sin(t0), d1 = u * Mathf.Cos(t1) + v * Mathf.Sin(t1);
-                    Vector3 a0 = a + d0 * ra, a1 = a + d1 * ra, b0 = b + d0 * rb, b1 = b + d1 * rb;
-                    if (rb > 0.001f) { Tri(sub, a0, b0, b1); Tri(sub, a0, b1, a1); }
-                    else Tri(sub, a0, b, a1);
-                    if (cap && rb > 0.001f) Tri(sub, b0, b, b1);
+                    int a = start + i * (sides + 1) + s, b = a + sides + 1;
+                    Quad(sub, a, b, b + 1, a + 1);
                 }
+            }
+
+            /// <summary>A leaf card in a cluster: normals point away from the cluster centre so clusters shade as volumes.</summary>
+            public void Card(int sub, Vector3 centre, Vector3 clusterCentre, Vector3 normal, float size, float spin)
+            {
+                Vector3 t = Vector3.Cross(normal, Mathf.Abs(normal.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+                Vector3 b = Vector3.Cross(normal, t);
+                Vector3 u = (t * Mathf.Cos(spin) + b * Mathf.Sin(spin)) * size * 0.5f, v = Vector3.Cross(normal, u);
+                Vector3[] corners = { centre - u - v, centre + u - v, centre + u + v, centre - u + v };
+                Vector2[] uv = { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+                int first = Vertices.Count;
+                for (int k = 0; k < 4; k++)
+                    Vertex(corners[k], (corners[k] - clusterCentre).normalized + Vector3.up * 0.6f, uv[k]);
+                Quad(sub, first, first + 3, first + 2, first + 1);
             }
 
             public Mesh ToMesh(string name)
             {
                 var mesh = new Mesh { name = name, subMeshCount = Triangles.Length };
                 mesh.SetVertices(Vertices);
+                mesh.SetNormals(Normals);
+                mesh.SetUVs(0, Uvs);
                 for (int i = 0; i < Triangles.Length; i++) mesh.SetTriangles(Triangles[i], i);
-                mesh.RecalculateNormals();
+                mesh.RecalculateTangents();
                 mesh.RecalculateBounds();
                 return mesh;
             }
         }
 
-        static Mesh Conifer()
-        {
-            var b = new Builder(2);
-            b.Tube(0, new Vector3(0f, -0.6f, 0f), new Vector3(0f, 2.2f, 0f), 0.28f, 0.2f, 6);
-            b.Tube(1, new Vector3(0f, 1.4f, 0f), new Vector3(0f, 4.9f, 0f), 2.2f, 0f, 8);
-            b.Tube(1, new Vector3(0f, 3.4f, 0f), new Vector3(0f, 6.6f, 0f), 1.7f, 0f, 8);
-            b.Tube(1, new Vector3(0f, 5.3f, 0f), new Vector3(0f, 8.2f, 0f), 1.15f, 0f, 7);
-            return b.ToMesh("Conifer");
-        }
+        static float Range(System.Random r, float a, float b) => a + (float)r.NextDouble() * (b - a);
 
-        static Mesh Broadleaf()
+        /// <summary>Coconut palm: leaning, curving trunk with a swollen base and a crown of drooping fronds.</summary>
+        static Mesh Palm(int seed)
         {
-            var b = new Builder(2);
-            b.Tube(0, new Vector3(0f, -0.6f, 0f), new Vector3(0.1f, 4.2f, 0f), 0.34f, 0.2f, 6);
-            AddBlob(b, 1, new Vector3(0.1f, 5.4f, 0f), new Vector3(2.9f, 2.3f, 2.7f), 0.22f, 5);
-            AddBlob(b, 1, new Vector3(1.3f, 4.6f, 0.6f), new Vector3(1.6f, 1.3f, 1.5f), 0.22f, 6);
-            return b.ToMesh("Broadleaf");
-        }
-
-        static Mesh Cactus()
-        {
-            var b = new Builder(1);
-            b.Tube(0, new Vector3(0f, -0.4f, 0f), new Vector3(0f, 3f, 0f), 0.3f, 0.26f, 7);
-            b.Tube(0, new Vector3(0f, 1.3f, 0f), new Vector3(0.75f, 1.45f, 0f), 0.17f, 0.17f, 6, cap: false);
-            b.Tube(0, new Vector3(0.75f, 1.4f, 0f), new Vector3(0.75f, 2.4f, 0f), 0.17f, 0.15f, 6);
-            b.Tube(0, new Vector3(0f, 1.8f, 0f), new Vector3(-0.6f, 1.9f, 0f), 0.15f, 0.15f, 6, cap: false);
-            b.Tube(0, new Vector3(-0.6f, 1.85f, 0f), new Vector3(-0.6f, 2.6f, 0f), 0.15f, 0.13f, 6);
-            return b.ToMesh("Cactus");
-        }
-
-        static Mesh DeadTree()
-        {
-            var b = new Builder(1);
-            b.Tube(0, new Vector3(0f, -0.6f, 0f), new Vector3(0.2f, 5.6f, 0.1f), 0.32f, 0.1f, 6);
-            b.Tube(0, new Vector3(0.05f, 2.6f, 0f), new Vector3(1.6f, 4.2f, 0.3f), 0.13f, 0.04f, 5);
-            b.Tube(0, new Vector3(0.1f, 3.4f, 0f), new Vector3(-1.2f, 4.9f, -0.5f), 0.11f, 0.03f, 5);
-            b.Tube(0, new Vector3(0.15f, 4.3f, 0.05f), new Vector3(0.6f, 5.6f, 1.1f), 0.08f, 0.02f, 5);
-            return b.ToMesh("DeadTree");
-        }
-
-        /// <summary>A noisy ellipsoid on its own (bush or rock).</summary>
-        static Mesh Blob(string name, Vector3 centre, Vector3 radii, float roughness, int seed)
-        {
-            var b = new Builder(1);
-            AddBlob(b, 0, centre, radii, roughness, seed);
-            return b.ToMesh(name);
-        }
-
-        /// <summary>Low poly sphere (8 by 6) with seeded radial noise, scaled to the radii.</summary>
-        static void AddBlob(Builder b, int sub, Vector3 centre, Vector3 radii, float roughness, int seed)
-        {
-            const int rings = 6, segments = 8;
-            var random = new System.Random(seed);
-            var points = new Vector3[(rings + 1) * segments];
-            for (int r = 0; r <= rings; r++)
-            for (int s = 0; s < segments; s++)
+            var r = new System.Random(seed);
+            var b = new MeshBuilder(2);
+            float height = Range(r, 8f, 11.5f), lean = Range(r, 0.08f, 0.22f) * height, heading = Range(r, 0f, Mathf.PI * 2f);
+            var leanDir = new Vector3(Mathf.Cos(heading), 0f, Mathf.Sin(heading));
+            var spine = new List<Vector3>();
+            var radii = new List<float>();
+            const int rings = 16;
+            for (int i = 0; i <= rings; i++)
             {
-                float phi = r / (float)rings * Mathf.PI, theta = s / (float)segments * Mathf.PI * 2f + (r % 2) * 0.4f;
-                var dir = new Vector3(Mathf.Sin(phi) * Mathf.Cos(theta), Mathf.Cos(phi), Mathf.Sin(phi) * Mathf.Sin(theta));
-                float noise = 1f + ((float)random.NextDouble() * 2f - 1f) * roughness;
-                if (r == 0 || r == rings) noise = 1f - roughness * 0.3f;
-                points[r * segments + s] = centre + Vector3.Scale(dir * noise, radii);
+                float t = i / (float)rings;
+                spine.Add(new Vector3(0f, -0.5f, 0f) + leanDir * lean * t * t + Vector3.up * (height + 0.5f) * t);
+                radii.Add(Mathf.Lerp(0.22f, 0.14f, t) + 0.14f * Mathf.Pow(1f - t, 6f));
             }
-            for (int r = 0; r < rings; r++)
-            for (int s = 0; s < segments; s++)
+            b.Tube(0, spine, radii, 9, 1.1f);
+
+            Vector3 top = spine[rings];
+            int fronds = 14 + r.Next(4);
+            for (int k = 0; k < fronds; k++)
             {
-                int s1 = (s + 1) % segments;
-                Vector3 a = points[r * segments + s], c = points[r * segments + s1];
-                Vector3 d = points[(r + 1) * segments + s], e = points[(r + 1) * segments + s1];
-                if (r > 0) b.Tri(sub, a, c, d);
-                if (r < rings - 1) b.Tri(sub, c, e, d);
+                float age = k / (float)(fronds - 1);                  // 0 young (upright) .. 1 old (hanging)
+                float azimuth = k * 2.39996f + Range(r, -0.2f, 0.2f);  // golden angle spiral
+                var dir = new Vector3(Mathf.Cos(azimuth), 0f, Mathf.Sin(azimuth));
+                var across = Vector3.Cross(Vector3.up, dir);
+                float length = Range(r, 3.6f, 4.8f) * Mathf.Lerp(0.75f, 1f, age);
+                float width = length * 0.3f;
+                float pitch = Mathf.Lerp(55f, 10f, age) * Mathf.Deg2Rad, droop = Range(r, 60f, 95f) * Mathf.Deg2Rad;
+                const int segments = 9;
+                Vector3 p = top + dir * 0.15f;
+                int previous = -1;
+                for (int s = 0; s <= segments; s++)
+                {
+                    float u = s / (float)segments;
+                    float angle = pitch - droop * u * u;
+                    Vector3 tangent = dir * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
+                    if (s > 0) p += tangent * (length / segments);
+                    Vector3 up = Vector3.Cross(across, tangent).normalized;
+                    if (up.y < 0f) up = -up;
+                    float fold = width * 0.22f * u;                   // leaflets hang down at the sides
+                    Vector3 normal = up * 0.8f + dir * 0.2f;
+                    int left = b.Vertex(p - across * width * 0.5f - up * fold, normal - across * 0.3f, new Vector2(u, 0f));
+                    b.Vertex(p, normal, new Vector2(u, 0.5f));
+                    b.Vertex(p + across * width * 0.5f - up * fold, normal + across * 0.3f, new Vector2(u, 1f));
+                    if (previous >= 0)
+                    {
+                        b.Quad(1, previous, left, left + 1, previous + 1);
+                        b.Quad(1, previous + 1, left + 1, left + 2, previous + 2);
+                    }
+                    previous = left;
+                }
             }
+            return b.ToMesh("Palm_" + seed);
         }
 
-        // ── Assets ──
+        /// <summary>Jungle canopy tree (tall trunk, buttress roots, branches with leaf clusters) or mangrove (stilt roots, low broad crown).</summary>
+        static Mesh Canopy(int seed, bool mangrove)
+        {
+            var r = new System.Random(seed);
+            var b = new MeshBuilder(2);
+            float height = mangrove ? Range(r, 5.5f, 7f) : Range(r, 12f, 16f);
+            float trunkTop = mangrove ? height * 0.55f : height * 0.72f;
 
-        static Material Mat(string name, Color color)
+            var spine = new List<Vector3>();
+            var radii = new List<float>();
+            Vector3 drift = Vector3.zero;
+            for (int i = 0; i <= 8; i++)
+            {
+                float t = i / 8f;
+                if (i > 0) drift += new Vector3(Range(r, -0.25f, 0.25f), 0f, Range(r, -0.25f, 0.25f));
+                spine.Add(new Vector3(drift.x * t, -0.6f + (trunkTop + 0.6f) * t, drift.z * t));
+                radii.Add(Mathf.Lerp(mangrove ? 0.28f : 0.48f, mangrove ? 0.16f : 0.26f, t) + (mangrove ? 0f : 0.35f * Mathf.Pow(1f - t, 8f)));
+            }
+            b.Tube(0, spine, radii, 10, 1.6f);
+
+            int roots = mangrove ? 8 : 5;
+            for (int k = 0; k < roots; k++)
+            {
+                float a = k / (float)roots * Mathf.PI * 2f + Range(r, -0.3f, 0.3f);
+                var outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                var root = new List<Vector3>();
+                var rootRadii = new List<float>();
+                float reach = mangrove ? Range(r, 1.8f, 2.8f) : Range(r, 0.9f, 1.4f), start = mangrove ? Range(r, 1.4f, 2.4f) : Range(r, 0.8f, 1.4f);
+                for (int s = 0; s <= 5; s++)
+                {
+                    float t = s / 5f;
+                    float y = mangrove ? start * (1f - t * t) + Mathf.Sin(t * Mathf.PI) * 0.4f - 0.4f * t : start * (1f - t) - 0.4f * t;
+                    root.Add(outward * (radii[0] * 0.6f + reach * t) + Vector3.up * y);
+                    rootRadii.Add(mangrove ? 0.07f : Mathf.Lerp(0.3f, 0.06f, t));
+                }
+                b.Tube(0, root, rootRadii, 5, 1.6f);
+            }
+
+            var clusters = new List<(Vector3 centre, float radius)> { (spine[8] + Vector3.up * (height - trunkTop) * 0.6f, mangrove ? 2.6f : 3.4f) };
+            int branches = mangrove ? 5 : 4 + r.Next(2);
+            for (int k = 0; k < branches; k++)
+            {
+                float a = k / (float)branches * Mathf.PI * 2f + Range(r, -0.4f, 0.4f);
+                var outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                int from = 5 + r.Next(mangrove ? 3 : 4);
+                float length = mangrove ? Range(r, 2.2f, 3.2f) : Range(r, 3f, 4.8f);
+                Vector3 start = spine[Mathf.Min(from, 8)];
+                Vector3 end = start + (outward + Vector3.up * Range(r, 0.5f, 0.9f)).normalized * length;
+                b.Tube(0, new[] { start, Vector3.Lerp(start, end, 0.5f) + Vector3.up * 0.3f, end }, new[] { 0.18f, 0.12f, 0.06f }, 6, 1.6f);
+                clusters.Add((end + Vector3.up * 0.4f, mangrove ? Range(r, 1.9f, 2.5f) : Range(r, 2.4f, 3.2f)));
+            }
+
+            foreach ((Vector3 centre, float radius) in clusters)
+            {
+                int cards = mangrove ? 12 : 16;
+                for (int k = 0; k < cards; k++)
+                {
+                    var offset = new Vector3(Range(r, -1f, 1f), Range(r, -0.5f, 0.6f), Range(r, -1f, 1f));
+                    Vector3 p = centre + Vector3.Scale(offset.normalized * Mathf.Sqrt((float)r.NextDouble()), new Vector3(radius, radius * 0.55f, radius));
+                    Vector3 normal = ((p - centre).normalized + Vector3.up * 1.1f + new Vector3(Range(r, -0.4f, 0.4f), 0f, Range(r, -0.4f, 0.4f))).normalized;
+                    b.Card(1, p, centre, normal, Range(r, 2.2f, 3.1f), Range(r, 0f, Mathf.PI * 2f));
+                }
+            }
+            return b.ToMesh((mangrove ? "Mangrove_" : "Canopy_") + seed);
+        }
+
+        // ── Scanned models ───────────────────────────────────────────────────────
+
+        /// <summary>A world sized copy of a slimmed Poly Haven mesh (asset id plus variant, e.g. rock_07_a), scaled about its base.</summary>
+        static Mesh Scan(string name, float scale)
+        {
+            string asset = name.Substring(0, name.LastIndexOf('_'));
+            string path = $"{k_Nature}/{asset}/{name}.fbx";
+            var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            if (importer == null) throw new FileNotFoundException("[NatureAssets] Missing " + path + " (run tools/art/blender_slim_models.py)");
+            if (importer.materialImportMode != ModelImporterMaterialImportMode.None || importer.animationType != ModelImporterAnimationType.None)
+            {
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.animationType = ModelImporterAnimationType.None;
+                importer.importAnimation = false;
+                importer.SaveAndReimport();
+            }
+            Mesh source = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().First();
+            var mesh = Object.Instantiate(source);
+            mesh.name = name;
+            Vector3[] vertices = mesh.vertices;
+            for (int i = 0; i < vertices.Length; i++) vertices[i] *= scale;
+            mesh.vertices = vertices;
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static Material ScanMaterial(string asset, string map, bool cutout)
+        {
+            string folder = $"{k_Nature}/{asset}";
+            string diffuse = cutout ? $"{folder}/{map}_diff_alpha_1k.png" : $"{folder}/{map}_diff_1k.jpg";
+            return Lit("M_" + map, diffuse, $"{folder}/{map}_nor_gl_1k.jpg", cutout);
+        }
+
+        // ── Assets ───────────────────────────────────────────────────────────────
+
+        /// <summary>Loads a texture after making sure its import settings fit its use.</summary>
+        public static Texture2D Texture(string path, bool normal, bool cutout, int maxSize)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer == null) throw new FileNotFoundException("[NatureAssets] Missing texture " + path + " (run tools/art/paint_textures.py)");
+            var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            if (importer.textureType != type || importer.maxTextureSize != maxSize || importer.alphaIsTransparency != cutout || importer.mipMapsPreserveCoverage != cutout)
+            {
+                importer.textureType = type;
+                importer.maxTextureSize = maxSize;
+                importer.alphaIsTransparency = cutout;
+                importer.mipMapsPreserveCoverage = cutout;  // foliage keeps its leaves in the distance
+                importer.alphaTestReferenceValue = 0.45f;
+                importer.textureCompression = TextureImporterCompression.Compressed;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>URP Lit material with a colour map, optional normal map, optional double sided alpha cut-out.</summary>
+        static Material Lit(string name, string diffuse, string normal, bool cutout)
         {
             string path = $"{k_Folder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -171,38 +360,101 @@ namespace Game.EditorTools.World
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.SetColor("_BaseColor", color);
-            material.SetTexture("_BaseMap", EditorTextures.White());
-            material.SetFloat("_Smoothness", 0.08f);
+            material.SetTexture("_BaseMap", Texture(diffuse, false, cutout, 1024));
+            material.SetColor("_BaseColor", Color.white);
+            material.SetFloat("_Smoothness", cutout ? 0.25f : 0.1f);
+            if (normal != null)
+            {
+                material.SetTexture("_BumpMap", Texture(normal, true, false, 1024));
+                material.EnableKeyword("_NORMALMAP");
+            }
+            material.SetFloat("_AlphaClip", cutout ? 1f : 0f);
+            material.SetFloat("_Cutoff", 0.45f);
+            material.SetFloat("_Cull", cutout ? (float)CullMode.Off : (float)CullMode.Back);
+            if (cutout)
+            {
+                material.EnableKeyword("_ALPHATEST_ON");
+                material.SetOverrideTag("RenderType", "TransparentCutout");
+                material.renderQueue = (int)RenderQueue.AlphaTest;
+                material.doubleSidedGI = true;
+            }
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);
             return material;
         }
 
-        static GameObject Save(ScatterKind kind, Mesh mesh, Material[] materials, (float radius, float height)? capsule)
+        static Mesh SaveMesh(Mesh mesh)
         {
-            string meshPath = $"{k_Folder}/Mesh_{kind}.asset";
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
-            if (existing != null) { EditorUtility.CopySerialized(mesh, existing); mesh = existing; }
-            else AssetDatabase.CreateAsset(mesh, meshPath);
+            string path = $"{k_Folder}/Mesh_{mesh.name}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(mesh, path);
+                return mesh;
+            }
+            EditorUtility.CopySerialized(mesh, existing);
+            return existing;
+        }
 
-            var go = new GameObject(kind.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
+        /// <summary>Terrain tree prefab: capsule collider for trees, box for rocks; scanned props fade out with an LOD group.</summary>
+        static GameObject Tree(string name, Mesh mesh, Material[] materials, (float radius, float height)? capsule, bool lod)
+        {
+            mesh.name = name;
+            mesh = SaveMesh(mesh);
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.GetComponent<MeshRenderer>();
             var used = new Material[mesh.subMeshCount];
             for (int i = 0; i < used.Length; i++) used[i] = materials[Mathf.Min(i, materials.Length - 1)];
             renderer.sharedMaterials = used;
-            renderer.shadowCastingMode = kind == ScatterKind.Bush || kind == ScatterKind.Rock ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
             if (capsule.HasValue)
             {
                 var collider = go.AddComponent<CapsuleCollider>();
                 collider.radius = capsule.Value.radius;
                 collider.height = capsule.Value.height;
-                collider.center = new Vector3(0f, capsule.Value.height * 0.5f - (ScatterPlanner.IsRock(kind) ? capsule.Value.radius * 0.6f : 0f), 0f);
+                collider.center = new Vector3(0f, capsule.Value.height * 0.5f, 0f);
             }
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{k_Folder}/P_{kind}.prefab");
+            else
+            {
+                var collider = go.AddComponent<BoxCollider>();
+                Bounds bounds = mesh.bounds;
+                collider.center = bounds.center;
+                collider.size = Vector3.Scale(bounds.size, new Vector3(0.85f, 1f, 0.85f));
+            }
+            if (lod)
+            {
+                var group = go.AddComponent<LODGroup>();
+                group.SetLODs(new[] { new LOD(0.015f, new Renderer[] { renderer }) });
+            }
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{k_Folder}/P_{name}.prefab");
             Object.DestroyImmediate(go);
+            Debug.Log($"[NatureAssets] {name}: {mesh.triangles.Length / 3} tris, {mesh.bounds.size.x:F1} x {mesh.bounds.size.z:F1} m, {mesh.bounds.size.y:F1} m tall");
             return prefab;
+        }
+
+        static DetailPrototype MeshDetail(string name, Mesh mesh, Material material, float minScale, float maxScale)
+        {
+            mesh.name = "Detail_" + name;
+            mesh = SaveMesh(mesh);
+            var go = new GameObject("Detail_" + name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{k_Folder}/P_Detail_{name}.prefab");
+            Object.DestroyImmediate(go);
+            Debug.Log($"[NatureAssets] Detail {name}: {mesh.triangles.Length / 3} tris, {mesh.bounds.size.y:F2} m tall before scale");
+            return new DetailPrototype
+            {
+                prototype = prefab,
+                usePrototypeMesh = true,
+                useInstancing = true,
+                renderMode = DetailRenderMode.VertexLit,
+                minWidth = minScale, maxWidth = maxScale, minHeight = minScale, maxHeight = maxScale,
+                noiseSpread = 0.4f,
+                healthyColor = Color.white, dryColor = Color.white,
+            };
         }
     }
 }

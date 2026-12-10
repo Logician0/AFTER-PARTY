@@ -22,7 +22,8 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-016 | `ItemBag` / `PlayerItems` | Replace with the Phase 5 slot and weight inventory; parts as real items with icons. | 5 |
 | B-017 | `VehicleRepair` | Driving, fuel, damage (Phase 13); cutscene or drive out for the slice ending; fit animation and sounds. | 13 |
 | B-018 | `IslandGenerator` | Hydraulic erosion, Owner biome mask PNG import, POIs on the road end pads, bridges where roads ford rivers, more roads and tracks (Bible 7.5). | 12 |
-| B-019 | World | Real tree, rock and bush art with LODs and billboards (replace the code made meshes), grass detail layer, terrain layer art, river and sea water shader, beaches and cliffs detail. | 12 |
+| B-019 | World | Done in D-125: photo terrain layers, CC0 rocks and plants, code built palms and jungle trees, grass and plant details, turquoise sea. Left: tree LOD billboards for 1 km+ views, wind, foam at the shore, caustics, a real water shader. | 12 |
 | B-020 | `WorldStreamer` | Addressables based tile loading, vehicle prefetch, floating origin (D-121). | 2 |
+| B-021 | World locations | Grey placeholder blocks stand in for every location building (resort, marina, town, hospital, shopping district, industrial, power plant, farm, settlement, lab, bunker, radio tower, lighthouses, helipad) until modelled from the Owner's sheets; ocean research platform and beach club not placed yet. | 12 |
 | B-021 | World | NavMesh per tile and the zombie Spawn Director outdoors; swimming. | 10 |
 | B-022 | World | Minimap and full map from the island colour map, fog of war (Bible 7.8). | 16 |
