@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Batch mode wrapper for Unity (Bible 3.4). Unity must be closed on this project first.
-# Usage: tools/unity.sh <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate>
+# Usage: tools/unity.sh <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion>
 set -euo pipefail
 
 PROJ="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,13 +41,14 @@ case "$CMD" in
   build-mac) method BuildMac ;;
   bake)      method BakeLighting ;;
   validate)  method ValidateAssets ;;
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate>" >&2; exit 64 ;;
+  mansion)   run -quit -executeMethod Game.EditorTools.MansionSliceBuilder.Build ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e
 
 # Surface compile errors and our own log lines.
-grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
 case "$CMD" in test-*)
   [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
   [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"

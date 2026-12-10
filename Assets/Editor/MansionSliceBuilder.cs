@@ -1,0 +1,431 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Game.Characters;
+using Game.Core;
+using Game.Cutscenes;
+using Game.Interaction;
+using Game.Player;
+using Game.Story;
+using Game.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Game.EditorTools
+{
+    /// <summary>
+    /// Generates the Milestone 1 grey-box mansion slice: data assets (cutscene catalog, placeholder characters),
+    /// the MansionSlice scene, and a Boot scene that loads it. Rerunnable; it overwrites the scene.
+    /// Layout and story order are PLACEHOLDER until the Owner's design document is converted (DECISIONS D-109).
+    /// Batch: tools/unity.sh mansion
+    /// </summary>
+    public static class MansionSliceBuilder
+    {
+        public const string k_ScenePath = "Assets/_Game/Scenes/Test/MansionSlice.unity";
+        public const string k_BootScenePath = "Assets/_Game/Scenes/Boot/Boot.unity";
+        public const string k_CatalogPath = "Assets/_Game/Data/Story/SO_CutsceneCatalog.asset";
+        const string k_CharacterFolder = "Assets/_Game/Data/Characters";
+        const string k_MaterialFolder = "Assets/_Game/Art/Materials/Greybox";
+
+        public const string k_FlagOpeningDone = "opening_done";
+        public const string k_FlagJacketFound = "mansion_jacket_found";
+        public const string k_FlagCctvReviewed = "mansion_cctv_reviewed";
+
+        const float k_WallHeight = 4f;
+        const float k_WallThickness = 0.3f;
+        const float k_DoorHeight = 2.4f;
+
+        static Material s_Wall, s_Floor, s_Ground, s_Prop, s_Accent, s_Screen;
+
+        struct Gap
+        {
+            public float From, To, Height;
+            public bool HasDoor;
+            public Gap(float from, float to, bool hasDoor = false, float height = k_DoorHeight)
+            {
+                From = from; To = to; HasDoor = hasDoor; Height = height;
+            }
+        }
+
+        [MenuItem("Game/Build Mansion Slice")]
+        public static void Build()
+        {
+            CreateMaterials();
+            CutsceneCatalog catalog = CreateCatalog();
+            Dictionary<string, CharacterDefinition> characters = CreateCharacters();
+            AssetDatabase.SaveAssets();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BuildLighting();
+            BuildGround();
+            Transform mansion = new GameObject("Mansion").transform;
+            BuildShell(mansion);
+            BuildRoomsAndProps(mansion);
+            FirstPersonController player = BuildPlayer(characters["player_scientist"]);
+            BuildPeople(characters);
+            BuildSystems(catalog, player);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(k_ScenePath)!);
+            if (!EditorSceneManager.SaveScene(scene, k_ScenePath))
+                throw new System.Exception($"[MansionSliceBuilder] Could not save {k_ScenePath}");
+
+            BuildBootScene();
+            RegisterInBuildList();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[MansionSliceBuilder] Mansion slice built: " + k_ScenePath);
+        }
+
+        // ── Data assets ────────────────────────────────────────────────────────────
+
+        static CutsceneCatalog CreateCatalog()
+        {
+            var catalog = LoadOrCreate<CutsceneCatalog>(k_CatalogPath);
+            var titles = new Dictionary<string, string>
+            {
+                { CutsceneIds.k_Laboratory, "Laboratory sequence" },
+                { CutsceneIds.k_Helicopter, "Helicopter journey" },
+                { CutsceneIds.k_IslandArrival, "Island arrival" },
+                { CutsceneIds.k_Party, "The party" },
+                { CutsceneIds.k_ForgottenJacket, "The forgotten jacket" },
+                { CutsceneIds.k_CctvOutbreak, "CCTV outbreak footage" },
+            };
+            catalog.SetEntries(CutsceneIds.k_All.Select(id => new CutsceneEntry
+            {
+                Id = id,
+                Title = titles[id],
+                PlaceholderSeconds = 3f,
+                PlaceholderCaption = $"Owner video pending. Drop {id}.mp4 into Assets/StreamingAssets/Cutscenes/.",
+            }));
+            EditorUtility.SetDirty(catalog);
+            return catalog;
+        }
+
+        static Dictionary<string, CharacterDefinition> CreateCharacters()
+        {
+            var specs = new (string id, string name, CharacterRole role, Color color)[]
+            {
+                ("player_scientist", "The Scientist (player)", CharacterRole.Player, new Color(0.25f, 0.45f, 0.85f)),
+                ("best_friend", "Best Friend", CharacterRole.Companion, new Color(0.3f, 0.7f, 0.35f)),
+                ("party_guest", "Party Guest", CharacterRole.PartyGuest, new Color(0.85f, 0.6f, 0.3f)),
+                ("zombie_placeholder", "Zombie", CharacterRole.Zombie, new Color(0.45f, 0.55f, 0.3f)),
+            };
+            var result = new Dictionary<string, CharacterDefinition>();
+            foreach (var spec in specs)
+            {
+                var asset = LoadOrCreate<CharacterDefinition>($"{k_CharacterFolder}/CHR_{ToPascal(spec.id)}.asset");
+                if (asset.IsPlaceholder) // never overwrite an Owner model assignment
+                    asset.Configure(spec.id, spec.name, spec.role, spec.color,
+                        notes: "PLACEHOLDER: replace Model Prefab with the model built from the Owner's character sheet.");
+                EditorUtility.SetDirty(asset);
+                result[spec.id] = asset;
+            }
+            return result;
+        }
+
+        static void CreateMaterials()
+        {
+            s_Wall = LoadOrCreateMaterial("M_Greybox_Wall", new Color(0.78f, 0.76f, 0.72f));
+            s_Floor = LoadOrCreateMaterial("M_Greybox_Floor", new Color(0.45f, 0.36f, 0.28f));
+            s_Ground = LoadOrCreateMaterial("M_Greybox_Ground", new Color(0.32f, 0.42f, 0.25f));
+            s_Prop = LoadOrCreateMaterial("M_Greybox_Prop", new Color(0.35f, 0.3f, 0.27f));
+            s_Accent = LoadOrCreateMaterial("M_Greybox_Accent", new Color(0.6f, 0.1f, 0.12f));
+            s_Screen = LoadOrCreateMaterial("M_Greybox_Screen", new Color(0.1f, 0.35f, 0.5f), emissive: true);
+        }
+
+        static Material LoadOrCreateMaterial(string name, Color color, bool emissive = false)
+        {
+            string path = $"{k_MaterialFolder}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Directory.CreateDirectory(k_MaterialFolder);
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetColor("_BaseColor", color);
+            if (emissive)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * 2f);
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        // ── World ──────────────────────────────────────────────────────────────────
+
+        static void BuildLighting()
+        {
+            var sun = new GameObject("Sun (evening)").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.82f, 0.62f);
+            sun.intensity = 1.2f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(28f, -40f, 0f);
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.45f, 0.5f, 0.6f);
+            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.28f, 0.26f);
+            RenderSettings.ambientGroundColor = new Color(0.12f, 0.11f, 0.1f);
+        }
+
+        static void BuildGround()
+        {
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground (placeholder island)";
+            ground.transform.position = new Vector3(16f, 0f, 11f);
+            ground.transform.localScale = new Vector3(20f, 1f, 20f);
+            ground.GetComponent<Renderer>().sharedMaterial = s_Ground;
+            MarkStatic(ground);
+        }
+
+        /// <summary>Outer walls, interior partitions, floor and ceiling. Footprint 32 m (x) by 22 m (z).</summary>
+        static void BuildShell(Transform mansion)
+        {
+            Box(mansion, "Floor", new Vector3(16f, 0.05f, 11f), new Vector3(32f, 0.1f, 22f), s_Floor);
+            Box(mansion, "Ceiling", new Vector3(16f, k_WallHeight + 0.1f, 11f), new Vector3(32.3f, 0.2f, 22.3f), s_Wall);
+
+            // Outer walls. Front door faces south into the foyer; garage door on the east wall.
+            WallX(mansion, "Wall_South", 0f, 0f, 32f, new Gap(4f, 6f, hasDoor: true));
+            WallX(mansion, "Wall_North", 22f, 0f, 32f);
+            WallZ(mansion, "Wall_West", 0f, 0f, 22f);
+            WallZ(mansion, "Wall_East", 32f, 0f, 22f, new Gap(15f, 19.5f, height: 3.4f));
+
+            // Interior: z = 12 splits south rooms (foyer, party hall) from north rooms (kitchen, security, garage).
+            WallX(mansion, "Wall_Mid", 12f, 0f, 32f, new Gap(4f, 6f), new Gap(13f, 14.5f, hasDoor: true), new Gap(24f, 26f));
+            WallZ(mansion, "Wall_Foyer_Hall", 10f, 0f, 12f, new Gap(5f, 7f, hasDoor: true));
+            WallZ(mansion, "Wall_Kitchen_Security", 10f, 12f, 22f, new Gap(16f, 17.5f));
+            WallZ(mansion, "Wall_Security_Garage", 18f, 12f, 22f);
+        }
+
+        static void BuildRoomsAndProps(Transform mansion)
+        {
+            Transform rooms = new GameObject("Rooms").transform;
+            rooms.SetParent(mansion, false);
+
+            Room(rooms, "Foyer", new Vector3(5f, 0f, 6f));
+            Room(rooms, "Party Hall", new Vector3(21f, 0f, 6f));
+            Room(rooms, "Kitchen", new Vector3(5f, 0f, 17f));
+            Room(rooms, "Security Room (CCTV)", new Vector3(14f, 0f, 17f));
+            Room(rooms, "Garage", new Vector3(25f, 0f, 17f));
+
+            // Foyer: bench with the forgotten jacket (story prop).
+            Box(rooms, "Foyer_Bench", new Vector3(1f, 0.25f, 9f), new Vector3(0.8f, 0.5f, 2.4f), s_Prop);
+            GameObject jacket = Box(rooms, "Story_ForgottenJacket", new Vector3(1f, 0.56f, 9.2f), new Vector3(0.6f, 0.12f, 0.8f), s_Accent);
+            jacket.isStatic = false;
+            jacket.AddComponent<InteractableEvent>().Configure("Pick up jacket", CutsceneIds.k_ForgottenJacket,
+                new[] { k_FlagJacketFound }, requiredFlags: new[] { k_FlagOpeningDone });
+
+            // Party hall: bar counter and tables.
+            Box(rooms, "Hall_Bar", new Vector3(30.5f, 0.55f, 6f), new Vector3(1f, 1.1f, 6f), s_Prop);
+            Box(rooms, "Hall_Table_A", new Vector3(16f, 0.4f, 4f), new Vector3(1.6f, 0.8f, 1.6f), s_Prop);
+            Box(rooms, "Hall_Table_B", new Vector3(24f, 0.4f, 9f), new Vector3(1.6f, 0.8f, 1.6f), s_Prop);
+
+            // Kitchen counters.
+            Box(rooms, "Kitchen_Counter", new Vector3(1f, 0.45f, 17f), new Vector3(1f, 0.9f, 8f), s_Prop);
+            Box(rooms, "Kitchen_Island", new Vector3(5.5f, 0.45f, 17f), new Vector3(2f, 0.9f, 1.2f), s_Prop);
+
+            // Security room: desk and the CCTV monitor (story prop, needs the jacket first).
+            Box(rooms, "Security_Desk", new Vector3(14f, 0.4f, 21f), new Vector3(3f, 0.8f, 1f), s_Prop);
+            GameObject monitor = Box(rooms, "Story_CctvMonitor", new Vector3(14f, 1.15f, 21.2f), new Vector3(1.4f, 0.7f, 0.1f), s_Screen);
+            monitor.isStatic = false;
+            monitor.AddComponent<InteractableEvent>().Configure("Review CCTV footage", CutsceneIds.k_CctvOutbreak,
+                new[] { k_FlagCctvReviewed }, requiredFlags: new[] { k_FlagJacketFound });
+
+            // Garage: the vehicle for the ten item repair mission (Milestone 5).
+            GameObject vehicle = Box(rooms, "Vehicle_Placeholder (repair mission)", new Vector3(25f, 0.8f, 17f), new Vector3(2f, 1.6f, 4.6f), s_Prop);
+            vehicle.isStatic = false;
+        }
+
+        static void Room(Transform parent, string name, Vector3 center)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = center;
+            var lamp = new GameObject("Ceiling Lamp").AddComponent<Light>();
+            lamp.transform.SetParent(go.transform, false);
+            lamp.transform.localPosition = new Vector3(0f, k_WallHeight - 0.4f, 0f);
+            lamp.type = LightType.Point;
+            lamp.range = 14f;
+            lamp.intensity = 8f;
+            lamp.color = new Color(1f, 0.86f, 0.68f);
+            lamp.shadows = LightShadows.None;
+        }
+
+        // ── Characters ─────────────────────────────────────────────────────────────
+
+        static FirstPersonController BuildPlayer(CharacterDefinition definition)
+        {
+            var go = new GameObject("Player") { tag = "Player" };
+            go.transform.SetPositionAndRotation(new Vector3(21f, 0.1f, 3f), Quaternion.Euler(0f, -20f, 0f));
+            go.SetActive(false); // configure before Awake
+
+            var cc = go.AddComponent<CharacterController>();
+            cc.radius = 0.35f;
+            cc.height = 1.8f;
+            cc.center = new Vector3(0f, 0.9f, 0f);
+            cc.stepOffset = 0.35f;
+            cc.slopeLimit = 50f;
+
+            var pivot = new GameObject("CameraPivot").transform;
+            pivot.SetParent(go.transform, false);
+            pivot.localPosition = new Vector3(0f, 1.68f, 0f);
+            var camera = pivot.gameObject.AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            camera.nearClipPlane = 0.05f;
+            camera.fieldOfView = 85f;
+            pivot.gameObject.AddComponent<AudioListener>();
+
+            var controller = go.AddComponent<FirstPersonController>();
+            controller.Configure(pivot, readDeviceInput: true);
+            go.AddComponent<PlayerInteractor>();
+
+            AddVisual(go.transform, definition, firstPersonBody: true);
+            go.SetActive(true);
+            return controller;
+        }
+
+        static void BuildPeople(Dictionary<string, CharacterDefinition> characters)
+        {
+            Transform people = new GameObject("People (placeholder)").transform;
+            Npc(people, "Best Friend", characters["best_friend"], new Vector3(19.5f, 0f, 4.5f), 60f);
+
+            var guests = new (Vector3 pos, float yaw)[]
+            {
+                (new Vector3(14.5f, 0f, 5.5f), 140f), (new Vector3(17f, 0f, 8.5f), 200f), (new Vector3(23f, 0f, 3f), 30f),
+                (new Vector3(25.5f, 0f, 7.5f), 250f), (new Vector3(28.5f, 0f, 4f), 90f), (new Vector3(22f, 0f, 10f), 170f),
+            };
+            for (int i = 0; i < guests.Length; i++)
+                Npc(people, $"Party Guest {i + 1}", characters["party_guest"], guests[i].pos, guests[i].yaw);
+        }
+
+        static void Npc(Transform parent, string name, CharacterDefinition definition, Vector3 position, float yaw)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            var capsule = go.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.3f;
+            capsule.height = definition.Height;
+            capsule.center = new Vector3(0f, definition.Height * 0.5f, 0f);
+            AddVisual(go.transform, definition, firstPersonBody: false);
+        }
+
+        static void AddVisual(Transform owner, CharacterDefinition definition, bool firstPersonBody)
+        {
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(owner, false);
+            visual.AddComponent<CharacterVisual>().Configure(definition, firstPersonBody);
+        }
+
+        // ── Systems and boot ───────────────────────────────────────────────────────
+
+        static void BuildSystems(CutsceneCatalog catalog, FirstPersonController player)
+        {
+            var go = new GameObject("Systems");
+            go.SetActive(false);
+            go.AddComponent<StoryDirector>().Configure(
+                new[] { CutsceneIds.k_Laboratory, CutsceneIds.k_Helicopter, CutsceneIds.k_IslandArrival, CutsceneIds.k_Party },
+                k_FlagOpeningDone);
+            go.AddComponent<CutscenePlayer>().Configure(catalog);
+            go.AddComponent<GameHud>().Configure(player);
+            go.AddComponent<ObjectiveTracker>().Configure(new[]
+            {
+                new ObjectiveStep { Text = "Find your jacket in the foyer", RequiredFlag = k_FlagOpeningDone, DoneFlag = k_FlagJacketFound },
+                new ObjectiveStep { Text = "Check the CCTV in the security room", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
+                new ObjectiveStep { Text = "End of mansion slice (zombies and next missions come next)", RequiredFlag = k_FlagCctvReviewed },
+            });
+            go.SetActive(true);
+        }
+
+        static void BuildBootScene()
+        {
+            var boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            new GameObject("GameBootstrap").AddComponent<GameBootstrap>().Configure("MansionSlice");
+            if (!EditorSceneManager.SaveScene(boot, k_BootScenePath))
+                throw new System.Exception($"[MansionSliceBuilder] Could not save {k_BootScenePath}");
+        }
+
+        static void RegisterInBuildList()
+        {
+            List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
+            if (scenes.All(s => s.path != k_ScenePath))
+                scenes.Add(new EditorBuildSettingsScene(k_ScenePath, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        // ── Geometry helpers ───────────────────────────────────────────────────────
+
+        /// <summary>Wall running along X at the given z, from x0 to x1, with openings.</summary>
+        static void WallX(Transform parent, string name, float z, float x0, float x1, params Gap[] gaps) =>
+            Wall(parent, name, x0, x1, gaps, (a, b, y0, y1) =>
+                Box(parent, name, new Vector3((a + b) * 0.5f, (y0 + y1) * 0.5f, z), new Vector3(b - a, y1 - y0, k_WallThickness), s_Wall),
+                gap => Door(parent, name, new Vector3(gap.From, 0f, z), 0f, gap.To - gap.From, gap.Height));
+
+        /// <summary>Wall running along Z at the given x, from z0 to z1, with openings.</summary>
+        static void WallZ(Transform parent, string name, float x, float z0, float z1, params Gap[] gaps) =>
+            Wall(parent, name, z0, z1, gaps, (a, b, y0, y1) =>
+                Box(parent, name, new Vector3(x, (y0 + y1) * 0.5f, (a + b) * 0.5f), new Vector3(k_WallThickness, y1 - y0, b - a), s_Wall),
+                gap => Door(parent, name, new Vector3(x, 0f, gap.From), -90f, gap.To - gap.From, gap.Height));
+
+        static void Wall(Transform parent, string name, float start, float end, Gap[] gaps,
+            System.Action<float, float, float, float> segment, System.Action<Gap> door)
+        {
+            float cursor = start;
+            foreach (Gap gap in gaps.OrderBy(g => g.From))
+            {
+                if (gap.From > cursor) segment(cursor, gap.From, 0f, k_WallHeight);
+                segment(gap.From, gap.To, gap.Height, k_WallHeight); // lintel
+                if (gap.HasDoor) door(gap);
+                cursor = gap.To;
+            }
+            if (end > cursor) segment(cursor, end, 0f, k_WallHeight);
+        }
+
+        /// <summary>Hinged door at the opening's start edge; local +X runs across the opening.</summary>
+        static void Door(Transform parent, string wallName, Vector3 hinge, float yaw, float width, float height)
+        {
+            var hingeGo = new GameObject($"Door ({wallName})");
+            hingeGo.transform.SetParent(parent, false);
+            hingeGo.transform.SetPositionAndRotation(hinge, Quaternion.Euler(0f, yaw, 0f));
+            hingeGo.AddComponent<Door>();
+
+            GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panel.name = "Panel";
+            panel.transform.SetParent(hingeGo.transform, false);
+            panel.transform.localPosition = new Vector3(width * 0.5f, height * 0.5f, 0f);
+            panel.transform.localScale = new Vector3(width - 0.04f, height - 0.04f, 0.08f);
+            panel.GetComponent<Renderer>().sharedMaterial = s_Prop;
+        }
+
+        static GameObject Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = name;
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = center;
+            box.transform.localScale = size;
+            box.GetComponent<Renderer>().sharedMaterial = material;
+            MarkStatic(box);
+            return box;
+        }
+
+        /// <summary>Static batching only; occlusion comes from GPU occlusion culling (Bible 3.2), not baked occluders.</summary>
+        static void MarkStatic(GameObject go) =>
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+
+        static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        static string ToPascal(string id) =>
+            string.Concat(id.Split('_').Select(part => char.ToUpperInvariant(part[0]) + part.Substring(1)));
+    }
+}

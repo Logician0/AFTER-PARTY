@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Test/Test.unity
     guid: 707710d7f293c4ce6917656fbfeaa967
+  - enabled: 1
+    path: Assets/_Game/Scenes/Test/MansionSlice.unity
+    guid: 717af25e08474480f821c0054b86ed03
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

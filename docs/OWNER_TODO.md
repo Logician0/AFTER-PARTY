@@ -7,6 +7,9 @@
   3. Disk Utility > View > Show All Devices > select the Samsung **device** (not the volume) > Erase > Format **APFS**, Scheme **GUID Partition Map**, name `Samsung 512`.
   4. Copy your files back. Then tell the Builder; it will re-clone the project onto the drive.
 
+## Playtest (Milestone 1)
+- [ ] Open the project in Unity 6000.7.0f1, open `Assets/_Game/Scenes/Boot/Boot.unity` and press Play. Report how movement, camera and the mansion feel.
+
 ## Later
 - [ ] Put the updated design document (8 km², first person, mansion story) in the project folder.
 - [ ] Name the game and choose a UI accent colour.

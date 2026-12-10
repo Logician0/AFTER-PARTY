@@ -36,6 +36,7 @@ tools/unity.sh test-edit    # EditMode tests -> TestResults/edit.xml
 tools/unity.sh test-play    # PlayMode tests -> TestResults/play.xml
 tools/unity.sh build-win    # Builds/Windows/GAME_NAME.exe (Mono, LZ4)
 tools/unity.sh build-mac
+tools/unity.sh mansion     # regenerate MansionSlice + Boot scenes and placeholder data (MansionSliceBuilder)
 python3 tools/size_report.py  # writes docs/SIZE_REPORT.md
 ```
 

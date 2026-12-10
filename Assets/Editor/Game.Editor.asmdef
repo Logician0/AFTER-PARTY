@@ -1,8 +1,12 @@
 {
     "name": "Game.Editor",
     "rootNamespace": "Game.EditorTools",
-    "references": [],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "Game.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "autoReferenced": true,
