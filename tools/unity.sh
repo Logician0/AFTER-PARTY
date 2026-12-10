@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Batch mode wrapper for Unity (Bible 3.4). Unity must be closed on this project first.
+# Usage: tools/unity.sh <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate>
+set -euo pipefail
+
+PROJ="$(cd "$(dirname "$0")/.." && pwd)"
+HUB_EDITORS="/Applications/Unity/Hub/Editor"
+
+if [[ -n "${UNITY:-}" ]]; then
+  :
+else
+  # Newest installed Unity 6 editor (6000.x).
+  VERSION="$(ls "$HUB_EDITORS" 2>/dev/null | grep '^6000\.' | sort -V | tail -1 || true)"
+  if [[ -z "$VERSION" ]]; then
+    echo "No Unity 6 editor found in $HUB_EDITORS. Install Unity 6 LTS via Unity Hub, or set UNITY=/path/to/Unity." >&2
+    exit 2
+  fi
+  UNITY="$HUB_EDITORS/$VERSION/Unity.app/Contents/MacOS/Unity"
+fi
+
+if [[ -f "$PROJ/Temp/UnityLockfile" ]] && pgrep -f "Unity.app/Contents/MacOS/Unity.*$(basename "$PROJ")" >/dev/null; then
+  echo "Unity appears to have this project open. Close the editor first." >&2
+  exit 3
+fi
+
+CMD="${1:-}"
+mkdir -p "$PROJ/Logs" "$PROJ/TestResults"
+LOG="$PROJ/Logs/batch_${CMD}.log"
+
+run() { "$UNITY" -batchmode -nographics -projectPath "$PROJ" -logFile "$LOG" "$@"; }
+method() { run -quit -executeMethod "Game.EditorTools.BuildTools.$1"; }
+
+set +e
+case "$CMD" in
+  compile)   run -quit ;;
+  setup)     method SetupProject ;;
+  packages)  run -executeMethod Game.EditorTools.BuildTools.InstallPackages ;;  # exits itself
+  test-edit) run -runTests -testPlatform EditMode -testResults "$PROJ/TestResults/edit.xml" ;;
+  test-play) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -runTests -testPlatform PlayMode -testResults "$PROJ/TestResults/play.xml" ;;
+  build-win) method BuildWindows ;;
+  build-mac) method BuildMac ;;
+  bake)      method BakeLighting ;;
+  validate)  method ValidateAssets ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate>" >&2; exit 64 ;;
+esac
+CODE=$?
+set -e
+
+# Surface compile errors and our own log lines.
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
+case "$CMD" in test-*)
+  [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
+  [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"
+  [[ -f "$RESULT" ]] && grep -o '<test-run[^>]*>' "$RESULT" | grep -oE '(total|passed|failed|skipped)="[0-9]+"' | tr '\n' ' ' && echo
+esac
+echo "Exit code $CODE. Full log: $LOG"
+exit $CODE
