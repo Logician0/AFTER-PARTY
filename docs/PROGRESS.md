@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 2 done (basic zombie encounters in the mansion slice). Next: Milestone 3, weapon acquisition.
+**Current milestone:** 3 done (weapon acquisition). Next: Milestone 4, CCTV investigation.
 **Phase 0:** done except player builds, blocked by the exFAT drive (D-106).
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -19,12 +19,19 @@
 * Mansion: NavMesh baked by the builder; closed doors block zombies. Four zombies (garage x2, kitchen, outside the front door) appear after the CCTV outbreak. New objective: get out through the front door, completed by a trigger outside.
 * Tests: EditMode 32/32, PlayMode 13/13 (zombie chases and damages, ignores a player behind it, dies to punches; mansion chain now checks zombies spawn on the NavMesh and the escape step). Compile: 0 errors, 0 warnings.
 
+## Milestone 3 (2026-12-10): weapon acquisition
+* `WeaponDefinition` assets: fists, kitchen knife, baseball bat, pistol. Models swap per asset; grey box view models meanwhile.
+* `PlayerWeapons`: up to 4 weapons, keys 1 to 4 / scroll / d-pad to switch, melee sweeps with stamina cost, hitscan pistol with magazine, reserve ammo, reload (R / Y), spread, headshots. Gunshots alert zombies within 35 m.
+* `WeaponPickup`: weapons and ammo boxes, with optional story conditions and flags.
+* HUD: weapon name, magazine / reserve, hitmarker (yellow on headshots). View model swings, recoils, flashes, dips to reload.
+* Mansion: knife (kitchen), bat and 24 rounds (garage shelf), pistol and 12 rounds (security desk, after the CCTV scene). New objective "Take the pistol from the security desk" before the escape.
+* Tests: EditMode 37/37, PlayMode 18/18 (pistol ammo and reload, headshot, pickups and switching, melee reach, gunshot noise alerts zombies, mansion chain takes the pistol). Compile: 0 errors, 0 warnings.
+
 ## Not verified
-* Not hand played in the editor yet (feel, camera, lighting, zombie difficulty). Owner playtest needed.
+* Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * No player build (D-106).
 
 ## Next
-1. Milestone 3: weapon acquisition and basic melee/firearm combat.
-3. Milestone 4: CCTV investigation gameplay beyond a single cutscene.
-4. Milestone 5: ten item vehicle repair mission.
-5. When the Owner's design document arrives: replace placeholders (BACKLOG B-007).
+1. Milestone 4: CCTV investigation gameplay beyond a single cutscene.
+2. Milestone 5: ten item vehicle repair mission.
+3. When the Owner's design document arrives: replace placeholders (BACKLOG B-007).

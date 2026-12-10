@@ -14,4 +14,6 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-008 | `ZombieBrain` | Replace with the Phase 10 AI: types, tiers, perception by light/noise/smell, hordes, door breaking, spawn director, pooling. | 10 |
 | B-009 | `ZombieBrain.OnDied` | Topple placeholder; pooled ragdolls (max 20). | 10 |
 | B-010 | `PlayerDeathHandler` | Corpse backpack and bed respawn (Bible 10.6). | 4 |
-| B-011 | `PlayerMelee` | Fists only; full melee with weapons, block, heavy attacks. | 9 |
+| B-011 | `PlayerWeapons` | Block, heavy attacks, aim down sights, durability, weapon weight, inventory integration. | 9 |
+| B-012 | `WeaponViewModel` | Procedural swing/recoil and grey boxes; real first person models and animations. | 17 |
+| B-013 | Weapons | Gunshot, swing, reload and hit sounds (no audio yet). | 14 |

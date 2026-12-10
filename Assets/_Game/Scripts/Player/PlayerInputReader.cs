@@ -21,6 +21,11 @@ namespace Game.Player
         readonly InputAction m_LeanRight;
         readonly InputAction m_Interact;
         readonly InputAction m_Attack;
+        readonly InputAction m_Reload;
+        readonly InputAction m_Scroll;
+        readonly InputAction m_Next;
+        readonly InputAction m_Previous;
+        readonly InputAction[] m_Slots = new InputAction[4];
 
         /// <summary>Mouse degrees per pixel.</summary>
         public float MouseSensitivity { get; set; } = 0.1f;
@@ -50,9 +55,17 @@ namespace Game.Player
             m_Interact.AddBinding("<Gamepad>/buttonWest");
             m_Attack = new InputAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
             m_Attack.AddBinding("<Gamepad>/rightTrigger");
+            m_Reload = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
+            m_Reload.AddBinding("<Gamepad>/buttonNorth");
+            m_Scroll = new InputAction("WeaponScroll", InputActionType.Value, "<Mouse>/scroll/y");
+            m_Next = new InputAction("NextWeapon", InputActionType.Button, "<Gamepad>/dpad/right");
+            m_Previous = new InputAction("PreviousWeapon", InputActionType.Button, "<Gamepad>/dpad/left");
+            for (int i = 0; i < m_Slots.Length; i++)
+                m_Slots[i] = new InputAction($"WeaponSlot{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
         }
 
-        InputAction[] All => new[] { m_Move, m_Look, m_GamepadLook, m_Sprint, m_Crouch, m_Jump, m_LeanLeft, m_LeanRight, m_Interact, m_Attack };
+        InputAction[] All => new[] { m_Move, m_Look, m_GamepadLook, m_Sprint, m_Crouch, m_Jump, m_LeanLeft, m_LeanRight, m_Interact, m_Attack,
+            m_Reload, m_Scroll, m_Next, m_Previous, m_Slots[0], m_Slots[1], m_Slots[2], m_Slots[3] };
 
         public void Enable()
         {
@@ -70,6 +83,13 @@ namespace Game.Player
                            + m_GamepadLook.ReadValue<Vector2>() * (k_GamepadLookDegreesPerSecond * deltaTime);
             if (InvertY) look.y = -look.y;
 
+            int slot = 0;
+            for (int i = 0; i < m_Slots.Length; i++)
+                if (m_Slots[i].WasPressedThisFrame()) slot = i + 1;
+            float scroll = m_Scroll.ReadValue<float>();
+            int cycle = (m_Next.WasPressedThisFrame() ? 1 : 0) - (m_Previous.WasPressedThisFrame() ? 1 : 0);
+            if (cycle == 0 && Mathf.Abs(scroll) > 0.01f) cycle = scroll < 0f ? 1 : -1;
+
             return new PlayerInputFrame
             {
                 Move = Vector2.ClampMagnitude(m_Move.ReadValue<Vector2>(), 1f),
@@ -81,6 +101,9 @@ namespace Game.Player
                 InteractHeld = m_Interact.IsPressed(),
                 InteractPressed = m_Interact.WasPressedThisFrame(),
                 AttackPressed = m_Attack.WasPressedThisFrame(),
+                ReloadPressed = m_Reload.WasPressedThisFrame(),
+                WeaponSlot = slot,
+                WeaponCycle = cycle,
             };
         }
 

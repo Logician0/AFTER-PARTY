@@ -26,6 +26,9 @@ namespace Game.Core
         /// <summary>The player respawned after death.</summary>
         public static event Action PlayerRespawned;
 
+        /// <summary>A loud sound at a position with a radius in metres (gunshots). Zombies inside it are alerted.</summary>
+        public static event Action<UnityEngine.Vector3, float> NoiseMade;
+
         public static void RaiseStoryFlagSet(string flag) => StoryFlagSet?.Invoke(flag);
         public static void RaiseCutsceneStarted(string id) => CutsceneStarted?.Invoke(id);
         public static void RaiseCutsceneFinished(string id) => CutsceneFinished?.Invoke(id);
@@ -33,6 +36,7 @@ namespace Game.Core
         public static void RaiseObjectiveChanged(string text) => ObjectiveChanged?.Invoke(text);
         public static void RaisePlayerDied() => PlayerDied?.Invoke();
         public static void RaisePlayerRespawned() => PlayerRespawned?.Invoke();
+        public static void RaiseNoise(UnityEngine.Vector3 position, float radius) => NoiseMade?.Invoke(position, radius);
 
         /// <summary>Clears all listeners. Used by tests and on returning to the main menu.</summary>
         public static void Reset()
@@ -44,6 +48,7 @@ namespace Game.Core
             ObjectiveChanged = null;
             PlayerDied = null;
             PlayerRespawned = null;
+            NoiseMade = null;
         }
     }
 }

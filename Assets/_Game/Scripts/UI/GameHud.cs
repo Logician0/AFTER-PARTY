@@ -21,6 +21,10 @@ namespace Game.UI
         Image m_DamageFlash;
         Text m_Banner;
         Health m_PlayerHealth;
+        PlayerWeapons m_Weapons;
+        Text m_WeaponText;
+        Image m_Crosshair;
+        float m_HitTimer;
         GameObject m_Root;
 
         public void Configure(FirstPersonController player) => m_Player = player;
@@ -28,7 +32,14 @@ namespace Game.UI
         void Awake()
         {
             m_Root = UiFactory.CreateCanvas("HUD", 10);
-            UiFactory.CreateImage(m_Root.transform, "Crosshair", new Color(1f, 1f, 1f, 0.8f), new Vector2(4f, 4f), Vector2.one * 0.5f, Vector2.zero);
+            m_Crosshair = UiFactory.CreateImage(m_Root.transform, "Crosshair", new Color(1f, 1f, 1f, 0.8f), new Vector2(4f, 4f), Vector2.one * 0.5f, Vector2.zero);
+
+            m_WeaponText = UiFactory.CreateText(m_Root.transform, "Weapon", 24, TextAnchor.LowerRight);
+            RectTransform weaponRect = m_WeaponText.rectTransform;
+            weaponRect.anchorMin = weaponRect.anchorMax = weaponRect.pivot = new Vector2(1f, 0f);
+            weaponRect.anchoredPosition = new Vector2(-36f, 32f);
+            weaponRect.sizeDelta = new Vector2(500f, 70f);
+            m_WeaponText.text = "";
 
             m_Prompt = UiFactory.CreateText(m_Root.transform, "Prompt", 22, TextAnchor.MiddleCenter);
             RectTransform promptRect = m_Prompt.rectTransform;
@@ -69,6 +80,13 @@ namespace Game.UI
             GameEvents.PlayerRespawned += OnPlayerRespawned;
             if (m_Player != null) m_PlayerHealth = m_Player.GetComponent<Health>();
             if (m_PlayerHealth != null) m_PlayerHealth.Damaged += OnPlayerDamaged;
+            if (m_Player != null) m_Weapons = m_Player.GetComponent<PlayerWeapons>();
+            if (m_Weapons != null)
+            {
+                m_Weapons.Equipped += OnWeaponEquipped;
+                m_Weapons.AmmoChanged += RefreshWeapon;
+                m_Weapons.HitConfirmed += OnHit;
+            }
         }
 
         void OnDisable()
@@ -80,6 +98,30 @@ namespace Game.UI
             GameEvents.PlayerDied -= OnPlayerDied;
             GameEvents.PlayerRespawned -= OnPlayerRespawned;
             if (m_PlayerHealth != null) m_PlayerHealth.Damaged -= OnPlayerDamaged;
+            if (m_Weapons != null)
+            {
+                m_Weapons.Equipped -= OnWeaponEquipped;
+                m_Weapons.AmmoChanged -= RefreshWeapon;
+                m_Weapons.HitConfirmed -= OnHit;
+            }
+        }
+
+        void OnWeaponEquipped(Game.Combat.WeaponDefinition weapon) => RefreshWeapon();
+
+        void OnHit(bool headshot)
+        {
+            m_HitTimer = 0.12f;
+            m_Crosshair.color = headshot ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 0.25f, 0.25f);
+            m_Crosshair.rectTransform.sizeDelta = new Vector2(10f, 10f);
+        }
+
+        void RefreshWeapon()
+        {
+            Game.Combat.WeaponDefinition weapon = m_Weapons.Current;
+            if (weapon == null) { m_WeaponText.text = ""; return; }
+            m_WeaponText.text = weapon.UsesAmmo
+                ? $"{weapon.DisplayName}\n{m_Weapons.Magazine} / {m_Weapons.Reserve(weapon.AmmoId)}"
+                : weapon.DisplayName;
         }
 
         void OnDestroy()
@@ -101,6 +143,11 @@ namespace Game.UI
             float fraction = m_Player.Stamina / PlayerMovementMath.k_MaxStamina;
             m_StaminaFill.rectTransform.sizeDelta = new Vector2(200f * fraction, 6f);
             if (m_PlayerHealth != null) m_HealthFill.rectTransform.sizeDelta = new Vector2(200f * m_PlayerHealth.Fraction, 10f);
+            if (m_HitTimer > 0f && (m_HitTimer -= Time.deltaTime) <= 0f)
+            {
+                m_Crosshair.color = new Color(1f, 1f, 1f, 0.8f);
+                m_Crosshair.rectTransform.sizeDelta = new Vector2(4f, 4f);
+            }
             Color flash = m_DamageFlash.color;
             flash.a = Mathf.MoveTowards(flash.a, 0f, Time.unscaledDeltaTime * 0.8f);
             m_DamageFlash.color = flash;

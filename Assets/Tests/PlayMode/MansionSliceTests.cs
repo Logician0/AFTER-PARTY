@@ -83,6 +83,17 @@ namespace Game.Tests
             foreach (var zombie in zombies)
                 Assert.IsTrue(zombie.GetComponent<UnityEngine.AI.NavMeshAgent>().isOnNavMesh, $"{zombie.name} is on the baked NavMesh");
 
+            yield return null;
+            var weapons = controller.GetComponent<PlayerWeapons>();
+            Assert.AreEqual("fists", weapons.Current.Id);
+            var pistol = GameObject.Find("Pickup_Pistol (after CCTV)").GetComponent<WeaponPickup>();
+            Assert.IsFalse(state.Has("mansion_escaped"));
+            pistol.Interact(controller.gameObject);
+            Assert.AreEqual("pistol", weapons.Current.Id, "pistol is equipped on pickup");
+            Assert.AreEqual(12, weapons.Magazine);
+            Assert.AreEqual(12, weapons.Reserve("ammo_9mm"));
+            Assert.IsTrue(state.Has("mansion_pistol_taken"));
+
             var cc = controller.GetComponent<CharacterController>();
             cc.enabled = false;
             controller.transform.position = new Vector3(5f, 0.1f, -3.5f);

@@ -14,5 +14,8 @@ namespace Game.Player
         public bool InteractHeld;
         public bool InteractPressed;
         public bool AttackPressed;
+        public bool ReloadPressed;
+        public int WeaponSlot;    // 1..4 pressed this frame, 0 none
+        public int WeaponCycle;   // -1 previous, +1 next, 0 none
     }
 }

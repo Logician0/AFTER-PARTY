@@ -86,6 +86,18 @@ namespace Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator GunshotAlertsZombieBehindWalls()
+        {
+            ZombieBrain zombie = SpawnZombie(new Vector3(0f, 0f, 0f));
+            zombie.transform.rotation = Quaternion.LookRotation(Vector3.back);
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(ZombieState.Idle, zombie.State);
+            Game.Core.GameEvents.RaiseNoise(m_Player.transform.position, 35f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreNotEqual(ZombieState.Idle, zombie.State, "heard the shot");
+        }
+
+        [UnityTest]
         public IEnumerator DiesFromPunches()
         {
             ZombieBrain zombie = SpawnZombie(new Vector3(0f, 0f, 1.2f), health: 24f);
@@ -100,13 +112,14 @@ namespace Game.Tests
             eye.SetParent(fighter.transform, false);
             eye.localPosition = new Vector3(0f, 1.3f, 0f);
             controller.Configure(eye, readDeviceInput: false);
-            var melee = fighter.AddComponent<PlayerMelee>();
+            var weapons = fighter.AddComponent<PlayerWeapons>();
             fighter.SetActive(true);
             yield return null;
 
-            Assert.IsNotNull(melee.TryAttack(), "first punch lands");
+            Assert.AreEqual("fists", weapons.Current.Id, "starts with fists");
+            Assert.IsNotNull(weapons.TryAttack(), "first punch lands");
             yield return new WaitForSeconds(0.6f);
-            melee.TryAttack();
+            weapons.TryAttack();
             yield return null;
 
             Assert.AreEqual(ZombieState.Dead, zombie.State);

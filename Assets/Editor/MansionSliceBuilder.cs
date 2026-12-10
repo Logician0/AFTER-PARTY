@@ -36,6 +36,9 @@ namespace Game.EditorTools
         public const string k_FlagJacketFound = "mansion_jacket_found";
         public const string k_FlagCctvReviewed = "mansion_cctv_reviewed";
         public const string k_FlagEscaped = "mansion_escaped";
+        public const string k_FlagPistolTaken = "mansion_pistol_taken";
+        public const string k_Ammo9mm = "ammo_9mm";
+        const string k_WeaponFolder = "Assets/_Game/Data/Weapons";
         const string k_NavMeshPath = "Assets/_Game/Scenes/Test/MansionSlice/NavMesh_MansionSlice.asset";
 
         const float k_WallHeight = 4f;
@@ -60,6 +63,7 @@ namespace Game.EditorTools
             CreateMaterials();
             CutsceneCatalog catalog = CreateCatalog();
             Dictionary<string, CharacterDefinition> characters = CreateCharacters();
+            Dictionary<string, WeaponDefinition> weapons = CreateWeapons();
             AssetDatabase.SaveAssets();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -68,7 +72,8 @@ namespace Game.EditorTools
             Transform mansion = new GameObject("Mansion").transform;
             BuildShell(mansion);
             BuildRoomsAndProps(mansion);
-            FirstPersonController player = BuildPlayer(characters["player_scientist"]);
+            FirstPersonController player = BuildPlayer(characters["player_scientist"], weapons["fists"]);
+            BuildWeaponPickups(weapons);
             BuildPeople(characters);
             GameObject zombies = BuildZombies(characters["zombie_placeholder"]);
             BuildEscapeTrigger();
@@ -108,6 +113,42 @@ namespace Game.EditorTools
             }));
             EditorUtility.SetDirty(catalog);
             return catalog;
+        }
+
+        /// <summary>Placeholder weapon tuning (DECISIONS D-114). Existing assets are re-tuned, models are kept.</summary>
+        static Dictionary<string, WeaponDefinition> CreateWeapons()
+        {
+            var result = new Dictionary<string, WeaponDefinition>();
+            WeaponDefinition Make(string id, System.Action<WeaponDefinition> setup)
+            {
+                var asset = LoadOrCreate<WeaponDefinition>($"{k_WeaponFolder}/WPN_{ToPascal(id)}.asset");
+                setup(asset);
+                EditorUtility.SetDirty(asset);
+                return result[id] = asset;
+            }
+
+            Make("fists", w =>
+            {
+                w.Configure("fists", "Fists", WeaponKind.Melee, 12f, 1.7f, 0.55f, staminaCost: 6f);
+                w.ConfigureLook(Vector3.zero, Color.clear);
+            });
+            Make("kitchen_knife", w =>
+            {
+                w.Configure("kitchen_knife", "Kitchen knife", WeaponKind.Melee, 25f, 1.8f, 0.45f, staminaCost: 7f, radius: 0.3f, headshotMultiplier: 1.5f);
+                w.ConfigureLook(new Vector3(0.03f, 0.02f, 0.3f), new Color(0.75f, 0.75f, 0.8f));
+            });
+            Make("baseball_bat", w =>
+            {
+                w.Configure("baseball_bat", "Baseball bat", WeaponKind.Melee, 35f, 2.2f, 0.9f, staminaCost: 14f, radius: 0.45f, headshotMultiplier: 1.5f);
+                w.ConfigureLook(new Vector3(0.06f, 0.06f, 0.8f), new Color(0.55f, 0.38f, 0.2f));
+            });
+            Make("pistol", w =>
+            {
+                w.Configure("pistol", "Pistol", WeaponKind.Firearm, 30f, 60f, 0.25f, magazineSize: 12, reloadSeconds: 1.6f,
+                    ammoId: k_Ammo9mm, spreadDegrees: 1.5f, noiseRadius: 35f, headshotMultiplier: 2.5f);
+                w.ConfigureLook(new Vector3(0.05f, 0.12f, 0.22f), new Color(0.15f, 0.15f, 0.17f));
+            });
+            return result;
         }
 
         static Dictionary<string, CharacterDefinition> CreateCharacters()
@@ -264,7 +305,31 @@ namespace Game.EditorTools
 
         // ── Characters ─────────────────────────────────────────────────────────────
 
-        static FirstPersonController BuildPlayer(CharacterDefinition definition)
+        /// <summary>Knife in the kitchen, bat and ammo in the garage, pistol and ammo in the security room after the CCTV scene.</summary>
+        static void BuildWeaponPickups(Dictionary<string, WeaponDefinition> weapons)
+        {
+            Transform root = new GameObject("Pickups").transform;
+            Pickup(root, "Pickup_KitchenKnife", new Vector3(1f, 0.92f, 15f), new Vector3(0.05f, 0.03f, 0.3f), weapons["kitchen_knife"], 0);
+            Pickup(root, "Pickup_Pistol (after CCTV)", new Vector3(13f, 0.86f, 20.8f), new Vector3(0.12f, 0.08f, 0.22f), weapons["pistol"], 12,
+                required: new[] { k_FlagCctvReviewed }, setFlags: new[] { k_FlagPistolTaken });
+            Pickup(root, "Pickup_Ammo9mm_Security", new Vector3(15.3f, 0.86f, 20.8f), new Vector3(0.2f, 0.1f, 0.12f), null, 12,
+                required: new[] { k_FlagCctvReviewed });
+
+            Box(root, "Garage_Shelf", new Vector3(31.2f, 0.5f, 13f), new Vector3(0.6f, 1f, 2f), s_Prop);
+            Pickup(root, "Pickup_Ammo9mm_Garage", new Vector3(31.2f, 1.06f, 13.4f), new Vector3(0.2f, 0.1f, 0.12f), null, 24);
+            Pickup(root, "Pickup_BaseballBat", new Vector3(31.2f, 1.04f, 12.6f), new Vector3(0.07f, 0.07f, 0.8f), weapons["baseball_bat"], 0);
+        }
+
+        static void Pickup(Transform parent, string name, Vector3 position, Vector3 size, WeaponDefinition weapon, int ammo,
+            string[] required = null, string[] setFlags = null)
+        {
+            GameObject go = Box(parent, name, position, size, weapon != null ? s_Accent : s_Prop);
+            go.isStatic = false;
+            go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            go.AddComponent<WeaponPickup>().Configure(weapon, weapon == null ? k_Ammo9mm : null, ammo, required, setFlags);
+        }
+
+        static FirstPersonController BuildPlayer(CharacterDefinition definition, WeaponDefinition fists)
         {
             var go = new GameObject("Player") { tag = "Player" };
             go.transform.SetPositionAndRotation(new Vector3(21f, 0.1f, 3f), Quaternion.Euler(0f, -20f, 0f));
@@ -291,7 +356,8 @@ namespace Game.EditorTools
             go.AddComponent<PlayerInteractor>();
             go.AddComponent<Health>().Configure(100f);
             go.AddComponent<PlayerDeathHandler>();
-            go.AddComponent<PlayerMelee>();
+            go.AddComponent<PlayerWeapons>().Configure(fists);
+            go.AddComponent<WeaponViewModel>();
             go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
             AddVisual(go.transform, definition, firstPersonBody: true);
@@ -374,7 +440,7 @@ namespace Game.EditorTools
             var box = go.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.size = new Vector3(8f, 2f, 3f);
-            go.AddComponent<StoryTrigger>().Configure(null, new[] { k_FlagEscaped }, requiredFlags: new[] { k_FlagCctvReviewed });
+            go.AddComponent<StoryTrigger>().Configure(null, new[] { k_FlagEscaped }, requiredFlags: new[] { k_FlagPistolTaken });
         }
 
         /// <summary>Bakes the NavMesh from colliders (doors, player and zombies excluded) and saves it as an asset.</summary>
@@ -406,8 +472,9 @@ namespace Game.EditorTools
             {
                 new ObjectiveStep { Text = "Find your jacket in the foyer", RequiredFlag = k_FlagOpeningDone, DoneFlag = k_FlagJacketFound },
                 new ObjectiveStep { Text = "Check the CCTV in the security room", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
-                new ObjectiveStep { Text = "They are inside. Get out through the front door", RequiredFlag = k_FlagCctvReviewed, DoneFlag = k_FlagEscaped },
-                new ObjectiveStep { Text = "End of mansion slice (weapons and the vehicle repair mission come next)", RequiredFlag = k_FlagEscaped },
+                new ObjectiveStep { Text = "They are inside. Take the pistol from the security desk", RequiredFlag = k_FlagCctvReviewed, DoneFlag = k_FlagPistolTaken },
+                new ObjectiveStep { Text = "Get out through the front door", RequiredFlag = k_FlagPistolTaken, DoneFlag = k_FlagEscaped },
+                new ObjectiveStep { Text = "End of mansion slice (the vehicle repair mission comes next)", RequiredFlag = k_FlagEscaped },
             });
             go.SetActive(true);
         }

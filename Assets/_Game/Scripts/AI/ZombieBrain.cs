@@ -1,4 +1,5 @@
 using Game.Combat;
+using Game.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -70,12 +71,19 @@ namespace Game.AI
         {
             m_Health.Damaged += OnDamaged;
             m_Health.Died += OnDied;
+            GameEvents.NoiseMade += OnNoise;
         }
 
         void OnDisable()
         {
             m_Health.Damaged -= OnDamaged;
             m_Health.Died -= OnDied;
+            GameEvents.NoiseMade -= OnNoise;
+        }
+
+        void OnNoise(Vector3 position, float radius)
+        {
+            if (State != ZombieState.Dead && (position - transform.position).sqrMagnitude <= radius * radius) Alert();
         }
 
         void Start()
