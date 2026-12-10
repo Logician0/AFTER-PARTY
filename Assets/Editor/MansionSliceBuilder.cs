@@ -1,16 +1,20 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Game.AI;
 using Game.Characters;
+using Game.Combat;
 using Game.Core;
 using Game.Cutscenes;
 using Game.Interaction;
 using Game.Player;
 using Game.Story;
 using Game.UI;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Game.EditorTools
 {
@@ -31,6 +35,8 @@ namespace Game.EditorTools
         public const string k_FlagOpeningDone = "opening_done";
         public const string k_FlagJacketFound = "mansion_jacket_found";
         public const string k_FlagCctvReviewed = "mansion_cctv_reviewed";
+        public const string k_FlagEscaped = "mansion_escaped";
+        const string k_NavMeshPath = "Assets/_Game/Scenes/Test/MansionSlice/NavMesh_MansionSlice.asset";
 
         const float k_WallHeight = 4f;
         const float k_WallThickness = 0.3f;
@@ -64,7 +70,10 @@ namespace Game.EditorTools
             BuildRoomsAndProps(mansion);
             FirstPersonController player = BuildPlayer(characters["player_scientist"]);
             BuildPeople(characters);
-            BuildSystems(catalog, player);
+            GameObject zombies = BuildZombies(characters["zombie_placeholder"]);
+            BuildEscapeTrigger();
+            BakeNavMesh();
+            BuildSystems(catalog, player, zombies);
 
             Directory.CreateDirectory(Path.GetDirectoryName(k_ScenePath)!);
             if (!EditorSceneManager.SaveScene(scene, k_ScenePath))
@@ -280,6 +289,10 @@ namespace Game.EditorTools
             var controller = go.AddComponent<FirstPersonController>();
             controller.Configure(pivot, readDeviceInput: true);
             go.AddComponent<PlayerInteractor>();
+            go.AddComponent<Health>().Configure(100f);
+            go.AddComponent<PlayerDeathHandler>();
+            go.AddComponent<PlayerMelee>();
+            go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
             AddVisual(go.transform, definition, firstPersonBody: true);
             go.SetActive(true);
@@ -321,7 +334,65 @@ namespace Game.EditorTools
 
         // ── Systems and boot ───────────────────────────────────────────────────────
 
-        static void BuildSystems(CutsceneCatalog catalog, FirstPersonController player)
+        /// <summary>Four placeholder walkers, inactive until the CCTV outbreak flag (StoryFlagActivator).</summary>
+        static GameObject BuildZombies(CharacterDefinition definition)
+        {
+            var root = new GameObject("Zombies (appear after CCTV outbreak)");
+            var spots = new (Vector3 pos, float yaw)[]
+            {
+                (new Vector3(21f, 0f, 15f), 200f),   // garage
+                (new Vector3(29.5f, 0f, 20.5f), 220f), // garage, far corner
+                (new Vector3(3f, 0f, 20f), 120f),    // kitchen
+                (new Vector3(5f, 0f, -6f), 0f),      // outside the front door
+            };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var zombie = new GameObject($"Zombie {i + 1}");
+                zombie.transform.SetParent(root.transform, false);
+                zombie.transform.SetPositionAndRotation(spots[i].pos, Quaternion.Euler(0f, spots[i].yaw, 0f));
+                var agent = zombie.AddComponent<NavMeshAgent>();
+                agent.radius = 0.3f;
+                agent.height = definition.Height;
+                agent.acceleration = 8f;
+                var capsule = zombie.AddComponent<CapsuleCollider>();
+                capsule.radius = 0.3f;
+                capsule.height = definition.Height;
+                capsule.center = new Vector3(0f, definition.Height * 0.5f, 0f);
+                zombie.AddComponent<Health>().Configure(60f);
+                zombie.AddComponent<ZombieBrain>();
+                zombie.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                AddVisual(zombie.transform, definition, firstPersonBody: false);
+            }
+            root.SetActive(false);
+            return root;
+        }
+
+        static void BuildEscapeTrigger()
+        {
+            var go = new GameObject("Trigger_Escape (outside front door)");
+            go.transform.position = new Vector3(5f, 1f, -3.5f);
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(8f, 2f, 3f);
+            go.AddComponent<StoryTrigger>().Configure(null, new[] { k_FlagEscaped }, requiredFlags: new[] { k_FlagCctvReviewed });
+        }
+
+        /// <summary>Bakes the NavMesh from colliders (doors, player and zombies excluded) and saves it as an asset.</summary>
+        static void BakeNavMesh()
+        {
+            var surface = new GameObject("NavMesh").AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+            if (surface.navMeshData == null)
+                throw new System.Exception("[MansionSliceBuilder] NavMesh bake produced no data.");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(k_NavMeshPath)!);
+            AssetDatabase.DeleteAsset(k_NavMeshPath);
+            AssetDatabase.CreateAsset(surface.navMeshData, k_NavMeshPath);
+        }
+
+        static void BuildSystems(CutsceneCatalog catalog, FirstPersonController player, GameObject zombies)
         {
             var go = new GameObject("Systems");
             go.SetActive(false);
@@ -330,11 +401,13 @@ namespace Game.EditorTools
                 k_FlagOpeningDone);
             go.AddComponent<CutscenePlayer>().Configure(catalog);
             go.AddComponent<GameHud>().Configure(player);
+            go.AddComponent<StoryFlagActivator>().Configure(k_FlagCctvReviewed, zombies);
             go.AddComponent<ObjectiveTracker>().Configure(new[]
             {
                 new ObjectiveStep { Text = "Find your jacket in the foyer", RequiredFlag = k_FlagOpeningDone, DoneFlag = k_FlagJacketFound },
                 new ObjectiveStep { Text = "Check the CCTV in the security room", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
-                new ObjectiveStep { Text = "End of mansion slice (zombies and next missions come next)", RequiredFlag = k_FlagCctvReviewed },
+                new ObjectiveStep { Text = "They are inside. Get out through the front door", RequiredFlag = k_FlagCctvReviewed, DoneFlag = k_FlagEscaped },
+                new ObjectiveStep { Text = "End of mansion slice (weapons and the vehicle repair mission come next)", RequiredFlag = k_FlagEscaped },
             });
             go.SetActive(true);
         }
@@ -390,6 +463,7 @@ namespace Game.EditorTools
             hingeGo.transform.SetParent(parent, false);
             hingeGo.transform.SetPositionAndRotation(hinge, Quaternion.Euler(0f, yaw, 0f));
             hingeGo.AddComponent<Door>();
+            hingeGo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
             GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
             panel.name = "Panel";
@@ -397,6 +471,11 @@ namespace Game.EditorTools
             panel.transform.localPosition = new Vector3(width * 0.5f, height * 0.5f, 0f);
             panel.transform.localScale = new Vector3(width - 0.04f, height - 0.04f, 0.08f);
             panel.GetComponent<Renderer>().sharedMaterial = s_Prop;
+            // Closed doors block zombies; the hole moves with the panel as it swings.
+            var obstacle = panel.AddComponent<NavMeshObstacle>();
+            obstacle.carving = true;
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.size = Vector3.one;
         }
 
         static GameObject Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)

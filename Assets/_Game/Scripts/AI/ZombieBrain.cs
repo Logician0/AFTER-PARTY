@@ -1,0 +1,214 @@
+using Game.Combat;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Game.AI
+{
+    /// <summary>
+    /// Basic walker zombie (Milestone 2, placeholder for the full Phase 10 AI): sees the player in a cone with
+    /// line of sight or hears them close by, chases on the NavMesh (direct steering if off mesh), winds up and
+    /// strikes, staggers when hit, and dies. The body is a CharacterVisual, so models swap freely.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
+    public class ZombieBrain : MonoBehaviour
+    {
+        [Header("Senses")]
+        [SerializeField] float m_SightRange = 25f;
+        [SerializeField] float m_FieldOfView = 140f;
+        [SerializeField] float m_HearingRange = 5f;
+        [SerializeField] float m_EyeHeight = 1.6f;
+        [SerializeField] float m_ForgetAfter = 6f;
+        [SerializeField] LayerMask m_SightBlockers = ~0;
+
+        [Header("Movement")]
+        [SerializeField] float m_ChaseSpeed = 1.7f;
+        [SerializeField] float m_TurnSpeed = 360f;
+        [SerializeField] float m_RepathInterval = 0.25f;
+
+        [Header("Attack")]
+        [SerializeField] float m_AttackRange = 1.6f;
+        [SerializeField] float m_AttackDamage = 10f;
+        [SerializeField] float m_Windup = 0.6f;
+        [SerializeField] float m_Cooldown = 1.6f;
+        [SerializeField] float m_StaggerSeconds = 0.4f;
+        [SerializeField] float m_CorpseSeconds = 15f;
+
+        NavMeshAgent m_Agent;
+        Health m_Health;
+        Transform m_Target;
+        IDamageable m_TargetHealth;
+        float m_LastSensed = float.NegativeInfinity;
+        float m_RepathTimer;
+        float m_AttackTimer;
+        float m_CooldownTimer;
+        float m_StunTimer;
+        bool m_Winding;
+
+        public ZombieState State { get; private set; } = ZombieState.Idle;
+        public Transform Target => m_Target;
+
+        /// <summary>Overrides the target (tests, scripted events). Default is the object tagged Player.</summary>
+        public void SetTarget(Transform target)
+        {
+            m_Target = target;
+            m_TargetHealth = target != null ? target.GetComponentInParent<IDamageable>() : null;
+        }
+
+        /// <summary>Makes the zombie aware of the target now, as if it heard a noise.</summary>
+        public void Alert() => m_LastSensed = Time.time;
+
+        void Awake()
+        {
+            m_Agent = GetComponent<NavMeshAgent>();
+            m_Health = GetComponent<Health>();
+            m_Agent.speed = m_ChaseSpeed;
+            m_Agent.angularSpeed = m_TurnSpeed;
+            m_Agent.stoppingDistance = m_AttackRange * 0.8f;
+        }
+
+        void OnEnable()
+        {
+            m_Health.Damaged += OnDamaged;
+            m_Health.Died += OnDied;
+        }
+
+        void OnDisable()
+        {
+            m_Health.Damaged -= OnDamaged;
+            m_Health.Died -= OnDied;
+        }
+
+        void Start()
+        {
+            if (m_Target == null)
+            {
+                GameObject player = GameObject.FindWithTag("Player");
+                if (player != null) SetTarget(player.transform);
+            }
+        }
+
+        void Update()
+        {
+            if (State == ZombieState.Dead) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            m_CooldownTimer -= dt;
+
+            if (m_StunTimer > 0f)
+            {
+                m_StunTimer -= dt;
+                Stop();
+                State = ZombieState.Stunned;
+                return;
+            }
+
+            bool targetAlive = m_Target != null && (m_TargetHealth == null || !m_TargetHealth.IsDead);
+            if (targetAlive && Senses()) m_LastSensed = Time.time;
+            bool aware = targetAlive && Time.time - m_LastSensed <= m_ForgetAfter;
+            float distance = targetAlive ? FlatDistance(m_Target.position) : float.MaxValue;
+
+            State = m_Winding ? ZombieState.Attack : ZombieLogic.Decide(aware, distance, m_AttackRange);
+            switch (State)
+            {
+                case ZombieState.Idle: Stop(); break;
+                case ZombieState.Chase: Chase(dt); break;
+                case ZombieState.Attack: Attack(dt, distance); break;
+            }
+        }
+
+        bool Senses()
+        {
+            Vector3 eye = transform.position + Vector3.up * m_EyeHeight;
+            Vector3 targetPoint = m_Target.position + Vector3.up * 1.2f;
+            if (FlatDistance(m_Target.position) <= m_HearingRange) return true;
+            if (!ZombieLogic.InViewCone(eye, transform.forward, targetPoint, m_SightRange, m_FieldOfView)) return false;
+            return !Physics.Linecast(eye, targetPoint, out RaycastHit hit, m_SightBlockers, QueryTriggerInteraction.Ignore)
+                   || hit.transform.IsChildOf(m_Target) || hit.transform == m_Target;
+        }
+
+        void Chase(float dt)
+        {
+            m_RepathTimer -= dt;
+            if (m_Agent.isActiveAndEnabled && m_Agent.isOnNavMesh)
+            {
+                m_Agent.isStopped = false;
+                if (m_RepathTimer <= 0f)
+                {
+                    m_Agent.SetDestination(m_Target.position);
+                    m_RepathTimer = m_RepathInterval;
+                }
+            }
+            else
+            {
+                // Fallback steering when there is no NavMesh (Bible 16.5).
+                Face(m_Target.position, dt);
+                transform.position += transform.forward * (m_ChaseSpeed * dt);
+            }
+        }
+
+        void Attack(float dt, float distance)
+        {
+            Stop();
+            Face(m_Target.position, dt);
+            if (!m_Winding)
+            {
+                if (m_CooldownTimer > 0f) return;
+                m_Winding = true;
+                m_AttackTimer = m_Windup;
+                return;
+            }
+
+            m_AttackTimer -= dt;
+            if (m_AttackTimer > 0f) return;
+            m_Winding = false;
+            m_CooldownTimer = m_Cooldown;
+            // Fair hit: only lands if the target is still in reach after the windup.
+            if (distance <= m_AttackRange * 1.15f && m_TargetHealth != null)
+            {
+                Vector3 direction = (m_Target.position - transform.position).normalized;
+                m_TargetHealth.TakeDamage(new DamageInfo(m_AttackDamage, gameObject, m_Target.position + Vector3.up, direction));
+            }
+        }
+
+        void OnDamaged(DamageInfo damage)
+        {
+            Alert();
+            m_Winding = false;
+            m_StunTimer = m_StaggerSeconds;
+            if (m_Agent.isActiveAndEnabled && m_Agent.isOnNavMesh)
+                m_Agent.Move(damage.Direction.normalized * 0.35f);
+        }
+
+        void OnDied(DamageInfo damage)
+        {
+            State = ZombieState.Dead;
+            Stop();
+            m_Agent.enabled = false;
+            foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            // Placeholder death: topple over. Pooled ragdolls come in Phase 10.
+            transform.rotation = Quaternion.LookRotation(Vector3.up, -damage.Direction.normalized);
+            transform.position += Vector3.up * 0.3f;
+            Destroy(gameObject, m_CorpseSeconds);
+        }
+
+        void Stop()
+        {
+            if (m_Agent.isActiveAndEnabled && m_Agent.isOnNavMesh) m_Agent.isStopped = true;
+        }
+
+        void Face(Vector3 point, float dt)
+        {
+            Vector3 to = point - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude < 0.0001f) return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), m_TurnSpeed * dt);
+        }
+
+        float FlatDistance(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            return d.magnitude;
+        }
+    }
+}

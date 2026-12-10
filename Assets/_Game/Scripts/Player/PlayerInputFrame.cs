@@ -13,5 +13,6 @@ namespace Game.Player
         public float Lean;        // -1 left, 0, +1 right
         public bool InteractHeld;
         public bool InteractPressed;
+        public bool AttackPressed;
     }
 }

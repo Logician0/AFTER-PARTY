@@ -14,10 +14,20 @@ namespace Game.Tests
     /// <summary>End to end check of the generated mansion slice: opening chain, jacket, CCTV (placeholder story).</summary>
     public class MansionSliceTests
     {
-        [TearDown]
-        public void TearDown()
+        static int s_SceneCounter;
+
+        /// <summary>Swaps to an empty scene and unloads the mansion so later tests start clean.</summary>
+        [UnityTearDown]
+        public IEnumerator TearDown()
         {
             Time.timeScale = 1f;
+            Scene empty = SceneManager.CreateScene($"Empty_{++s_SceneCounter}");
+            SceneManager.SetActiveScene(empty);
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene != empty) yield return SceneManager.UnloadSceneAsync(scene);
+            }
             Services.Clear();
             GameEvents.Reset();
         }
@@ -66,6 +76,21 @@ namespace Game.Tests
             yield return SkipCutscenesUntil(cutscenes, () => state.Has("mansion_cctv_reviewed"));
             Assert.IsTrue(state.Has(StoryState.SeenFlag(CutsceneIds.k_CctvOutbreak)));
             Assert.AreEqual(1f, Time.timeScale);
+
+            yield return null;
+            var zombies = Object.FindObjectsByType<Game.AI.ZombieBrain>(FindObjectsSortMode.None);
+            Assert.AreEqual(4, zombies.Length, "outbreak activates the zombies");
+            foreach (var zombie in zombies)
+                Assert.IsTrue(zombie.GetComponent<UnityEngine.AI.NavMeshAgent>().isOnNavMesh, $"{zombie.name} is on the baked NavMesh");
+
+            var cc = controller.GetComponent<CharacterController>();
+            cc.enabled = false;
+            controller.transform.position = new Vector3(5f, 0.1f, -3.5f);
+            cc.enabled = true;
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Assert.IsTrue(state.Has("mansion_escaped"), "stepping outside the front door completes the escape");
         }
 
         [UnityTest]

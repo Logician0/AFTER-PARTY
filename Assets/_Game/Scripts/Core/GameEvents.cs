@@ -20,11 +20,19 @@ namespace Game.Core
         /// <summary>The active objective text changed. Argument: text, or null when there is none.</summary>
         public static event Action<string> ObjectiveChanged;
 
+        /// <summary>The player died.</summary>
+        public static event Action PlayerDied;
+
+        /// <summary>The player respawned after death.</summary>
+        public static event Action PlayerRespawned;
+
         public static void RaiseStoryFlagSet(string flag) => StoryFlagSet?.Invoke(flag);
         public static void RaiseCutsceneStarted(string id) => CutsceneStarted?.Invoke(id);
         public static void RaiseCutsceneFinished(string id) => CutsceneFinished?.Invoke(id);
         public static void RaiseInteractionPromptChanged(string text) => InteractionPromptChanged?.Invoke(text);
         public static void RaiseObjectiveChanged(string text) => ObjectiveChanged?.Invoke(text);
+        public static void RaisePlayerDied() => PlayerDied?.Invoke();
+        public static void RaisePlayerRespawned() => PlayerRespawned?.Invoke();
 
         /// <summary>Clears all listeners. Used by tests and on returning to the main menu.</summary>
         public static void Reset()
@@ -34,6 +42,8 @@ namespace Game.Core
             CutsceneFinished = null;
             InteractionPromptChanged = null;
             ObjectiveChanged = null;
+            PlayerDied = null;
+            PlayerRespawned = null;
         }
     }
 }

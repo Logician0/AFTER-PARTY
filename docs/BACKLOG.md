@@ -11,3 +11,7 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-005 | `PlayerInputReader` | Bindings in code; add rebinding and settings (sensitivity, invert Y). | 15 |
 | B-006 | `CutscenePlayer` | Subtitles from .srt and mixer audio routing (Bible 21.5). | 14 |
 | B-007 | Mansion slice | Replace placeholder layout, story order and objective text with the Owner's design document. | next |
+| B-008 | `ZombieBrain` | Replace with the Phase 10 AI: types, tiers, perception by light/noise/smell, hordes, door breaking, spawn director, pooling. | 10 |
+| B-009 | `ZombieBrain.OnDied` | Topple placeholder; pooled ragdolls (max 20). | 10 |
+| B-010 | `PlayerDeathHandler` | Corpse backpack and bed respawn (Bible 10.6). | 4 |
+| B-011 | `PlayerMelee` | Fists only; full melee with weapons, block, heavy attacks. | 9 |

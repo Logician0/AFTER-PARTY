@@ -20,6 +20,7 @@ namespace Game.Player
         readonly InputAction m_LeanLeft;
         readonly InputAction m_LeanRight;
         readonly InputAction m_Interact;
+        readonly InputAction m_Attack;
 
         /// <summary>Mouse degrees per pixel.</summary>
         public float MouseSensitivity { get; set; } = 0.1f;
@@ -47,9 +48,11 @@ namespace Game.Player
             m_LeanRight = new InputAction("LeanRight", InputActionType.Button, "<Keyboard>/x");
             m_Interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             m_Interact.AddBinding("<Gamepad>/buttonWest");
+            m_Attack = new InputAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
+            m_Attack.AddBinding("<Gamepad>/rightTrigger");
         }
 
-        InputAction[] All => new[] { m_Move, m_Look, m_GamepadLook, m_Sprint, m_Crouch, m_Jump, m_LeanLeft, m_LeanRight, m_Interact };
+        InputAction[] All => new[] { m_Move, m_Look, m_GamepadLook, m_Sprint, m_Crouch, m_Jump, m_LeanLeft, m_LeanRight, m_Interact, m_Attack };
 
         public void Enable()
         {
@@ -77,6 +80,7 @@ namespace Game.Player
                 Lean = (m_LeanRight.IsPressed() ? 1f : 0f) - (m_LeanLeft.IsPressed() ? 1f : 0f),
                 InteractHeld = m_Interact.IsPressed(),
                 InteractPressed = m_Interact.WasPressedThisFrame(),
+                AttackPressed = m_Attack.WasPressedThisFrame(),
             };
         }
 

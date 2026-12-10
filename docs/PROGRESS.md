@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 1 done (playable grey box mansion slice). Next: Milestone 2, zombie encounters.
+**Current milestone:** 2 done (basic zombie encounters in the mansion slice). Next: Milestone 3, weapon acquisition.
 **Phase 0:** done except player builds, blocked by the exFAT drive (D-106).
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -13,13 +13,18 @@
 * Play flow: opening cutscenes, then "Find your jacket in the foyer", then "Check the CCTV in the security room". All story content is PLACEHOLDER (D-109).
 * Tests: EditMode 27/27, PlayMode 10/10 (movement, cutscene player, full mansion story chain, doors). Compile: 0 errors, 0 warnings.
 
+## Milestone 2 (2026-12-10): basic zombie encounters
+* `ZombieBrain`: sees the player (cone plus line of sight) or hears them nearby, chases on the NavMesh, winds up and hits for 10, staggers when hit, topples and despawns when killed. Body is `CharacterVisual` with `CHR_ZombiePlaceholder`.
+* Player: 100 HP, health bar, red damage flash, "You died" and respawn after 3 s. Fists on left mouse or right trigger (12 damage, stamina cost).
+* Mansion: NavMesh baked by the builder; closed doors block zombies. Four zombies (garage x2, kitchen, outside the front door) appear after the CCTV outbreak. New objective: get out through the front door, completed by a trigger outside.
+* Tests: EditMode 32/32, PlayMode 13/13 (zombie chases and damages, ignores a player behind it, dies to punches; mansion chain now checks zombies spawn on the NavMesh and the escape step). Compile: 0 errors, 0 warnings.
+
 ## Not verified
-* Not hand played in the editor yet (feel, camera, lighting). Owner playtest needed.
+* Not hand played in the editor yet (feel, camera, lighting, zombie difficulty). Owner playtest needed.
 * No player build (D-106).
 
 ## Next
-1. Milestone 2: zombie encounters (Walker AI with NavMesh, perception, attack, health), outbreak after the CCTV scene.
-2. Milestone 3: weapon acquisition and basic melee/firearm combat.
+1. Milestone 3: weapon acquisition and basic melee/firearm combat.
 3. Milestone 4: CCTV investigation gameplay beyond a single cutscene.
 4. Milestone 5: ten item vehicle repair mission.
 5. When the Owner's design document arrives: replace placeholders (BACKLOG B-007).

@@ -1,3 +1,4 @@
+using Game.Combat;
 using Game.Core;
 using Game.Player;
 using UnityEngine;
@@ -16,6 +17,10 @@ namespace Game.UI
         Text m_Prompt;
         Text m_Objective;
         Image m_StaminaFill;
+        Image m_HealthFill;
+        Image m_DamageFlash;
+        Text m_Banner;
+        Health m_PlayerHealth;
         GameObject m_Root;
 
         public void Configure(FirstPersonController player) => m_Player = player;
@@ -42,6 +47,16 @@ namespace Game.UI
             m_StaminaFill = UiFactory.CreateImage(back.transform, "Fill", new Color(0.9f, 0.85f, 0.4f, 0.9f), new Vector2(200f, 6f), new Vector2(0f, 0.5f), new Vector2(102f, 0f));
             m_StaminaFill.rectTransform.pivot = new Vector2(0f, 0.5f);
             m_StaminaFill.rectTransform.anchoredPosition = new Vector2(2f, 0f);
+
+            Image healthBack = UiFactory.CreateImage(m_Root.transform, "HealthBack", new Color(0f, 0f, 0f, 0.5f), new Vector2(204f, 14f), new Vector2(0.5f, 0.08f), Vector2.zero);
+            m_HealthFill = UiFactory.CreateImage(healthBack.transform, "Fill", new Color(0.8f, 0.15f, 0.15f, 0.9f), new Vector2(200f, 10f), new Vector2(0f, 0.5f), Vector2.zero);
+            m_HealthFill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            m_HealthFill.rectTransform.anchoredPosition = new Vector2(2f, 0f);
+
+            m_DamageFlash = UiFactory.CreateFullscreenImage(m_Root.transform, "DamageFlash", new Color(0.6f, 0f, 0f, 0f));
+            m_Banner = UiFactory.CreateText(m_Root.transform, "Banner", 48, TextAnchor.MiddleCenter);
+            UiFactory.Stretch(m_Banner.rectTransform);
+            m_Banner.text = "";
         }
 
         void OnEnable()
@@ -50,6 +65,10 @@ namespace Game.UI
             GameEvents.ObjectiveChanged += OnObjective;
             GameEvents.CutsceneStarted += OnCutsceneStarted;
             GameEvents.CutsceneFinished += OnCutsceneFinished;
+            GameEvents.PlayerDied += OnPlayerDied;
+            GameEvents.PlayerRespawned += OnPlayerRespawned;
+            if (m_Player != null) m_PlayerHealth = m_Player.GetComponent<Health>();
+            if (m_PlayerHealth != null) m_PlayerHealth.Damaged += OnPlayerDamaged;
         }
 
         void OnDisable()
@@ -58,6 +77,9 @@ namespace Game.UI
             GameEvents.ObjectiveChanged -= OnObjective;
             GameEvents.CutsceneStarted -= OnCutsceneStarted;
             GameEvents.CutsceneFinished -= OnCutsceneFinished;
+            GameEvents.PlayerDied -= OnPlayerDied;
+            GameEvents.PlayerRespawned -= OnPlayerRespawned;
+            if (m_PlayerHealth != null) m_PlayerHealth.Damaged -= OnPlayerDamaged;
         }
 
         void OnDestroy()
@@ -67,6 +89,9 @@ namespace Game.UI
 
         void OnPrompt(string text) => m_Prompt.text = text ?? "";
         void OnObjective(string text) => m_Objective.text = string.IsNullOrEmpty(text) ? "" : "Objective\n" + text;
+        void OnPlayerDamaged(DamageInfo damage) => m_DamageFlash.color = new Color(0.6f, 0f, 0f, 0.35f);
+        void OnPlayerDied() => m_Banner.text = "You died";
+        void OnPlayerRespawned() => m_Banner.text = "";
         void OnCutsceneStarted(string id) => m_Root.SetActive(false);
         void OnCutsceneFinished(string id) => m_Root.SetActive(true);
 
@@ -75,6 +100,10 @@ namespace Game.UI
             if (m_Player == null) return;
             float fraction = m_Player.Stamina / PlayerMovementMath.k_MaxStamina;
             m_StaminaFill.rectTransform.sizeDelta = new Vector2(200f * fraction, 6f);
+            if (m_PlayerHealth != null) m_HealthFill.rectTransform.sizeDelta = new Vector2(200f * m_PlayerHealth.Fraction, 10f);
+            Color flash = m_DamageFlash.color;
+            flash.a = Mathf.MoveTowards(flash.a, 0f, Time.unscaledDeltaTime * 0.8f);
+            m_DamageFlash.color = flash;
         }
     }
 }

@@ -99,6 +99,15 @@ namespace Game.Player
             Simulate(frame, Time.deltaTime);
         }
 
+        /// <summary>Spends stamina for an action (melee, jump). Returns false and spends nothing if there is not enough.</summary>
+        public bool TrySpendStamina(float amount)
+        {
+            if (m_Stamina < amount) return false;
+            m_Stamina -= amount;
+            m_SecondsSinceSpend = 0f;
+            return true;
+        }
+
         /// <summary>Advances the controller one step with the given input. Public so tests and scripts can drive it.</summary>
         public void Simulate(PlayerInputFrame input, float deltaTime)
         {
