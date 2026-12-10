@@ -1,3 +1,4 @@
+using Game.Util;
 using UnityEngine;
 
 namespace Game.Characters
@@ -80,12 +81,7 @@ namespace Game.Characters
             part.name = name;
             part.transform.SetParent(parent, false);
             Object.Destroy(part.GetComponent<Collider>());
-            var renderer = part.GetComponent<Renderer>();
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            block.SetColor("_Color", color);
-            block.SetTexture("_BaseMap", Texture2D.whiteTexture); // never leave the base map empty (D-121)
-            renderer.SetPropertyBlock(block);
+            PlaceholderMaterial.Apply(part.GetComponent<Renderer>(), color);
             return part;
         }
 

@@ -585,6 +585,7 @@ namespace Game.EditorTools
         /// <summary>Story, cutscene, HUD and objective systems for a built site.</summary>
         public static void BuildSystems(Site site)
         {
+            EditorTextures.RuntimePlaceholderMaterial();
             CutsceneCatalog catalog = site.Catalog;
             FirstPersonController player = site.Player;
             GameObject zombies = site.Zombies;

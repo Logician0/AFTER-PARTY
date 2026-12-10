@@ -9,6 +9,26 @@ namespace Game.EditorTools
     {
         const string k_WhitePath = "Assets/_Game/Art/Textures/T_White.asset";
 
+        const string k_PlaceholderPath = "Assets/_Game/Resources/" + Game.Util.PlaceholderMaterial.k_ResourceName + ".mat";
+
+        /// <summary>Creates or refreshes the runtime placeholder material (URP Lit, white base map) in Resources.</summary>
+        public static Material RuntimePlaceholderMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(k_PlaceholderPath);
+            if (material == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(k_PlaceholderPath)!);
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, k_PlaceholderPath);
+            }
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_BaseMap", White());
+            material.SetFloat("_Smoothness", 0.2f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>
         /// A 4 by 4 white texture asset. Builder materials always get a base map: with the SRP Batcher on Metal,
         /// a Lit material whose _BaseMap is empty showed the previous draw's texture (DECISIONS D-121).

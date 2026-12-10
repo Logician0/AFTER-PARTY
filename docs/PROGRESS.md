@@ -54,6 +54,9 @@
 * New review shots: `island_road_view`, `island_river_view`, `island_forest_view`; the preview map shows rivers, roads (brown), the mansion (red) and road ends (yellow).
 * Tests: EditMode 59/59 (plan determinism, rivers flow down and never float above their banks, roads on land and drivable, pad level, scatter rules), PlayMode 22/22 (tiles carry props, river water loaded).
 
+## Fix (2026-12-11): Mac player rendering (D-124)
+* Placeholder characters and weapon models drew magenta in player builds; they now use a shipped URP material. Verified in a Mac player build with the new smoke capture (`GAME_NAME -smokeShot <png> -smokeDelay 15`): 128 renderer materials, 0 broken, mansion and characters visible (`docs/screenshots/player_smoke_mac.png`).
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
