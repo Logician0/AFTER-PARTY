@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** 4 done (CCTV investigation). Next: Milestone 5, ten item vehicle repair mission.
-**Phase 0:** done except player builds, blocked by the exFAT drive (D-106).
+**Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
 * First person controller: walk 1.8, jog 3.5, sprint 6.0 m/s with stamina (12/s drain, 15/s regen after 1.2 s), crouch with headroom check, jump 1 m, lean Q/X. Keyboard, mouse and gamepad via the Input System.
@@ -36,7 +36,7 @@
 
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
-* No player build (D-106).
+* Windows build not yet run on a Windows PC (Owner).
 
 ## Next
 1. Milestone 5: ten item vehicle repair mission.
