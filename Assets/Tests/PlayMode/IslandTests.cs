@@ -57,6 +57,8 @@ namespace Game.Tests
             Terrain terrain = GameObject.Find("Terrain_" + WorldGrid.TileName(home)).GetComponent<Terrain>();
             Vector3 p = player.transform.position;
             Assert.AreEqual(p.y, terrain.SampleHeight(p) + terrain.transform.position.y, 0.5f, "terrain pad sits under the mansion");
+            Assert.Greater(terrain.terrainData.treeInstanceCount, 100, "the tile has scattered trees and rocks");
+            Assert.IsNotNull(GameObject.Find("Rivers"), "river water is always loaded");
 
             // Move far east: old tiles unload, new ones load, proxies swap back.
             var cc = player.GetComponent<CharacterController>();

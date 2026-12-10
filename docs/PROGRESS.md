@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 6 done (island first pass). Next: island detail (rivers, roads, vegetation, POIs) and outdoor zombies.
+**Current milestone:** 6b done (island detail: rivers, roads, vegetation). Next: outdoor zombies and the first POIs.
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -48,11 +48,17 @@
 * `tools/unity.sh shots` renders review screenshots (`docs/screenshots/island_*.png`). It found and fixed two rendering bugs (D-121).
 * Tests: EditMode 53/53 (tile math, determinism, land area at least 8 km², sea on every edge, irregular coast, pad, site), PlayMode 22/22 (tiles stream and unload, terrain under the mansion, fall recovery). Compile: 0 errors, 0 warnings.
 
+## Milestone 6b (2026-12-11): island detail
+* Three rivers run from the mountains to the sea in carved beds with water; three dirt roads link the mansion to the island centre, the east and the north (5.0 km).
+* About 60,000 trees, bushes, cacti and rocks, chosen by biome (dense mixed forest, open meadows with lone trees, cacti in the desert, dead trees in the swamp, rocks and boulders in the mountains). Trees and rocks block the player; bushes do not.
+* New review shots: `island_road_view`, `island_river_view`, `island_forest_view`; the preview map shows rivers, roads (brown), the mansion (red) and road ends (yellow).
+* Tests: EditMode 59/59 (plan determinism, rivers flow down and never float above their banks, roads on land and drivable, pad level, scatter rules), PlayMode 22/22 (tiles carry props, river water loaded).
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
 ## Next
-1. Island detail: rivers, roads, vegetation and rock scatter, POIs, better terrain textures and water (BACKLOG B-018, B-019).
-2. Outdoor zombies: NavMesh per tile and the Spawn Director (B-021).
-3. When the Owner's design document arrives: replace placeholders (B-007, B-014, D-118 parts) and reshape the island if needed.
+1. Outdoor zombies: NavMesh per tile and the Spawn Director (B-021).
+2. First POIs on the road end pads: placeholder town, gas station, ranger hut (B-018).
+3. Real nature and terrain art when the Owner approves a style (B-019).

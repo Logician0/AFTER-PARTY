@@ -37,6 +37,20 @@ namespace Game.World
             return Mathf.Lerp(Mathf.Lerp(this[i, j], this[i + 1, j], tx), Mathf.Lerp(this[i, j + 1], this[i + 1, j + 1], tx), tz);
         }
 
+        /// <summary>Lowers one sample to the target height if it is higher (river carving).</summary>
+        public void LowerTo(int i, int j, float target)
+        {
+            int k = j * Width + i;
+            if (Heights[k] > target) Heights[k] = target;
+        }
+
+        /// <summary>Blends one sample toward a height by weight 0..1 (road flattening).</summary>
+        public void BlendTo(int i, int j, float target, float weight)
+        {
+            int k = j * Width + i;
+            Heights[k] = Mathf.Lerp(Heights[k], target, Mathf.Clamp01(weight));
+        }
+
         /// <summary>Flattens a rectangle to a height with a smooth border (building pads, Bible 7.5).</summary>
         public void Flatten(Rect area, float height, float border)
         {
