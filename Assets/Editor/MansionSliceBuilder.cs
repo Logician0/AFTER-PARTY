@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Game.AI;
+using Game.Cctv;
 using Game.Characters;
 using Game.Combat;
 using Game.Core;
@@ -29,6 +30,7 @@ namespace Game.EditorTools
         public const string k_ScenePath = "Assets/_Game/Scenes/Test/MansionSlice.unity";
         public const string k_BootScenePath = "Assets/_Game/Scenes/Boot/Boot.unity";
         public const string k_CatalogPath = "Assets/_Game/Data/Story/SO_CutsceneCatalog.asset";
+        public const string k_CctvArchivePath = "Assets/_Game/Data/Story/SO_CctvArchive_Mansion.asset";
         const string k_CharacterFolder = "Assets/_Game/Data/Characters";
         const string k_MaterialFolder = "Assets/_Game/Art/Materials/Greybox";
 
@@ -64,6 +66,7 @@ namespace Game.EditorTools
             CutsceneCatalog catalog = CreateCatalog();
             Dictionary<string, CharacterDefinition> characters = CreateCharacters();
             Dictionary<string, WeaponDefinition> weapons = CreateWeapons();
+            CctvArchive archive = CreateCctvArchive();
             AssetDatabase.SaveAssets();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -71,7 +74,7 @@ namespace Game.EditorTools
             BuildGround();
             Transform mansion = new GameObject("Mansion").transform;
             BuildShell(mansion);
-            BuildRoomsAndProps(mansion);
+            BuildRoomsAndProps(mansion, archive);
             FirstPersonController player = BuildPlayer(characters["player_scientist"], weapons["fists"]);
             BuildWeaponPickups(weapons);
             BuildPeople(characters);
@@ -113,6 +116,31 @@ namespace Game.EditorTools
             }));
             EditorUtility.SetDirty(catalog);
             return catalog;
+        }
+
+        /// <summary>
+        /// PLACEHOLDER footage (DECISIONS D-116): three clips hold evidence, two do not. Owner videos named
+        /// {Id}.mp4 in StreamingAssets/Cctv replace the captions.
+        /// </summary>
+        static CctvArchive CreateCctvArchive()
+        {
+            var archive = LoadOrCreate<CctvArchive>(k_CctvArchivePath);
+            CctvRecording Clip(string id, string camera, string time, string caption, string clue = "", string clueText = "") =>
+                new CctvRecording { Id = id, CameraId = camera, Timestamp = time, Caption = "[PLACEHOLDER]\n" + caption, ClueId = clue, ClueText = clueText };
+            archive.SetRecordings(new[]
+            {
+                Clip("CCTV_01_cam5_2250", "CAM 5", "22:50", "Guests arrive at the front door. Nothing unusual."),
+                Clip("CCTV_01_cam3_2305", "CAM 3", "23:05", "Catering staff prepare drinks. Nothing unusual."),
+                Clip("CCTV_01_cam2_2312", "CAM 2", "23:12", "A guest collapses near the bar. Others crowd around.",
+                    "guest_collapse", "a guest collapsed at 23:12"),
+                Clip("CCTV_01_cam4_2320", "CAM 4", "23:20", "Someone forces the garage side door and carries a case inside.",
+                    "garage_intruder", "an intruder entered the garage at 23:20"),
+                Clip("CCTV_01_cam1_2331", "CAM 1", "23:31", "The collapsed guest gets up and attacks a guest in the foyer.",
+                    "guest_turns", "the collapsed guest attacked someone at 23:31"),
+                Clip("CCTV_01_cam2_2334", "CAM 2", "23:34", "Panic. Guests run for the kitchen."),
+            });
+            EditorUtility.SetDirty(archive);
+            return archive;
         }
 
         /// <summary>Placeholder weapon tuning (DECISIONS D-114). Existing assets are re-tuned, models are kept.</summary>
@@ -249,7 +277,7 @@ namespace Game.EditorTools
             WallZ(mansion, "Wall_Security_Garage", 18f, 12f, 22f);
         }
 
-        static void BuildRoomsAndProps(Transform mansion)
+        static void BuildRoomsAndProps(Transform mansion, CctvArchive archive)
         {
             Transform rooms = new GameObject("Rooms").transform;
             rooms.SetParent(mansion, false);
@@ -280,12 +308,46 @@ namespace Game.EditorTools
             Box(rooms, "Security_Desk", new Vector3(14f, 0.4f, 21f), new Vector3(3f, 0.8f, 1f), s_Prop);
             GameObject monitor = Box(rooms, "Story_CctvMonitor", new Vector3(14f, 1.15f, 21.2f), new Vector3(1.4f, 0.7f, 0.1f), s_Screen);
             monitor.isStatic = false;
-            monitor.AddComponent<InteractableEvent>().Configure("Review CCTV footage", CutsceneIds.k_CctvOutbreak,
-                new[] { k_FlagCctvReviewed }, requiredFlags: new[] { k_FlagJacketFound });
+            monitor.AddComponent<CctvConsole>().Configure(archive, BuildSecurityCameras(mansion),
+                new[] { k_FlagJacketFound }, CutsceneIds.k_CctvOutbreak, new[] { k_FlagCctvReviewed });
 
             // Garage: the vehicle for the ten item repair mission (Milestone 5).
             GameObject vehicle = Box(rooms, "Vehicle_Placeholder (repair mission)", new Vector3(25f, 0.8f, 17f), new Vector3(2f, 1.6f, 4.6f), s_Prop);
             vehicle.isStatic = false;
+        }
+
+        /// <summary>Five ceiling cameras, ids match the archive's CameraId.</summary>
+        static SecurityCamera[] BuildSecurityCameras(Transform mansion)
+        {
+            Transform root = new GameObject("Security Cameras").transform;
+            root.SetParent(mansion, false);
+            var specs = new (string id, string label, Vector3 pos, Vector3 lookAt)[]
+            {
+                ("CAM 1", "Foyer", new Vector3(9.5f, 3.6f, 0.6f), new Vector3(3f, 0.8f, 8f)),
+                ("CAM 2", "Party hall", new Vector3(31.4f, 3.6f, 11.4f), new Vector3(20f, 0.8f, 4f)),
+                ("CAM 3", "Kitchen", new Vector3(9.4f, 3.6f, 21.4f), new Vector3(3f, 0.8f, 15f)),
+                ("CAM 4", "Garage", new Vector3(18.6f, 3.6f, 12.6f), new Vector3(27f, 0.8f, 19f)),
+                ("CAM 5", "Front entrance", new Vector3(8f, 3.4f, -0.5f), new Vector3(5f, 0.8f, -7f)),
+            };
+            var cameras = new SecurityCamera[specs.Length];
+            for (int i = 0; i < specs.Length; i++)
+            {
+                GameObject body = Box(root, "SecurityCamera " + specs[i].id, specs[i].pos, new Vector3(0.15f, 0.15f, 0.3f), s_Prop);
+                body.isStatic = false;
+                Object.DestroyImmediate(body.GetComponent<Collider>());
+                body.transform.rotation = Quaternion.LookRotation(specs[i].lookAt - specs[i].pos);
+                body.transform.localScale = Vector3.one;
+                var lens = new GameObject("Lens").AddComponent<Camera>();
+                lens.transform.SetParent(body.transform, false);
+                lens.transform.localPosition = new Vector3(0f, 0f, 0.2f);
+                lens.fieldOfView = 75f;
+                lens.nearClipPlane = 0.1f;
+                lens.farClipPlane = 60f;
+                lens.enabled = false;
+                cameras[i] = body.AddComponent<SecurityCamera>();
+                cameras[i].Configure(specs[i].id, specs[i].label, lens);
+            }
+            return cameras;
         }
 
         static void Room(Transform parent, string name, Vector3 center)
@@ -471,7 +533,7 @@ namespace Game.EditorTools
             go.AddComponent<ObjectiveTracker>().Configure(new[]
             {
                 new ObjectiveStep { Text = "Find your jacket in the foyer", RequiredFlag = k_FlagOpeningDone, DoneFlag = k_FlagJacketFound },
-                new ObjectiveStep { Text = "Check the CCTV in the security room", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
+                new ObjectiveStep { Text = "Search the CCTV recordings in the security room for what happened", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
                 new ObjectiveStep { Text = "They are inside. Take the pistol from the security desk", RequiredFlag = k_FlagCctvReviewed, DoneFlag = k_FlagPistolTaken },
                 new ObjectiveStep { Text = "Get out through the front door", RequiredFlag = k_FlagPistolTaken, DoneFlag = k_FlagEscaped },
                 new ObjectiveStep { Text = "End of mansion slice (the vehicle repair mission comes next)", RequiredFlag = k_FlagEscaped },

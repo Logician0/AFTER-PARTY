@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 3 done (weapon acquisition). Next: Milestone 4, CCTV investigation.
+**Current milestone:** 4 done (CCTV investigation). Next: Milestone 5, ten item vehicle repair mission.
 **Phase 0:** done except player builds, blocked by the exFAT drive (D-106).
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -27,11 +27,18 @@
 * Mansion: knife (kitchen), bat and 24 rounds (garage shelf), pistol and 12 rounds (security desk, after the CCTV scene). New objective "Take the pistol from the security desk" before the escape.
 * Tests: EditMode 37/37, PlayMode 18/18 (pistol ammo and reload, headshot, pickups and switching, melee reach, gunshot noise alerts zombies, mansion chain takes the pistol). Compile: 0 errors, 0 warnings.
 
+## Milestone 4 (2026-12-10): CCTV investigation
+* Security room console ("E: Use security console", after the jacket): full screen CCTV monitor with live feeds from 5 cameras (foyer, party hall, kitchen, garage, front entrance) rendered only while watched.
+* Each camera has recordings from `SO_CctvArchive_Mansion`. Left / Right (A / D, bumpers) switch camera, Up / Down (W / S, d-pad) scroll from LIVE through the recordings, Space (A button) marks evidence, Esc (B) leaves.
+* Evidence counter; 3 of 6 clips hold clues. Marking all three plays the CCTV outbreak cutscene; zombies, pistol and escape follow as before.
+* Recording videos: drop `<recording id>.mp4` into `Assets/StreamingAssets/Cctv/`; until then the screen shows the clip's [PLACEHOLDER] caption.
+* Tests: EditMode 42/42, PlayMode 20/20 (investigation rules, archive, console flow and input lock, full mansion chain through the console). Compile: 0 errors, 0 warnings.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * No player build (D-106).
 
 ## Next
-1. Milestone 4: CCTV investigation gameplay beyond a single cutscene.
-2. Milestone 5: ten item vehicle repair mission.
-3. When the Owner's design document arrives: replace placeholders (BACKLOG B-007).
+1. Milestone 5: ten item vehicle repair mission.
+2. Then expand to the 8 km² island.
+3. When the Owner's design document arrives: replace placeholders (BACKLOG B-007, B-014).

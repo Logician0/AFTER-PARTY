@@ -1,6 +1,7 @@
 using System.Collections;
 using Game.Core;
 using Game.Cutscenes;
+using Game.Cctv;
 using Game.Interaction;
 using Game.Player;
 using Game.Story;
@@ -62,7 +63,7 @@ namespace Game.Tests
             Assert.IsTrue(state.Has(StoryState.SeenFlag(CutsceneIds.k_Party)));
             Assert.IsFalse(controller.InputLocked, "player free after opening");
 
-            var monitor = GameObject.Find("Story_CctvMonitor").GetComponent<InteractableEvent>();
+            var monitor = GameObject.Find("Story_CctvMonitor").GetComponent<CctvConsole>();
             var jacket = GameObject.Find("Story_ForgottenJacket").GetComponent<InteractableEvent>();
             Assert.IsFalse(monitor.CanInteract(controller.gameObject), "CCTV locked until the jacket is found");
 
@@ -73,6 +74,27 @@ namespace Game.Tests
 
             Assert.IsTrue(monitor.CanInteract(controller.gameObject));
             monitor.Interact(controller.gameObject);
+            Assert.IsTrue(monitor.IsOpen);
+            Assert.IsTrue(controller.InputLocked, "player sits at the console");
+            Assert.AreEqual(3, monitor.Investigation.Required);
+            yield return null;
+
+            // Walk every camera and mark every recording; non evidence clips must not count.
+            for (int cam = 0; cam < 5 && !monitor.IsComplete; cam++)
+            {
+                for (int rec = 0; rec < 5 && !monitor.IsComplete; rec++)
+                {
+                    monitor.StepRecording(1);
+                    if (monitor.CurrentRecording == null) break;
+                    StringAssert.Contains("PLACEHOLDER", monitor.Screen.CaptionText);
+                    monitor.MarkEvidence();
+                }
+                if (!monitor.IsComplete) monitor.StepCamera(1);
+                yield return null;
+            }
+            Assert.IsTrue(monitor.IsComplete, "all three clues found");
+            Assert.IsFalse(monitor.IsOpen, "console closes for the outbreak cutscene");
+            Assert.IsTrue(state.Has(CctvInvestigation.ClueFlag("guest_turns")));
             yield return SkipCutscenesUntil(cutscenes, () => state.Has("mansion_cctv_reviewed"));
             Assert.IsTrue(state.Has(StoryState.SeenFlag(CutsceneIds.k_CctvOutbreak)));
             Assert.AreEqual(1f, Time.timeScale);

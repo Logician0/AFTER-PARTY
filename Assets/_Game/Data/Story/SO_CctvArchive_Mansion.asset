@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae9c1203989f04ff19c25ded63c8f4e8, type: 3}
+  m_Name: SO_CctvArchive_Mansion
+  m_EditorClassIdentifier: Game.Runtime::Game.Cctv.CctvArchive
+  m_Recordings:
+  - Id: CCTV_01_cam5_2250
+    CameraId: CAM 5
+    Timestamp: 22:50
+    Caption: '[PLACEHOLDER]
+
+      Guests arrive at the front door. Nothing unusual.'
+    ClueId: 
+    ClueText: 
+  - Id: CCTV_01_cam3_2305
+    CameraId: CAM 3
+    Timestamp: 23:05
+    Caption: '[PLACEHOLDER]
+
+      Catering staff prepare drinks. Nothing unusual.'
+    ClueId: 
+    ClueText: 
+  - Id: CCTV_01_cam2_2312
+    CameraId: CAM 2
+    Timestamp: 23:12
+    Caption: '[PLACEHOLDER]
+
+      A guest collapses near the bar. Others crowd around.'
+    ClueId: guest_collapse
+    ClueText: a guest collapsed at 23:12
+  - Id: CCTV_01_cam4_2320
+    CameraId: CAM 4
+    Timestamp: 23:20
+    Caption: '[PLACEHOLDER]
+
+      Someone forces the garage side door and carries a case inside.'
+    ClueId: garage_intruder
+    ClueText: an intruder entered the garage at 23:20
+  - Id: CCTV_01_cam1_2331
+    CameraId: CAM 1
+    Timestamp: 23:31
+    Caption: '[PLACEHOLDER]
+
+      The collapsed guest gets up and attacks a guest in the foyer.'
+    ClueId: guest_turns
+    ClueText: the collapsed guest attacked someone at 23:31
+  - Id: CCTV_01_cam2_2334
+    CameraId: CAM 2
+    Timestamp: 23:34
+    Caption: '[PLACEHOLDER]
+
+      Panic. Guests run for the kitchen.'
+    ClueId: 
+    ClueText: 
