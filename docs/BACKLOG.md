@@ -21,3 +21,8 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-015 | `CctvScreen` | Scan lines, noise, rewind and fast forward, camera move, CCTV audio. | 16 |
 | B-016 | `ItemBag` / `PlayerItems` | Replace with the Phase 5 slot and weight inventory; parts as real items with icons. | 5 |
 | B-017 | `VehicleRepair` | Driving, fuel, damage (Phase 13); cutscene or drive out for the slice ending; fit animation and sounds. | 13 |
+| B-018 | `IslandGenerator` | Rivers and river mouth, roads, hydraulic erosion, Owner biome mask PNG import, POI pads (Bible 7.5). | 12 |
+| B-019 | World | Vegetation and rock scatter by biome (Poisson), terrain layer art, water shader, beaches/cliffs detail. | 12 |
+| B-020 | `WorldStreamer` | Addressables based tile loading, vehicle prefetch, floating origin (D-121). | 2 |
+| B-021 | World | NavMesh per tile and the zombie Spawn Director outdoors; swimming. | 10 |
+| B-022 | World | Minimap and full map from the island colour map, fog of war (Bible 7.8). | 16 |

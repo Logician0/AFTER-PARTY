@@ -18,6 +18,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 
 namespace Game.EditorTools
 {
@@ -30,6 +31,7 @@ namespace Game.EditorTools
     public static class MansionSliceBuilder
     {
         public const string k_ScenePath = "Assets/_Game/Scenes/Test/MansionSlice.unity";
+        public const string k_IslandScenePath = "Assets/_Game/Scenes/World/Island.unity";
         public const string k_BootScenePath = "Assets/_Game/Scenes/Boot/Boot.unity";
         public const string k_CatalogPath = "Assets/_Game/Data/Story/SO_CutsceneCatalog.asset";
         public const string k_CctvArchivePath = "Assets/_Game/Data/Story/SO_CctvArchive_Mansion.asset";
@@ -66,35 +68,58 @@ namespace Game.EditorTools
         [MenuItem("Game/Build Mansion Slice")]
         public static void Build()
         {
-            CreateMaterials();
-            CutsceneCatalog catalog = CreateCatalog();
-            Dictionary<string, CharacterDefinition> characters = CreateCharacters();
-            Dictionary<string, WeaponDefinition> weapons = CreateWeapons();
-            CctvArchive archive = CreateCctvArchive();
-            AssetDatabase.SaveAssets();
-
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             BuildLighting();
-            BuildGround();
-            Transform mansion = new GameObject("Mansion").transform;
-            BuildShell(mansion);
-            BuildRoomsAndProps(mansion, archive);
-            FirstPersonController player = BuildPlayer(characters["player_scientist"], weapons["fists"]);
-            BuildWeaponPickups(weapons);
-            BuildPeople(characters);
-            GameObject zombies = BuildZombies(characters["zombie_placeholder"]);
-            BuildRepairParts(CreateRepairJob());
-            BakeNavMesh();
-            BuildSystems(catalog, player, zombies);
+            Site site = BuildSite(groundSize: 200f);
+            BakeNavMesh(k_NavMeshPath);
+            BuildSystems(site);
 
             Directory.CreateDirectory(Path.GetDirectoryName(k_ScenePath)!);
             if (!EditorSceneManager.SaveScene(scene, k_ScenePath))
                 throw new System.Exception($"[MansionSliceBuilder] Could not save {k_ScenePath}");
 
-            BuildBootScene();
-            RegisterInBuildList();
+            if (!File.Exists(k_IslandScenePath)) BuildBootScene("MansionSlice");
+            RegisterInBuildList(k_ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[MansionSliceBuilder] Mansion slice built: " + k_ScenePath);
+        }
+
+        /// <summary>What a built mansion site hands to the systems and to the island builder.</summary>
+        public sealed class Site
+        {
+            public CutsceneCatalog Catalog;
+            public FirstPersonController Player;
+            public GameObject Zombies;
+            /// <summary>Root objects created for the site (everything except systems and lighting).</summary>
+            public List<GameObject> Roots = new List<GameObject>();
+        }
+
+        /// <summary>
+        /// Creates the data assets and builds the mansion, its grounds (a square ground plane of groundSize
+        /// metres centred on the house), player, people, zombies, pickups and parts in the open scene, with the
+        /// mansion's south west corner at the origin. The island builder moves the roots onto its pad.
+        /// </summary>
+        public static Site BuildSite(float groundSize)
+        {
+            CreateMaterials();
+            var site = new Site { Catalog = CreateCatalog() };
+            Dictionary<string, CharacterDefinition> characters = CreateCharacters();
+            Dictionary<string, WeaponDefinition> weapons = CreateWeapons();
+            CctvArchive archive = CreateCctvArchive();
+            AssetDatabase.SaveAssets();
+
+            var before = new HashSet<GameObject>(SceneManager.GetActiveScene().GetRootGameObjects());
+            BuildGround(groundSize);
+            Transform mansion = new GameObject("Mansion").transform;
+            BuildShell(mansion);
+            BuildRoomsAndProps(mansion, archive);
+            site.Player = BuildPlayer(characters["player_scientist"], weapons["fists"]);
+            BuildWeaponPickups(weapons);
+            BuildPeople(characters);
+            site.Zombies = BuildZombies(characters["zombie_placeholder"]);
+            BuildRepairParts(CreateRepairJob());
+            site.Roots = SceneManager.GetActiveScene().GetRootGameObjects().Where(go => !before.Contains(go)).ToList();
+            return site;
         }
 
         // ── Data assets ────────────────────────────────────────────────────────────
@@ -262,6 +287,7 @@ namespace Game.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
             material.SetColor("_BaseColor", color);
+            material.SetTexture("_BaseMap", EditorTextures.White());
             if (emissive)
             {
                 material.EnableKeyword("_EMISSION");
@@ -273,7 +299,7 @@ namespace Game.EditorTools
 
         // ── World ──────────────────────────────────────────────────────────────────
 
-        static void BuildLighting()
+        public static void BuildLighting()
         {
             var sun = new GameObject("Sun (evening)").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -288,12 +314,12 @@ namespace Game.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.12f, 0.11f, 0.1f);
         }
 
-        static void BuildGround()
+        static void BuildGround(float size)
         {
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground (placeholder island)";
+            ground.name = "Ground (mansion grounds)";
             ground.transform.position = new Vector3(16f, 0f, 11f);
-            ground.transform.localScale = new Vector3(20f, 1f, 20f);
+            ground.transform.localScale = new Vector3(size / 10f, 1f, size / 10f);
             ground.GetComponent<Renderer>().sharedMaterial = s_Ground;
             MarkStatic(ground);
         }
@@ -463,6 +489,7 @@ namespace Game.EditorTools
             go.AddComponent<PlayerDeathHandler>();
             go.AddComponent<PlayerWeapons>().Configure(fists);
             go.AddComponent<PlayerItems>();
+            go.AddComponent<FallRecovery>();
             go.AddComponent<WeaponViewModel>();
             go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
@@ -540,7 +567,8 @@ namespace Game.EditorTools
         }
 
         /// <summary>Bakes the NavMesh from colliders (doors, player and zombies excluded) and saves it as an asset.</summary>
-        static void BakeNavMesh()
+        /// <summary>Bakes the open scene's physics colliders into a NavMesh asset at the given path.</summary>
+        public static void BakeNavMesh(string assetPath)
         {
             var surface = new GameObject("NavMesh").AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;
@@ -549,13 +577,17 @@ namespace Game.EditorTools
             if (surface.navMeshData == null)
                 throw new System.Exception("[MansionSliceBuilder] NavMesh bake produced no data.");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(k_NavMeshPath)!);
-            AssetDatabase.DeleteAsset(k_NavMeshPath);
-            AssetDatabase.CreateAsset(surface.navMeshData, k_NavMeshPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(assetPath)!);
+            AssetDatabase.DeleteAsset(assetPath);
+            AssetDatabase.CreateAsset(surface.navMeshData, assetPath);
         }
 
-        static void BuildSystems(CutsceneCatalog catalog, FirstPersonController player, GameObject zombies)
+        /// <summary>Story, cutscene, HUD and objective systems for a built site.</summary>
+        public static void BuildSystems(Site site)
         {
+            CutsceneCatalog catalog = site.Catalog;
+            FirstPersonController player = site.Player;
+            GameObject zombies = site.Zombies;
             var go = new GameObject("Systems");
             go.SetActive(false);
             go.AddComponent<StoryDirector>().Configure(
@@ -577,19 +609,21 @@ namespace Game.EditorTools
             go.SetActive(true);
         }
 
-        static void BuildBootScene()
+        /// <summary>Boot scene that loads the given first scene (Island once it exists, else MansionSlice).</summary>
+        public static void BuildBootScene(string firstScene)
         {
             var boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("GameBootstrap").AddComponent<GameBootstrap>().Configure("MansionSlice");
+            new GameObject("GameBootstrap").AddComponent<GameBootstrap>().Configure(firstScene);
             if (!EditorSceneManager.SaveScene(boot, k_BootScenePath))
                 throw new System.Exception($"[MansionSliceBuilder] Could not save {k_BootScenePath}");
         }
 
-        static void RegisterInBuildList()
+        public static void RegisterInBuildList(params string[] paths)
         {
             List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
-            if (scenes.All(s => s.path != k_ScenePath))
-                scenes.Add(new EditorBuildSettingsScene(k_ScenePath, true));
+            foreach (string path in paths)
+                if (scenes.All(s => s.path != path))
+                    scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

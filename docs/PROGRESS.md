@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 5 done (ten item vehicle repair). Next: expand to the 8 km² island.
+**Current milestone:** 6 done (island first pass). Next: island detail (rivers, roads, vegetation, POIs) and outdoor zombies.
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -41,10 +41,18 @@
 * Also: URP upscaler set through the new priority list (STP now really on), setup keeps extra build scenes (D-119).
 * Tests: EditMode 46/46, PlayMode 20/20 (bag, fitting rules, saved progress; mansion chain now collects all parts, fits them and starts the car). Compile: 0 errors, 0 warnings.
 
+## Milestone 6 (2026-12-11): the island, first pass
+* `tools/unity.sh world` generates the island from seed 20261210: 8.15 km² of land on a 4.5 by 3 km world, irregular coast with bays, coves, a lagoon and islets, a 280 m mountain range with snow, desert, swamp, grassland and forest. Preview map: `docs/screenshots/island_preview.png`.
+* 48 terrain tile scenes stream in a 3 by 3 neighbourhood around the player; far proxies show the rest of the island; ocean around it.
+* The mansion slice now sits on a flattened pad near the south west coast; Boot loads Island. The whole mansion story still plays there.
+* `tools/unity.sh shots` renders review screenshots (`docs/screenshots/island_*.png`). It found and fixed two rendering bugs (D-121).
+* Tests: EditMode 53/53 (tile math, determinism, land area at least 8 km², sea on every edge, irregular coast, pad, site), PlayMode 22/22 (tiles stream and unload, terrain under the mansion, fall recovery). Compile: 0 errors, 0 warnings.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
 ## Next
-1. Expand to the 8 km² irregular island (terrain, mansion placed on it, streaming, zombies outdoors).
-2. When the Owner's design document arrives: replace placeholders (BACKLOG B-007, B-014, D-118 parts).
+1. Island detail: rivers, roads, vegetation and rock scatter, POIs, better terrain textures and water (BACKLOG B-018, B-019).
+2. Outdoor zombies: NavMesh per tile and the Spawn Director (B-021).
+3. When the Owner's design document arrives: replace placeholders (B-007, B-014, D-118 parts) and reshape the island if needed.

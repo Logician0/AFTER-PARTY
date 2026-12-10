@@ -33,6 +33,20 @@ namespace Game.EditorTools.Pipeline
         };
 
         /// <summary>Entry point called by BuildTools.SetupProject. Idempotent.</summary>
+        /// <summary>
+        /// GPU Resident Drawer needs BatchRendererGroup shader variants, or player builds strip them
+        /// ("BatchRendererGroup Variants" must be Keep All).
+        /// </summary>
+        static void KeepBatchRendererGroupVariants()
+        {
+            UnityEngine.Object graphics = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0];
+            var so = new SerializedObject(graphics);
+            SerializedProperty stripping = so.FindProperty("m_BrgStripping");
+            if (stripping == null) return;
+            stripping.intValue = 2; // Keep All
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void Apply()
         {
             var source = FindTemplateAsset();
@@ -45,6 +59,7 @@ namespace Game.EditorTools.Pipeline
             SetForwardPlus(assets[1]);
             GraphicsSettings.defaultRenderPipeline = assets[1];
             WriteQualityLevels(assets);
+            KeepBatchRendererGroupVariants();
             AssetDatabase.SaveAssets();
             Debug.Log("[QualityTierSetup] Quality tiers Low, Medium, High, Ultra configured.");
         }

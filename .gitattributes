@@ -34,3 +34,6 @@
 Assets/_Game/Scenes/World/**/*.asset filter=lfs diff=lfs merge=lfs -text
 **/LightingData.asset filter=lfs diff=lfs merge=lfs -text
 docs/screenshots/*.png filter=lfs diff=lfs merge=lfs -text
+# Generated world data (tools/unity.sh world): terrain heights/splats, far proxies (Bible 4.1)
+Assets/_Game/Data/World/Terrain/*.asset filter=lfs diff=lfs merge=lfs -text
+Assets/_Game/Data/World/Far/*.asset filter=lfs diff=lfs merge=lfs -text

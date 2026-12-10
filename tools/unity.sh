@@ -42,13 +42,16 @@ case "$CMD" in
   bake)      method BakeLighting ;;
   validate)  method ValidateAssets ;;
   mansion)   run -quit -executeMethod Game.EditorTools.MansionSliceBuilder.Build ;;
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion>" >&2; exit 64 ;;
+  island-preview) run -quit -executeMethod Game.EditorTools.World.IslandPreview.Write ;;
+  world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
+  shots)     "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.Capture ;;  # needs graphics
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e
 
 # Surface compile errors and our own log lines.
-grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
 case "$CMD" in test-*)
   [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
   [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"

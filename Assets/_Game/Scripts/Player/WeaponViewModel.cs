@@ -71,6 +71,7 @@ namespace Game.Player
                 m_Model.transform.localPosition = new Vector3(0f, 0f, weapon.ViewSize.z * 0.5f);
                 var renderer = m_Model.GetComponent<Renderer>();
                 renderer.material.color = weapon.PlaceholderColor;
+                renderer.material.SetTexture("_BaseMap", Texture2D.whiteTexture); // never leave the base map empty (D-121)
             }
             if (m_Model == null) return;
             m_Model.name = "ViewModel_" + weapon.Id;

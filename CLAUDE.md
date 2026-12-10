@@ -37,6 +37,9 @@ tools/unity.sh test-play    # PlayMode tests -> TestResults/play.xml
 tools/unity.sh build-win    # Builds/Windows/GAME_NAME.exe (Mono, LZ4)
 tools/unity.sh build-mac
 tools/unity.sh mansion     # regenerate MansionSlice + Boot scenes and placeholder data (MansionSliceBuilder)
+tools/unity.sh world       # generate the island: terrain tiles, far proxies, Island scene (WorldBuilder, seeded)
+tools/unity.sh island-preview  # top down island map -> docs/screenshots/island_preview.png
+tools/unity.sh shots       # render review screenshots of the Island scene (needs graphics)
 python3 tools/size_report.py  # writes docs/SIZE_REPORT.md
 ```
 

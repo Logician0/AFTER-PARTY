@@ -84,6 +84,7 @@ namespace Game.Characters
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);
             block.SetColor("_Color", color);
+            block.SetTexture("_BaseMap", Texture2D.whiteTexture); // never leave the base map empty (D-121)
             renderer.SetPropertyBlock(block);
             return part;
         }

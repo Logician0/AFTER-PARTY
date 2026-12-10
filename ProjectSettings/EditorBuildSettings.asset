@@ -17,5 +17,152 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Test/MansionSlice.unity
     guid: 717af25e08474480f821c0054b86ed03
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Island.unity
+    guid: 0961a9be3282241cb941442170b6c6f2
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_2_0.unity
+    guid: dd1d23c13c6484874b7107827de2869e
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_3_0.unity
+    guid: e95fac1e1eb794c89907b6b6b96f46cb
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_4_0.unity
+    guid: 191dbcf115aeb450d9e50cc39d999080
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_5_0.unity
+    guid: 9c3fffed8c2254a0fb743b28a77670f8
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_6_0.unity
+    guid: 07d14b9dbefb548a58fe30677058c488
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_7_0.unity
+    guid: 7ec3552d81a3849d5841fd031d974cd6
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_0_1.unity
+    guid: 2bb198cfec5dd4898bbe3d13ce3b6bca
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_1_1.unity
+    guid: b7e03af70d8e0473eb0973b906272a82
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_2_1.unity
+    guid: 47a2a79a9a3d748ef8ea616c08b82560
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_3_1.unity
+    guid: aea9f1624fcbb4ace9c3d1ad5862a109
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_4_1.unity
+    guid: 76ce4f8c2589c4eb38588cb2078eec4a
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_5_1.unity
+    guid: 07019b8818b7e402580ce17b4c3f10d4
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_6_1.unity
+    guid: 68468611fc1874516bb57eb46f84d3f5
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_7_1.unity
+    guid: e8e6be456b28b48f3be3938cdd4f917c
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_8_1.unity
+    guid: b4a7a7e79762f489eaa08e4beefc7165
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_0_2.unity
+    guid: 93ff060b4189b4c33b26968b77e91390
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_1_2.unity
+    guid: 87e6050aaa4824092aa50ebb9446f437
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_2_2.unity
+    guid: 3ee170bdce5d748a183903379109ff02
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_3_2.unity
+    guid: 19f9d5f70db4240d48929500fc422852
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_4_2.unity
+    guid: 5a3b84b2d43b44746aae5156a8cbced1
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_5_2.unity
+    guid: 92f1465bd5c184e77a096760524aed09
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_6_2.unity
+    guid: 53b295680fe064e73a40885ca456ea3a
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_7_2.unity
+    guid: 700c0104848d042ffbf0e468270fd92b
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_8_2.unity
+    guid: 6ff0d04724d8b49acb4d67f51a9bab59
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_0_3.unity
+    guid: 242585dd03364484299db5413a98025b
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_1_3.unity
+    guid: 22f210733adfe4431b0984816b2d5ab8
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_2_3.unity
+    guid: 2f356b2fc21ba417b9ae59c5eb29af74
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_3_3.unity
+    guid: a9dbf66fac68c4ee3ad4fe7634d34c57
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_4_3.unity
+    guid: 213da968d87444f16af037d4cf374e37
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_5_3.unity
+    guid: c9247c4b7bb4c4faf8801524579cd46f
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_6_3.unity
+    guid: 7cf8e54b007714732ba225fe86a5d5df
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_7_3.unity
+    guid: d292492535da5402f918a084b522c24f
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_8_3.unity
+    guid: 1c04ffa39ea504f1db25f6e15d328134
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_0_4.unity
+    guid: 38bfc3180dfee41f49884a6c9b87c721
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_1_4.unity
+    guid: 8ccc4fc6f0fc2423e9f2790bbeb1ab9a
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_2_4.unity
+    guid: 2995a1491df46470d8fc6b5741d195a0
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_3_4.unity
+    guid: 342c80d19bcee46dea21db4383505f76
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_4_4.unity
+    guid: 3ddcf687b013346b29cbb34920184736
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_5_4.unity
+    guid: 7d9e86636786e4f48aeb76cc527eeb64
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_6_4.unity
+    guid: 023c3017de80444a6b474174221a23c1
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_7_4.unity
+    guid: f555444f014cd4946a4379d294d7d27b
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_8_4.unity
+    guid: 609e29e25108049ca893e6df905f4616
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_2_5.unity
+    guid: 7bd0ae4b636a44eefa207b5953e079dc
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_3_5.unity
+    guid: f99cc48f8a9704e91b0a08122da76281
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_4_5.unity
+    guid: 343d4566833b849d9b64a6007ef75d9c
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_5_5.unity
+    guid: 09a3546ac05104a6ba229ddb93a9956d
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_6_5.unity
+    guid: 016094fe0d2314af2bd57b14566838bd
+  - enabled: 1
+    path: Assets/_Game/Scenes/World/Tiles/Tile_7_5.unity
+    guid: 4bba1b3d650ea47028ac12ec6f89daee
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
