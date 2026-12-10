@@ -58,7 +58,9 @@
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).
 
-## Next
-1. Outdoor zombies: NavMesh per tile and the Spawn Director (B-021).
-2. First POIs on the road end pads: placeholder town, gas station, ranger hut (B-018).
-3. Real nature and terrain art when the Owner approves a style (B-019).
+## Next (in progress: detailed tropical map, D-123)
+1. `tools/fetch_assets.py`: download CC0 sources to `/SourceArt` and log licenses. Textures (2k): coast_sand_01, damp_beach_sand, leafy_grass, forest_leaves_04, brown_mud_leaves_01, aerial_rocks_02, cliff_side, mossy_rock, red_laterite_soil_stones, asphalt_02, palm_tree_bark (Poly Haven); grass atlas Foliage001 (ambientCG). Models: fern_02, calathea_orbifolia_01, anthurium_botany_01, shrub_03, shrub_04, pachira_aquatica_01, rock_07, rock_09, stone_01, boulder_01, rock_face_01, rock_face_02 (Poly Haven).
+2. Blender batch script: decimate the models with LODs; build 3 palm variants (bark texture, script painted frond texture) and 2 jungle canopy trees.
+3. Reshape biomes to tropical (beach, jungle, highland rainforest, grassland and farmland, rocky peak, mangrove), steeper cliff coasts, location pads joined by a road network, placeholder landmark blocks per location.
+4. Real terrain layers with normal maps, grass details, turquoise shallow water shader, URP post processing (tonemapping, bloom).
+5. Outdoor zombies after the map pass.
