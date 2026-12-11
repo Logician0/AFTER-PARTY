@@ -585,6 +585,9 @@ namespace Game.EditorTools.World
         /// Saves the combined mesh as an asset and returns a static, shadow casting GameObject with an LOD cull and a
         /// collider: the mesh itself for enterable buildings, otherwise its bounding box.
         /// </summary>
+        /// <summary>Collide with the mesh itself even when not enterable (metro halls, stairs and tunnels).</summary>
+        public bool SolidMesh;
+
         public GameObject Save(string name, string folder, Transform parent, Vector3 position, float yaw, bool collider = true)
         {
             // Glass is its own renderer: see-through, casting no shadow and left out of the light bake.
@@ -618,7 +621,7 @@ namespace Game.EditorTools.World
                 GameObjectUtility.SetStaticEditorFlags(pane, StaticEditorFlags.BatchingStatic);
                 renderers.Add(paneRenderer);
             }
-            if (collider && m_Enterable)
+            if (collider && (m_Enterable || SolidMesh))
                 go.AddComponent<MeshCollider>().sharedMesh = mesh; // walk inside: walls, floors, stairs and furniture collide
             else if (collider)
             {

@@ -62,7 +62,7 @@ namespace Game.Tests
             Terrain terrain = GameObject.Find("Terrain_" + WorldGrid.TileName(home)).GetComponent<Terrain>();
             Vector3 p = player.transform.position;
             Assert.AreEqual(p.y, terrain.SampleHeight(p) + terrain.transform.position.y, 0.5f, "terrain pad sits under the mansion");
-            Assert.Greater(terrain.terrainData.treeInstanceCount, 100, "the tile has scattered trees and rocks");
+            Assert.Greater(terrain.terrainData.treeInstanceCount, 20, "the tile has trees and rocks (city lawns are sparse, D-146)");
             Assert.IsNotNull(GameObject.Find("Rivers"), "river water is always loaded");
 
             // Move far east: old tiles unload, new ones load, proxies swap back.
@@ -86,7 +86,7 @@ namespace Game.Tests
             yield return new WaitForSeconds(1.5f);
             var cc = player.GetComponent<CharacterController>();
             cc.enabled = false;
-            player.transform.position = new Vector3(100f, -50f, 100f);
+            player.transform.position = new Vector3(100f, -90f, 100f);
             cc.enabled = true;
             yield return null;
             yield return null;

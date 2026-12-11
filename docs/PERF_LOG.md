@@ -43,3 +43,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Island milestone 4 (D-144)
 * World build 110 s; 174 location buildings, 16 roads 10.2 km, 83,151 trees and rocks. Building meshes 85 MB, terrain data 95 MB, map texture 164 KB.
 * Rain is one particle system (max 6,000 particles) following the camera. Frame time not measured on hardware yet (Owner playtest).
+
+## 2026-12-12 Island city (D-146)
+* World build about 300 s; 483 places (1256 meshes) plus 829 city buildings from 36 prefabs (3 MB), 158 streets, 10 stations, 9 tunnels. Light bake 401 s (city kept out of the GPU bake).
+* Data: building meshes 233 MB, terrain 224 MB (1024 detail resolution for 5x grass), world data 525 MB in all. Frame time not measured on hardware yet (Owner playtest).

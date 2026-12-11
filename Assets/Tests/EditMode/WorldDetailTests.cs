@@ -151,19 +151,21 @@ namespace Game.Tests
                 Vector3 p = s.Position;
                 Assert.Greater(p.y, 1f, "nothing in the sea");
                 Assert.IsFalse(Plan.TryGetPad(p.x, p.z, 0f, out Location pad), "nothing on " + pad.Name);
-                Assert.LessOrEqual(Plan.RoadMask.Sample(p.x, p.z), 0.02f, "nothing on roads");
+                if (!s.Street) Assert.LessOrEqual(Plan.RoadMask.Sample(p.x, p.z), 0.02f, "nothing on roads"); // street palms line the sidewalks
                 Assert.LessOrEqual(Plan.WetMask.Sample(p.x, p.z), 0.05f, "nothing in rivers");
                 Biome biome = Plan.Generator.BiomeAt(p.x, p.z, p.y);
                 if (s.Kind == ScatterKind.MangroveTree) Assert.AreEqual(Biome.Mangrove, biome);
                 if (s.Kind == ScatterKind.CanopyTree) Assert.IsTrue(biome == Biome.Jungle || biome == Biome.Highland, "canopy trees grow in the jungle");
                 if (biome == Biome.Beach) Assert.IsTrue(s.Kind == ScatterKind.Palm || s.Kind == ScatterKind.Boulder, "the beach has palms");
-                if (biome == Biome.Jungle && !ScatterPlanner.IsRock(s.Kind)) jungle++;
-                if (biome == Biome.Grassland && !ScatterPlanner.IsRock(s.Kind)) grass++;
+                bool wild = !CityPlanner.IsUrban(Plan, p.x, p.z); // city ground has its own sparse planting (D-146)
+                if (wild && biome == Biome.Jungle && !ScatterPlanner.IsRock(s.Kind)) jungle++;
+                if (wild && biome == Biome.Grassland && !ScatterPlanner.IsRock(s.Kind) && !s.Street) grass++;
             }
             // Tree density per biome area, sampled on the scatter grid.
             for (float z = 3f; z < WorldGrid.k_SizeZ; z += 30f)
             for (float x = 3f; x < WorldGrid.k_SizeX; x += 30f)
             {
+                if (CityPlanner.IsUrban(Plan, x, z)) continue;
                 Biome biome = Plan.Generator.BiomeAt(x, z, Plan.Map.Sample(x, z));
                 if (biome == Biome.Jungle) jungleCells++;
                 if (biome == Biome.Grassland) grassCells++;

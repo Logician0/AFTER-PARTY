@@ -22,7 +22,8 @@ namespace Game.EditorTools.World
         public const int k_HeightSamplesPerTile = 256;   // 257 heightmap, about 1.95 m spacing
         const int k_AlphamapResolution = 256;     // about 2 m per splat texel
         const float k_BladePatchShare = 0.35f;    // blade grass patches per painted density unit (D-141)
-        const int k_DetailResolution = 512;       // 1 m per grass and plant cell (Unity draws at most 16 per cell, D-129)
+        const int k_DetailResolution = 1024;      // 0.49 m per grass cell: 4x the cells of D-129 (Unity draws at most 16 per cell)
+        const float k_GrassBoost = 1.25f;         // with the 4x cells: 5x the grass per m² of D-129 (Owner)
         const int k_FarStep = 8;                  // far proxy: every 8th sample, about 15.6 m
         const float k_HeightRange = WorldGrid.k_MaxHeight - WorldGrid.k_MinHeight;
 
@@ -73,6 +74,8 @@ namespace Game.EditorTools.World
         {
             var timer = System.Diagnostics.Stopwatch.StartNew();
             var plan = new WorldPlan(k_Seed, k_HeightSamplesPerTile);
+            LocationBuilder.PlanCatalogue(plan); // place footprints first, so trees and grass keep off them (D-145)
+            plan.PlanCity();                     // city lots and metro (D-146)
             IslandMap map = plan.Map;
             Vector3 site = plan.MansionSite;
 
@@ -176,6 +179,7 @@ namespace Game.EditorTools.World
             for (int i = 0; i < res; i++)
                 heights[j, i] = (map[i0 + i, j0 + j] - WorldGrid.k_MinHeight) / k_HeightRange;
             data.SetHeights(0, 0, heights);
+            MetroHoles(tile, plan, data);
 
             data.terrainLayers = layers;
             data.alphamapResolution = k_AlphamapResolution;
@@ -233,6 +237,7 @@ namespace Game.EditorTools.World
                 float x = origin.x + i * texel, z = origin.z + j * texel;
                 float h = map.Sample(x, z);
                 Biome biome = plan.Generator.BiomeAt(x, z, h);
+                if (CityPlanner.IsUrban(plan, x, z) && (biome == Biome.Jungle || biome == Biome.Highland)) biome = Biome.Grassland; // city lawns, not jungle floor
                 float patch = Mathf.PerlinNoise(x * 0.011f + 31.7f, z * 0.011f + 11.3f), fine = Mathf.PerlinNoise(x * 0.045f + 7.1f, z * 0.045f + 3.9f);
                 System.Array.Clear(w, 0, layerCount);
                 w[k_LayerOfBiome[(int)biome]] = 1f;
@@ -297,7 +302,7 @@ namespace Game.EditorTools.World
             {
                 float x = origin.x + (i + 0.5f) * cell, z = origin.z + (j + 0.5f) * cell;
                 float h = map.Sample(x, z);
-                if (h < 1.8f || plan.TryGetPad(x, z, 0.5f, out _)) continue;
+                if (h < 1.8f || plan.TryGetPad(x, z, 0.5f, out _) || plan.InPlace(x, z, 0.5f)) continue;
                 float slope = ScatterPlanner.Slope(map, x, z);
                 Biome biome = plan.Generator.BiomeAt(x, z, h);
                 int gx = Mathf.FloorToInt(x / cell), gz = Mathf.FloorToInt(z / cell);
@@ -309,7 +314,7 @@ namespace Game.EditorTools.World
                              * (1f - Smooth(0.02f, 0.45f, plan.WetMask.Sample(x, z) + jitter * 0.3f))
                              * (1f - Smooth(30f, 42f, slope + jitter * 10f))
                              * Smooth(2.2f, 4.2f, h + jitter * 1.2f)
-                             * (plan.TryGetPad(x, z, 2.5f, out _) ? 0.15f : plan.TryGetPad(x, z, 6f, out _) ? 0.55f : 1f);
+                             * (plan.TryGetPad(x, z, 2.5f, out _) || plan.InPlace(x, z, 2f) ? 0.15f : plan.TryGetPad(x, z, 6f, out _) || plan.InPlace(x, z, 5f) ? 0.55f : 1f);
                 if (edge <= 0.01f) continue;
                 // Biomes blend: the density is averaged over the cell and four points 7 m away.
                 float density = 0f;
@@ -320,7 +325,7 @@ namespace Game.EditorTools.World
                     density += GrassDensity(s == 0 ? biome : plan.Generator.BiomeAt(sx, sz, sh), sx, sz);
                 }
                 float clump = Mathf.PerlinNoise(x * 0.11f + 1.7f, z * 0.11f + 3.9f);
-                density *= 0.2f * (0.75f + 0.5f * clump) * edge;
+                density *= 0.2f * k_GrassBoost * (0.75f + 0.5f * clump) * edge;
                 // Full grass inside, thinning into a short dry fringe toward the edge.
                 float fringe = 1f - Smooth(0.35f, 0.8f, edge);
                 // The main grass splits between two clump shapes in patches; wild tall tufts stand in drifts.
@@ -334,16 +339,16 @@ namespace Game.EditorTools.World
                 layers[(int)DetailKind.GrassShort][j, i] = Mathf.Clamp(Mathf.RoundToInt(density * blades * fringe * 0.8f + (roll < 0.25f * edge ? 1f : 0f)), 0, 16);
                 if (edge < 0.4f) continue; // no plants or pebbles in the fringe
                 bool forest = biome == Biome.Jungle || biome == Biome.Highland || biome == Biome.Mangrove;
-                if (forest && roll < (biome == Biome.Mangrove ? 0.05f : 0.11f))
+                if (forest && roll < (biome == Biome.Mangrove ? 0.0125f : 0.0275f))
                 {
                     DetailKind plant = pick < 0.6f ? DetailKind.Fern : pick < 0.82f ? DetailKind.Calathea : DetailKind.Anthurium;
                     layers[(int)plant][j, i] = 1;
                 }
-                else if ((biome == Biome.Peak && roll < 0.03f) || (biome == Biome.Grassland && roll < 0.0025f) || (biome == Biome.Beach && roll < 0.0025f))
+                else if ((biome == Biome.Peak && roll < 0.0075f) || (biome == Biome.Grassland && roll < 0.000625f) || (biome == Biome.Beach && roll < 0.000625f))
                 {
                     layers[(int)DetailKind.Pebble][j, i] = 1;
                 }
-                else if (biome == Biome.Grassland && roll < 0.01f)
+                else if (biome == Biome.Grassland && roll < 0.0025f) // plant chances are per 0.49 m cell (a quarter of D-129's)
                 {
                     layers[(int)DetailKind.Fern][j, i] = 1;
                 }
@@ -377,11 +382,11 @@ namespace Game.EditorTools.World
                     float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.Position.x, s.Position.z));
                     float ragged = radius * (0.75f + 0.5f * Hash01(Mathf.FloorToInt(x / cell), Mathf.FloorToInt(z / cell), 5));
                     if (d > ragged) continue;
-                    int want = Mathf.RoundToInt(Mathf.Lerp(12f, 5f, d / ragged) * k_BladePatchShare);
+                    int want = Mathf.Min(16, Mathf.RoundToInt(Mathf.Lerp(12f, 5f, d / ragged) * k_BladePatchShare * k_GrassBoost));
                     if (want > layers[(int)DetailKind.Grass][j, i]) layers[(int)DetailKind.Grass][j, i] = want;
                     if (d < 1.2f) layers[(int)DetailKind.GrassTall][j, i] = Mathf.Max(layers[(int)DetailKind.GrassTall][j, i], 1); // a few tall tufts hug the trunk
                     layers[(int)DetailKind.GrassShort][j, i] = Mathf.Max(layers[(int)DetailKind.GrassShort][j, i], d < 1.2f ? 3 : 1);
-                    if (s.Kind == ScatterKind.CanopyTree && d > 1.2f && Hash01(i + tile.x * res, j + tile.y * res, 6) < 0.2f)
+                    if (s.Kind == ScatterKind.CanopyTree && d > 1.2f && Hash01(i + tile.x * res, j + tile.y * res, 6) < 0.05f)
                         layers[(int)DetailKind.Fern][j, i] = 1;
                 }
             }
@@ -400,6 +405,37 @@ namespace Game.EditorTools.World
                 case Biome.Mangrove: return Smooth(0.4f, 0.6f, patch) * 5f;
                 default: return 4f + Smooth(0.4f, 0.7f, patch) * 9f; // jungle and highland clearings
             }
+        }
+
+        /// <summary>Cuts the terrain over the top of each metro entrance so the stairs open to the sky (D-146).</summary>
+        static void MetroHoles(Vector2Int tile, WorldPlan plan, TerrainData data)
+        {
+            int res = data.holesResolution;
+            bool[,] solid = null;
+            Vector3 origin = WorldGrid.TileOrigin(tile);
+            float cell = WorldGrid.k_TileSize / res;
+            foreach (MetroStation st in plan.City.Stations)
+            {
+                float yaw = st.EntranceYaw * Mathf.Deg2Rad;
+                var dir = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
+                var side = new Vector2(dir.y, -dir.x);
+                var top = new Vector2(st.Entrance.x, st.Entrance.z);
+                if (top.x < origin.x - 20f || top.y < origin.z - 20f || top.x > origin.x + WorldGrid.k_TileSize + 20f || top.y > origin.z + WorldGrid.k_TileSize + 20f) continue;
+                for (int j = 0; j < res; j++)
+                for (int i = 0; i < res; i++)
+                {
+                    var p = new Vector2(origin.x + (i + 0.5f) * cell, origin.z + (j + 0.5f) * cell) - top;
+                    float along = Vector2.Dot(p, dir), across = Vector2.Dot(p, side);
+                    if (along < -0.5f || along > 8f || Mathf.Abs(across) > 2.9f) continue;
+                    if (solid == null)
+                    {
+                        solid = new bool[res, res];
+                        for (int a = 0; a < res; a++) for (int b = 0; b < res; b++) solid[a, b] = true;
+                    }
+                    solid[j, i] = false;
+                }
+            }
+            if (solid != null) data.SetHoles(0, 0, solid);
         }
 
         /// <summary>FNV-1a of a string (string.GetHashCode differs between runtimes and runs).</summary>
@@ -454,6 +490,7 @@ namespace Game.EditorTools.World
             int buildings = LocationBuilder.Build(plan);
             Debug.Log($"[WorldBuilder] {buildings} location buildings");
             buildings += LocationBuilder.BuildCatalogue(plan); // every place of the Owner's list (D-145)
+            buildings += LocationBuilder.BuildCity(plan);      // city blocks, streets and metro (D-146)
             VehicleAssets.Place(plan);
             List<GameObject> proxies = BuildFarProxies(plan, landTiles);
 

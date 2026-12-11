@@ -9,13 +9,20 @@ namespace Game.EditorTools.World
     /// <summary>Every place of the Owner's list as a district blockout (D-145, CataloguePlanner).</summary>
     public static partial class LocationBuilder
     {
-        /// <summary>Reads docs/ISLAND_LOCATIONS.md and builds all its places. Returns the number of meshes saved.</summary>
-        public static int BuildCatalogue(WorldPlan plan)
+        /// <summary>Reads docs/ISLAND_LOCATIONS.md and stores where each place stands in the plan.</summary>
+        public static void PlanCatalogue(WorldPlan plan)
         {
             string path = Path.Combine(Application.dataPath, "..", LocationCatalogue.k_Path);
-            if (!File.Exists(path)) { Debug.LogWarning("[LocationBuilder] no location list at " + path); return 0; }
-            List<CatalogueEntry> entries = LocationCatalogue.Parse(File.ReadAllText(path));
-            List<PlacedEntry> placed = CataloguePlanner.Place(plan, entries);
+            if (!File.Exists(path)) { Debug.LogWarning("[LocationBuilder] no location list at " + path); return; }
+            plan.SetPlaces(CataloguePlanner.Place(plan, LocationCatalogue.Parse(File.ReadAllText(path))));
+        }
+
+        /// <summary>Builds all places of the plan (PlanCatalogue first). Returns the number of meshes saved.</summary>
+        public static int BuildCatalogue(WorldPlan plan)
+        {
+            if (plan.Places.Count == 0) PlanCatalogue(plan);
+            List<PlacedEntry> placed = plan.Places;
+            int listed = placed.Count;
             s_Plan = plan;
             var root = new GameObject("Island Places").transform;
             var objects = new GameObject[placed.Count];
@@ -50,7 +57,7 @@ namespace Game.EditorTools.World
             }
             int missing = 0;
             for (int i = 0; i < placed.Count; i++) if (objects[i] == null) missing++;
-            Debug.Log($"[LocationBuilder] {entries.Count} listed places, {placed.Count - missing} built ({meshes} meshes), {entries.Count - placed.Count + missing} without ground");
+            Debug.Log($"[LocationBuilder] {listed} listed places, {placed.Count - missing} built ({meshes} meshes), {missing} without a building");
             return meshes;
         }
 
@@ -75,28 +82,73 @@ namespace Game.EditorTools.World
             switch (p.Entry.Type)
             {
                 case Archetype.Villa:
-                    Building("Villa", Vector3.zero, 0f, w, d, F(Pick(M.Stucco, Pastel()), 2, 3.3f, 3.4f, 2.2f, 2.2f, 0.4f, M.DarkTrim, ribbon: s_Random.Next(2) == 0),
-                        Pick(BuildingKit.Roof.Flat, BuildingKit.Roof.Hip), M.ClayTiles, 0.4f);
+                {
+                    int floors = 2;
+                    d = 12f; // the footprint also holds the pool terrace behind
+                    Building("Villa", Vector3.zero, 0f, w, d, F(Pick(M.Stucco, M.Plaster("Villa", new Color(0.93f, 0.92f, 0.88f)), Pastel()), floors, 3.3f, 3.4f, 2.4f, 2.3f, 0.3f, M.DarkTrim, ribbon: true),
+                        BuildingKit.Roof.Flat, M.RoofFlat, kind: KindFor(p.Entry, RoomKind.House));
+                    Balconies(w, d, floors, 3.3f);
+                    Rooftop(w, d, floors * 3.3f, solar: true);
+                    var pool = new BuildingKit();
+                    pool.Box(M.Deck, new Vector3(0f, -0.2f, 0f), new Vector3(w, 0.3f, 7f));
+                    pool.Box(M.PoolWater, new Vector3(0f, -0.2f, 0.4f), new Vector3(w - 4f, 0.32f, 4f));
+                    Save(pool, "PoolTerrace", new Vector3(0f, 0f, d * 0.5f + 3.8f), 0f, collider: false);
+                    Canopy(new Vector3(-w * 0.5f + 3f, 0f, d * 0.5f + 3.8f), 0f, 5f, 5f, 2.8f, M.Deck, M.Deck);
+                    Landscape(w, d, 4);
                     break;
+                }
                 case Archetype.Shop:
-                    Building("Shop", Vector3.zero, 0f, w, d, F(Pastel(), s_Random.Next(1, 3), 4f, 3.6f, 1.6f, 1.8f, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat);
+                {
+                    int floors = s_Random.Next(1, 3);
+                    Building("Shop", Vector3.zero, 0f, w, d, F(Pastel(), floors, 4f, 3.6f, 1.6f, 1.8f, 0.9f, M.DarkTrim, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat, kind: KindFor(p.Entry, RoomKind.Shop));
                     Canopy(new Vector3(0f, 0f, -d * 0.5f - 1.4f), 0f, w * 0.8f, 2.4f, 3f, M.Awning, M.Steel);
+                    Sign(new Vector3(0f, 3.4f, -d * 0.5f - 0.15f), w * 0.6f);
+                    Rooftop(w, d, floors * 4f, solar: false);
+                    Landscape(w, d, 2);
                     break;
+                }
                 case Archetype.Hall:
+                {
+                    d = 24f; // the footprint also holds the entrance canopy and lamps in front
                     Building("Hall", Vector3.zero, 0f, w, d, F(Pick(M.Stucco, M.Concrete), 2, 5f, 5f, 3.2f, 2.8f, 1.1f, M.DarkTrim, ribbon: true, shopfront: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat);
-                    Canopy(new Vector3(0f, 0f, -d * 0.5f - 2.5f), 0f, 12f, 4.5f, 4.5f, M.WhitePaint, M.Steel);
+                        BuildingKit.Roof.Flat, M.RoofFlat, kind: KindFor(p.Entry, RoomKind.Bar));
+                    var front = new BuildingKit();
+                    front.Box(M.Glass, new Vector3(0f, 0f, -d * 0.5f - 0.3f), new Vector3(14f, 9.6f, 0.12f)); // glass atrium wall
+                    front.Box(M.WhitePaint, new Vector3(0f, 9.6f, -d * 0.5f - 4f), new Vector3(18f, 0.5f, 8f), bottom: true); // cantilever canopy
+                    foreach (float x in new[] { -7.5f, 7.5f }) front.Box(M.Steel, new Vector3(x, 0f, -d * 0.5f - 7.5f), new Vector3(0.4f, 9.6f, 0.4f));
+                    Save(front, "Entrance", Vector3.zero);
+                    Sign(new Vector3(0f, 10.4f, -d * 0.5f - 8.1f), 12f);
+                    Rooftop(w, d, 10f, solar: true);
+                    Landscape(w, d, 6);
+                    Lamps(w, d);
                     break;
+                }
                 case Archetype.Tower:
-                    Building("Tower", Vector3.zero, 0f, w, d, F(Pick(M.Concrete, M.Stucco), s_Random.Next(5, 9), 3.3f, 3.2f, 2.4f, 2.2f, 0.3f, M.DarkTrim, ribbon: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat);
+                {
+                    int floors = s_Random.Next(5, 9);
+                    Building("Tower", Vector3.zero, 0f, w, d, F(Pick(M.Concrete, M.Stucco), floors, 3.3f, 3.2f, 2.4f, 2.2f, 0.3f, M.DarkTrim, ribbon: true),
+                        BuildingKit.Roof.Flat, M.RoofFlat, kind: KindFor(p.Entry, RoomKind.Hotel));
+                    Balconies(w, d, floors, 3.3f);
+                    var crown = new BuildingKit();
+                    crown.Box(M.DarkTrim, new Vector3(0f, floors * 3.3f, 0f), new Vector3(w + 0.6f, 0.6f, d + 0.6f));
+                    crown.Box(M.Glass, new Vector3(0f, floors * 3.3f + 0.6f, 0f), new Vector3(w * 0.6f, 3f, d * 0.6f));
+                    Save(crown, "Crown", Vector3.zero);
+                    Landscape(w, d, 4);
+                    Lamps(w, d);
                     break;
+                }
                 case Archetype.Industrial:
                     Building("Shed", Vector3.zero, 0f, w, d, F(Pick(M.Corrugated, M.RustyIron), 1, 8f, 6f, 3.5f, 1.2f, 5.5f, M.DarkTrim),
-                        BuildingKit.Roof.Gable, M.Corrugated, 0.2f);
+                        BuildingKit.Roof.Gable, M.Corrugated, 0.2f, kind: KindFor(p.Entry, RoomKind.Storage));
+                    var yard = new BuildingKit();
+                    for (int i = 0; i < 3; i++) yard.Box(Pick(M.RedPaint, M.YellowPaint, M.Steel), new Vector3(w * 0.5f + 3f, i * 1.3f, -d * 0.25f + i * 0.2f), new Vector3(2.4f, 1.3f, 6f)); // stacked containers
+                    yard.Box(M.YellowPaint, new Vector3(0f, 0.02f, -d * 0.5f - 4f), new Vector3(w * 0.8f, 0.02f, 0.2f));
+                    Save(yard, "ServiceYard", Vector3.zero);
+                    Lamps(w, d);
                     break;
                 case Archetype.Hut:
                     Building("Hut", Vector3.zero, 0f, w, d, F(Pick(M.WhitePlanks, M.Stucco, M.RedPlanks), 1, 3f, 2.5f, 1f, 1f), BuildingKit.Roof.Gable, M.ClayTiles, 0.5f);
+                    Landscape(w, d, 1);
                     break;
                 case Archetype.Kiosk:
                 {
@@ -161,6 +213,93 @@ namespace Game.EditorTools.World
                     break;
                 }
             }
+        }
+
+        /// <summary>Furnishing kind for a place from its name (cafés furnish as bars, clinics as wards and so on).</summary>
+        static RoomKind KindFor(CatalogueEntry e, RoomKind fallback)
+        {
+            string n = e.Name.ToLowerInvariant();
+            bool Has(params string[] words) { foreach (string w in words) if (n.Contains(w)) return true; return false; }
+            if (Has("clinic", "medical", "pharmacy", "first aid", "hospital", "veterinary")) return RoomKind.Ward;
+            if (Has("casino", "club", "bar", "lounge", "restaurant", "café", "cafe", "coffee", "bistro", "grill", "canteen", "cinema", "arcade", "pizza", "tea")) return RoomKind.Bar;
+            if (Has("hotel", "lodge", "accommodation", "quarters", "suite", "residence", "guest", "dormitor")) return RoomKind.Hotel;
+            if (Has("office", "administration", "security", "control", "reception", "headquarters", "station", "centre", "center")) return RoomKind.Office;
+            if (Has("shop", "store", "market", "boutique", "mall", "supermarket", "pro shop")) return RoomKind.Shop;
+            if (Has("garage", "maintenance", "repair", "hangar")) return RoomKind.Garage;
+            if (Has("warehouse", "depot", "storage", "workshop")) return RoomKind.Storage;
+            return fallback;
+        }
+
+        /// <summary>Glass railed balconies along the front of every upper floor.</summary>
+        static void Balconies(float w, float d, int floors, float floorHeight)
+        {
+            var kit = new BuildingKit();
+            for (int f = 1; f < floors; f++)
+            {
+                float y = f * floorHeight;
+                kit.Box(M.Concrete, new Vector3(0f, y - 0.2f, -d * 0.5f - 0.9f), new Vector3(w * 0.8f, 0.2f, 1.8f), bottom: true);
+                kit.Box(M.Glass, new Vector3(0f, y, -d * 0.5f - 1.75f), new Vector3(w * 0.8f, 1.05f, 0.05f));
+                kit.Box(M.Steel, new Vector3(0f, y + 1.05f, -d * 0.5f - 1.75f), new Vector3(w * 0.8f, 0.06f, 0.08f));
+            }
+            if (floors > 1) Save(kit, "Balconies", Vector3.zero);
+        }
+
+        /// <summary>Roof parapet, air conditioning units and optional solar panels.</summary>
+        static void Rooftop(float w, float d, float top, bool solar)
+        {
+            var kit = new BuildingKit();
+            kit.Parapet(w, d, top, M.DarkTrim, 0.6f, 0.2f);
+            for (int i = 0; i < 2; i++) kit.Box(M.Steel, new Vector3(-w * 0.25f + i * 1.6f, top, d * 0.25f), new Vector3(1.2f, 0.9f, 0.9f));
+            if (solar)
+                for (int i = 0; i < 3; i++)
+                {
+                    kit.Push(new Vector3(w * 0.15f, top + 0.3f, -d * 0.2f + i * 1.9f));
+                    kit.Box(M.DarkTrim, Vector3.zero, new Vector3(w * 0.35f, 0.06f, 1.6f));
+                    kit.Pop();
+                }
+            Save(kit, "Roof", Vector3.zero, 0f, collider: false);
+        }
+
+        /// <summary>Lit sign board over a front.</summary>
+        static void Sign(Vector3 at, float width)
+        {
+            var kit = new BuildingKit();
+            kit.Box(M.DarkTrim, at, new Vector3(width, 0.9f, 0.15f));
+            kit.Box(Pick(M.WhitePaint, M.YellowPaint, M.RedPaint), at + new Vector3(0f, 0.2f, -0.09f), new Vector3(width * 0.8f, 0.5f, 0.03f));
+            Save(kit, "Sign", Vector3.zero, 0f, collider: false);
+        }
+
+        /// <summary>Palms and planters round a building, leaving the front door clear.</summary>
+        static void Landscape(float w, float d, int palms)
+        {
+            var points = new List<Vector3>();
+            for (int i = 0; i < palms; i++)
+            {
+                float side = i % 2 == 0 ? -1f : 1f;
+                points.Add(new Vector3(side * (w * 0.5f + Range(2.5f, 4.5f)), 0f, Range(-d * 0.5f, d * 0.5f)));
+            }
+            Palms(points.ToArray());
+            var kit = new BuildingKit();
+            Material green = M.Plain("M_B_Hedge", new Color(0.18f, 0.36f, 0.14f), 0.1f);
+            foreach (float x in new[] { -w * 0.35f, w * 0.35f })
+            {
+                kit.Box(M.Concrete, new Vector3(x, 0f, -d * 0.5f - 0.9f), new Vector3(w * 0.22f, 0.5f, 0.9f));
+                kit.Box(green, new Vector3(x, 0.5f, -d * 0.5f - 0.9f), new Vector3(w * 0.2f, 0.45f, 0.75f));
+            }
+            Save(kit, "Planters", Vector3.zero, 0f, collider: false);
+        }
+
+        /// <summary>Street lamps with a warm head along the front.</summary>
+        static void Lamps(float w, float d)
+        {
+            var kit = new BuildingKit();
+            Material glow = M.Plain("M_B_LampGlow", new Color(1f, 0.85f, 0.6f), 0.5f);
+            foreach (float x in new[] { -w * 0.5f, w * 0.5f })
+            {
+                kit.Cylinder(M.DarkTrim, new Vector3(x, 0f, -d * 0.5f - 6f), 0.09f, 4.5f, 8);
+                kit.Box(glow, new Vector3(x, 4.5f, -d * 0.5f - 6f), new Vector3(0.5f, 0.2f, 0.5f));
+            }
+            Save(kit, "Lamps", Vector3.zero, 0f, collider: false);
         }
     }
 }

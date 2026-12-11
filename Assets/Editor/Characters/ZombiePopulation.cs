@@ -86,9 +86,53 @@ namespace Game.EditorTools.Characters
                 }
             }
             total += SpawnAnimals(plan, root.transform, random);
+            total += SpawnWildPacks(plan, root.transform, random);
             root.SetActive(false);
             Debug.Log($"[ZombiePopulation] {total} zombies in {root.transform.childCount} crowds");
             return root;
+        }
+
+        /// <summary>
+        /// Zombie animal packs in the jungle between the cities (Owner, D-146): every 220 to 380 m along the island
+        /// roads outside the city cores, two or three boars, chimps or dogs a little off the road, waking by distance.
+        /// </summary>
+        static int SpawnWildPacks(WorldPlan plan, Transform root, System.Random random)
+        {
+            string[] kinds = { "boar", "boar", "chimp", "pitbull", "boar", "chimp" };
+            int total = 0, packs = 0;
+            foreach (List<Vector3> road in plan.Roads)
+            {
+                float next = 150f + (float)random.NextDouble() * 150f, walked = 0f;
+                for (int i = 1; i < road.Count; i++)
+                {
+                    Vector3 a = road[i - 1], b = road[i];
+                    float segment = Vector3.Distance(a, b);
+                    while (walked + segment >= next)
+                    {
+                        Vector3 p = Vector3.Lerp(a, b, (next - walked) / segment);
+                        next += 220f + (float)random.NextDouble() * 160f;
+                        if (Game.World.DistrictMap.InCityCore(p.x, p.z) || plan.TryGetPad(p.x, p.z, 40f, out _)) continue;
+                        Vector3 right = Vector3.Cross(Vector3.up, (b - a).normalized);
+                        Vector3 centre = p + right * (random.NextDouble() < 0.5 ? -1f : 1f) * (12f + (float)random.NextDouble() * 10f);
+                        var crowd = new GameObject($"Crowd Jungle Pack {++packs}");
+                        crowd.transform.SetParent(root, false);
+                        crowd.transform.position = centre;
+                        crowd.AddComponent<ZombieCrowd>().Configure(120f, 160f);
+                        int n = 2 + random.Next(2);
+                        string kind = kinds[random.Next(kinds.Length)];
+                        for (int k = 0; k < n; k++)
+                        {
+                            var spot = centre + new Vector3((float)random.NextDouble() * 8f - 4f, 0f, (float)random.NextDouble() * 8f - 4f);
+                            spot.y = plan.Map.Sample(spot.x, spot.z);
+                            if (spot.y < 1f) continue;
+                            SpawnAnimal(crowd.transform, kind, spot, (float)random.NextDouble() * 360f, $"Animal {kind} jungle {packs}.{k + 1}");
+                            total++;
+                        }
+                    }
+                    walked += segment;
+                }
+            }
+            return total;
         }
 
         static int SpawnAnimals(WorldPlan plan, Transform root, System.Random random)

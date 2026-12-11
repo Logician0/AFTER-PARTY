@@ -81,9 +81,12 @@ namespace Game.World
         }
 
         /// <summary>Flattens the map to the road: exact under the road, blended over the shoulder.</summary>
-        public static void Flatten(IslandMap map, List<Vector3> road, FeatureMask roadMask)
+        public static void Flatten(IslandMap map, List<Vector3> road, FeatureMask roadMask) => Flatten(map, road, roadMask, k_HalfWidth, k_Shoulder);
+
+        /// <summary>Flattens to a road of the given half width and shoulder (city streets are wider, D-146).</summary>
+        public static void Flatten(IslandMap map, List<Vector3> road, FeatureMask roadMask, float halfWidth, float shoulder)
         {
-            float reach = k_HalfWidth + k_Shoulder;
+            float reach = halfWidth + shoulder;
             for (int s = 0; s < road.Count - 1; s++)
             {
                 Vector3 a3 = road[s], b3 = road[s + 1];
@@ -95,11 +98,11 @@ namespace Game.World
                 {
                     float dist = Geometry.DistanceToSegment(new Vector2(i * map.Spacing, j * map.Spacing), a, b, out float t);
                     if (dist >= reach) continue;
-                    float weight = dist <= k_HalfWidth ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (dist - k_HalfWidth) / k_Shoulder);
+                    float weight = dist <= halfWidth ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (dist - halfWidth) / shoulder);
                     map.BlendTo(i, j, Mathf.Lerp(a3.y, b3.y, t) - 0.05f, weight);
                 }
             }
-            roadMask.Paint(road, _ => k_HalfWidth, 2.5f);
+            roadMask.Paint(road, _ => halfWidth, 2.5f);
         }
 
         /// <summary>Binary min heap of (index, priority).</summary>

@@ -14,6 +14,7 @@ namespace Game.World
         public Vector3 Position;
         public float Yaw;    // radians
         public float Scale;
+        public bool Street;  // planted along a city sidewalk (D-146)
     }
 
     /// <summary>
@@ -40,6 +41,9 @@ namespace Game.World
             new[] { (ScatterKind.MangroveTree, 0.16f), (ScatterKind.SmallTree, 0.06f), (ScatterKind.Understory, 0.06f), (ScatterKind.Palm, 0.03f) },            // Mangrove
         };
 
+        /// <summary>City lawns: a few palms and garden trees, no jungle (D-146).</summary>
+        static readonly (ScatterKind kind, float chance)[] k_Urban = { (ScatterKind.Palm, 0.02f), (ScatterKind.SmallTree, 0.012f) };
+
         public static bool IsRock(ScatterKind kind) => kind == ScatterKind.Boulder || kind == ScatterKind.RockFace;
 
         /// <summary>All instances whose position lies inside the tile, in a fixed order.</summary>
@@ -56,12 +60,13 @@ namespace Game.World
             {
                 float x = (cx + Hash01(seed, cx, cz, 0)) * k_Cell, z = (cz + Hash01(seed, cx, cz, 1)) * k_Cell;
                 if (x < origin.x || z < origin.z || x >= origin.x + WorldGrid.k_TileSize || z >= origin.z + WorldGrid.k_TileSize) continue;
-                if (x < 0f || z < 0f || x >= WorldGrid.k_SizeX || z >= WorldGrid.k_SizeZ || plan.TryGetPad(x, z, k_PadMargin, out _)) continue;
+                if (x < 0f || z < 0f || x >= WorldGrid.k_SizeX || z >= WorldGrid.k_SizeZ || plan.TryGetPad(x, z, k_PadMargin, out _) || plan.InPlace(x, z, 4f)) continue;
 
                 float h = plan.Map.Sample(x, z);
                 if (h < 1.5f) continue;
                 Biome biome = plan.Generator.BiomeAt(x, z, h);
-                if (!TryPick(k_Table[(int)biome], Hash01(seed, cx, cz, 2), out ScatterKind kind)) continue;
+                bool urban = biome != Biome.Beach && CityPlanner.IsUrban(plan, x, z); // beaches keep their palms
+                if (!TryPick(urban ? k_Urban : k_Table[(int)biome], Hash01(seed, cx, cz, 2), out ScatterKind kind)) continue;
                 if (plan.RoadMask.Sample(x, z) > 0.02f || plan.WetMask.Sample(x, z) > 0.05f) continue;
                 float slope = Slope(plan.Map, x, z);
                 if (slope > (kind == ScatterKind.RockFace ? 75f : IsRock(kind) ? 55f : 32f) || (kind == ScatterKind.RockFace && slope < 22f)) continue;
@@ -76,7 +81,35 @@ namespace Game.World
                     Scale = IsRock(kind) ? Mathf.Lerp(0.6f, 1.6f, variety * variety) : Mathf.Lerp(0.75f, 1.3f, variety),
                 });
             }
+            StreetPalms(plan, origin, result);
             return result;
+        }
+
+        /// <summary>Palms along the outer edge of city sidewalks, every 16 m on both sides.</summary>
+        static void StreetPalms(WorldPlan plan, Vector3 origin, List<ScatterInstance> result)
+        {
+            uint seed = (uint)plan.Generator.Seed;
+            int n = 0;
+            foreach (List<Vector3> street in plan.City.Streets)
+            {
+                n++;
+                float total = (street.Count - 1) * 10f;
+                for (float s = 8f; s < total - 4f; s += 16f)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 a = CityPlanner.At(street, s), d = CityPlanner.At(street, s + 2f) - CityPlanner.At(street, s - 2f);
+                    var right = new Vector3(d.z, 0f, -d.x).normalized;
+                    Vector3 p = a + right * side * (CityPlanner.k_StreetHalf + CityPlanner.k_Sidewalk - 0.9f);
+                    if (p.x < origin.x || p.z < origin.z || p.x >= origin.x + WorldGrid.k_TileSize || p.z >= origin.z + WorldGrid.k_TileSize) continue;
+                    if (plan.InPlace(p.x, p.z, 1f)) continue;
+                    int cx = n * 7 + side, cz = (int)s;
+                    result.Add(new ScatterInstance
+                    {
+                        Kind = ScatterKind.Palm, Variant = (int)(Hash01(seed, cx, cz, 5) * 256f), Position = new Vector3(p.x, a.y + 0.15f, p.z),
+                        Yaw = Hash01(seed, cx, cz, 4) * Mathf.PI * 2f, Scale = Mathf.Lerp(0.85f, 1.15f, Hash01(seed, cx, cz, 3)), Street = true,
+                    });
+                }
+            }
         }
 
         static bool TryPick((ScatterKind kind, float chance)[] table, float roll, out ScatterKind kind)

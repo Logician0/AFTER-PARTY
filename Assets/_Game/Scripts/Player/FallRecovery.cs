@@ -9,7 +9,7 @@ namespace Game.Player
     [RequireComponent(typeof(CharacterController))]
     public class FallRecovery : MonoBehaviour
     {
-        [SerializeField] float m_KillHeight = -40f;
+        [SerializeField] float m_KillHeight = -75f; // below the deepest metro tunnel (-50 m, D-146)
         [SerializeField] float m_SampleInterval = 1f;
 
         CharacterController m_Controller;

@@ -27,13 +27,13 @@ namespace Game.World
 
         public static Vector2 Footprint(Archetype type) => type switch
         {
-            Archetype.Villa => new Vector2(16f, 12f),
+            Archetype.Villa => new Vector2(16f, 26f),   // house 12 m deep plus pool terrace
             Archetype.Shop => new Vector2(14f, 10f),
             Archetype.Kiosk => new Vector2(4f, 3f),
             Archetype.Pavilion => new Vector2(8f, 8f),
             Archetype.Hut => new Vector2(6f, 5f),
             Archetype.Tower => new Vector2(14f, 14f),
-            Archetype.Hall => new Vector2(36f, 24f),
+            Archetype.Hall => new Vector2(36f, 40f),    // hall 24 m deep plus entrance and lamps
             Archetype.Industrial => new Vector2(30f, 20f),
             Archetype.Yard => new Vector2(30f, 20f),
             Archetype.Pool => new Vector2(16f, 9f),

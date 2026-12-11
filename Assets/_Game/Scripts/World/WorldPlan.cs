@@ -107,6 +107,9 @@ namespace Game.World
                 waiting.RemoveAt(bj);
             }
 
+            // The island city's street grids (D-146), after the roads and before the pads are levelled again.
+            CityPlanner.PlanStreets(this);
+
             // Keep every pad exactly level after roads blend near it.
             foreach (Location l in Locations) Map.Flatten(l.Pad, l.Position.y - 0.05f, 0.01f);
         }
@@ -157,6 +160,64 @@ namespace Game.World
                 if (pad.Contains(new Vector2(x, z))) { location = l; return true; }
             }
             location = default;
+            return false;
+        }
+
+        /// <summary>Streets, building lots and metro of the island city (D-146).</summary>
+        public readonly CityPlan City = new CityPlan();
+
+        /// <summary>Places of the Owner's list (D-145), set by the world builder before tiles are scattered.</summary>
+        public List<PlacedEntry> Places { get; private set; } = new List<PlacedEntry>();
+        Dictionary<int, List<int>> m_PlaceCells;
+        const float k_PlaceCell = 50f;
+
+        readonly List<(Vector3 position, float yaw, Vector2 size)> m_Footprints = new List<(Vector3, float, Vector2)>();
+
+        /// <summary>Stores the places and indexes their footprints so trees and grass keep off them.</summary>
+        public void SetPlaces(List<PlacedEntry> places)
+        {
+            Places = places;
+            foreach (PlacedEntry p in places)
+                if (p.Entry.Type != Archetype.Interior && p.Entry.Type != Archetype.Natural && p.Entry.Type != Archetype.Route)
+                    AddFootprint(p.Position, p.Yaw, p.Footprint);
+        }
+
+        /// <summary>Plans the city's lots and metro after the places, and indexes the lots.</summary>
+        public void PlanCity()
+        {
+            CityPlanner.PlanLots(this);
+            foreach (CityLot lot in City.Lots) AddFootprint(lot.Position, lot.Yaw, lot.Size + new Vector2(0f, 8f)); // terraces and pools
+            CityPlanner.PlanMetro(this);
+        }
+
+        void AddFootprint(Vector3 position, float yaw, Vector2 size)
+        {
+            m_PlaceCells ??= new Dictionary<int, List<int>>();
+            m_Footprints.Add((position, yaw, size));
+            int index = m_Footprints.Count - 1;
+            float r = size.magnitude * 0.5f + 8f;
+            int x0 = Mathf.FloorToInt((position.x - r) / k_PlaceCell), x1 = Mathf.FloorToInt((position.x + r) / k_PlaceCell);
+            int z0 = Mathf.FloorToInt((position.z - r) / k_PlaceCell), z1 = Mathf.FloorToInt((position.z + r) / k_PlaceCell);
+            for (int z = z0; z <= z1; z++)
+            for (int x = x0; x <= x1; x++)
+            {
+                int key = z * 1000 + x;
+                if (!m_PlaceCells.TryGetValue(key, out List<int> list)) m_PlaceCells[key] = list = new List<int>();
+                list.Add(index);
+            }
+        }
+
+        /// <summary>True when the point is on a place's or lot's footprint grown by margin metres (margin at most 8).</summary>
+        public bool InPlace(float x, float z, float margin)
+        {
+            if (m_PlaceCells == null) return false;
+            if (!m_PlaceCells.TryGetValue(Mathf.FloorToInt(z / k_PlaceCell) * 1000 + Mathf.FloorToInt(x / k_PlaceCell), out List<int> list)) return false;
+            foreach (int i in list)
+            {
+                (Vector3 position, float yaw, Vector2 size) = m_Footprints[i];
+                Vector3 local = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(x - position.x, 0f, z - position.z);
+                if (Mathf.Abs(local.x) <= size.x * 0.5f + margin && Mathf.Abs(local.z) <= size.y * 0.5f + margin) return true;
+            }
             return false;
         }
 

@@ -166,6 +166,32 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>Sets a vehicle on the ground, tilted to the slope; refuses spots under or inside buildings, in water or near the mansion.</summary>
+        /// <summary>Abandoned cars along city kerbs, parallel to the street, after the outbreak (D-146).</summary>
+        public static int PlaceStreetCars(WorldPlan plan, Transform city)
+        {
+            Dictionary<string, GameObject> prefabs = BuildPrefabs();
+            var random = new System.Random(k_Seed + 17);
+            var parent = new GameObject("Street Cars").transform;
+            parent.SetParent(city, false);
+            int count = 0;
+            foreach (List<Vector3> street in plan.City.Streets)
+            {
+                float total = (street.Count - 1) * 10f;
+                for (float s = 10f; s < total - 10f && count < 450; s += 11f)
+                {
+                    if (random.NextDouble() > 0.14) continue;
+                    float side = random.NextDouble() < 0.5 ? -1f : 1f;
+                    Vector3 a = CityPlanner.At(street, s), d = CityPlanner.At(street, s + 2f) - CityPlanner.At(street, s - 2f);
+                    var right = new Vector3(d.z, 0f, -d.x).normalized;
+                    Vector3 spot = a + right * side * (CityPlanner.k_StreetHalf - 1.4f);
+                    float yaw = Quaternion.LookRotation(new Vector3(d.x, 0f, d.z)).eulerAngles.y + (side > 0f ? 0f : 180f) + (float)(random.NextDouble() - 0.5) * 8f;
+                    string id = k_RoadWrecks[random.Next(k_RoadWrecks.Length)];
+                    if (Put(plan, prefabs[id], parent, spot, yaw, $"{id} street {count}")) count++;
+                }
+            }
+            return count;
+        }
+
         static bool Put(WorldPlan plan, GameObject prefab, Transform parent, Vector3 spot, float yaw, string name)
         {
             float y = plan.Map.Sample(spot.x, spot.z);

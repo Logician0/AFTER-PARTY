@@ -132,6 +132,31 @@ namespace Game.EditorTools.World
             Debug.Log("[WorldScreenshots] Wrote location shots to " + k_Folder);
         }
 
+        /// <summary>One view per kind of listed place in each district (docs/screenshots/place_*.png, D-145).</summary>
+        [MenuItem("Game/World/Capture Place Screenshots")]
+        public static void CapturePlaces()
+        {
+            EditorSceneManager.OpenScene(MansionSliceBuilder.k_IslandScenePath, OpenSceneMode.Single);
+            var seen = new System.Collections.Generic.HashSet<string>();
+            int shots = 0;
+            foreach (PlaceMarker m in Object.FindObjectsByType<PlaceMarker>(FindObjectsSortMode.None))
+            {
+                if (m.Type == Archetype.Interior || m.Type == Archetype.Natural || m.Type == Archetype.Route) continue;
+                if (!seen.Add(m.District + "/" + m.Type) || shots >= 24) continue;
+                Transform t = m.transform;
+                Vector2 size = CataloguePlanner.Footprint(m.Type);
+                float reach = Mathf.Max(size.x, size.y, 12f);
+                LoadAround(t.position);
+                Vector3 eye = t.TransformPoint(new Vector3(reach * 0.6f, reach * 0.5f + 5f, -reach * 1.1f));
+                if (m.Type == Archetype.Waterfront) eye = t.TransformPoint(new Vector3(reach * 0.9f, 8f, reach * 0.3f)); // from the water beside the pier
+                Vector3 target = t.position + Vector3.up * Mathf.Min(reach * 0.2f, 6f);
+                Shot($"place_{m.Id.ToLowerInvariant()}_{m.Type.ToString().ToLowerInvariant()}", eye, Quaternion.LookRotation(target - eye), 60f);
+                Debug.Log($"[WorldScreenshots] place {m.Id} {m.PlaceName} ({m.District}, {m.Type})");
+                shots++;
+            }
+            Debug.Log($"[WorldScreenshots] Wrote {shots} place shots to {k_Folder}");
+        }
+
         /// <summary>Views inside a few enterable buildings (docs/screenshots/interior_*.png), from inside the back wall.</summary>
         [MenuItem("Game/World/Capture Interior Screenshots")]
         public static void CaptureInteriors()
@@ -280,6 +305,61 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>
+        /// <summary>The island city (D-146): district skylines, street level, a restaurant terrace, metro entrance, hall and tunnel.</summary>
+        [MenuItem("Game/World/Capture City Screenshots")]
+        public static void CaptureCity()
+        {
+            EditorSceneManager.OpenScene(MansionSliceBuilder.k_IslandScenePath, OpenSceneMode.Single);
+            var plan = new WorldPlan(WorldBuilder.k_Seed, WorldBuilder.k_HeightSamplesPerTile);
+            LocationBuilder.PlanCatalogue(plan);
+            plan.PlanCity();
+            var done = new System.Collections.Generic.HashSet<District>();
+            foreach (CityLot lot in plan.City.Lots)
+            {
+                if (!done.Add(lot.District)) continue;
+                // Aerial over the district's lots: look at the centroid of its buildings.
+                Vector3 sum = Vector3.zero;
+                int n = 0;
+                foreach (CityLot l in plan.City.Lots) if (l.District == lot.District) { sum += l.Position; n++; }
+                Vector3 centre = sum / n;
+                LoadAround(centre);
+                Vector3 eye = centre + new Vector3(-160f, 120f, -200f);
+                Shot("city_" + lot.District.ToString().ToLowerInvariant() + "_aerial", eye, Quaternion.LookRotation(centre - eye), 55f);
+            }
+            // Street level along the longest street.
+            List<Vector3> longest = plan.City.Streets[0];
+            foreach (List<Vector3> s in plan.City.Streets) if (s.Count > longest.Count) longest = s;
+            Vector3 a = CityPlanner.At(longest, 60f), b = CityPlanner.At(longest, 140f);
+            Vector3 side = Vector3.Cross(Vector3.up, (b - a).normalized);
+            LoadAround(a);
+            Vector3 street = a + side * 7.5f + Vector3.up * 1.8f;
+            Shot("city_street_level", street, Quaternion.LookRotation(b + side * 2f + Vector3.up * 4f - street), 70f);
+            // A restaurant terrace.
+            foreach (CityLot lot in plan.City.Lots)
+            {
+                if (lot.Kind != LotKind.Restaurant) continue;
+                Quaternion q = Quaternion.Euler(0f, lot.Yaw, 0f);
+                LoadAround(lot.Position);
+                Vector3 e = lot.Position + q * new Vector3(9f, 3f, -lot.Size.y * 0.5f - 9f);
+                Shot("city_restaurant_terrace", e, Quaternion.LookRotation(lot.Position + q * new Vector3(0f, 1.2f, -lot.Size.y * 0.5f - 2f) - e), 65f);
+                break;
+            }
+            // Metro: entrance from the street, the hall, a tunnel.
+            MetroStation st = plan.City.Stations[0];
+            foreach (MetroStation m in plan.City.Stations) if (m.District == District.EntertainmentDistrict) st = m;
+            LoadAround(st.Entrance);
+            float yaw = st.EntranceYaw * Mathf.Deg2Rad;
+            var dir = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
+            Vector3 top = st.Entrance - dir * 9f + Vector3.up * 3f + Vector3.Cross(Vector3.up, dir) * 4f;
+            Shot("metro_entrance", top, Quaternion.LookRotation(st.Entrance + dir * 4f - top), 65f);
+            Vector3 hall = new Vector3(st.Surface.x, st.Floor + 1.7f, st.Surface.z) + dir * 12f;
+            Shot("metro_station_hall", hall, Quaternion.LookRotation(-dir + Vector3.down * 0.05f), 80f);
+            MetroTunnel tunnel = plan.City.Tunnels[0];
+            Vector3 t0 = tunnel.Path[3] + Vector3.up * 1.8f, t1 = tunnel.Path[12] + Vector3.up * 1.6f;
+            Shot("metro_tunnel", t0, Quaternion.LookRotation(t1 - t0), 75f);
+            Debug.Log("[WorldScreenshots] Wrote city shots to " + k_Folder);
+        }
+
         static Vector3 Shore(WorldPlan plan, Vector3 from, Vector3 direction)
         {
             Vector3 p = from;

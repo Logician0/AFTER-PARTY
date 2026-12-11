@@ -109,6 +109,12 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-12: island city, 60% city and 40% jungle, metro (D-146)
+* Organic district borders; jungle belts between district cities with zombie animal packs on the roads through them.
+* 158 bending streets with sidewalks, lamps, street palms and abandoned cars; 829 modern buildings from 36 prefabs, open restaurant terraces; 10 metro stations and 9 lit tunnels, no trains.
+* Grass 5x denser; places dressed (furnished, signs, rooftops, landscaping) and cleared of trees.
+* Tests: EditMode 91/91, PlayMode 30/30. City shots in docs/screenshots (city_*, metro_*).
+
 ## 2026-12-11 (late 2): all 483 places of the Owner list (D-145)
 * 483 of 483 places built as district blockouts (799 meshes), each tagged with its list id. Districts now: Mansion 0.63, Villas 0.56, Entertainment 0.64, Golf 0.81, Marina 0.50, Service 0.64, Forest 2.84, Beach 0.46, Coastal 0.58, Airfield 0.52 km².
 * Tests: EditMode 89/89, PlayMode 30/30.

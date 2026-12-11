@@ -129,5 +129,44 @@ namespace Game.Tests
                 if (Vector2.Distance(a, b) < r) Assert.Fail($"{built[i].Entry.Id} and {built[j].Entry.Id} overlap");
             }
         }
+
+        [Test]
+        public void CityAndJungleShareTheIsland()
+        {
+            int land = 0, city = 0;
+            for (float z = 10f; z < WorldGrid.k_SizeZ; z += 20f)
+            for (float x = 10f; x < WorldGrid.k_SizeX; x += 20f)
+            {
+                if (Plan.Map.Sample(x, z) < 0f) continue;
+                land++;
+                if (CityPlanner.IsUrban(Plan, x, z)) city++;
+            }
+            float share = city / (float)land;
+            Assert.That(share, Is.InRange(0.55f, 0.65f), $"Owner: about 60% city and 40% jungle ({Plan.City.Streets.Count} streets)");
+            Assert.Greater(Plan.City.Streets.Count, 40, "street grids in the districts");
+        }
+
+        [Test]
+        public void LotsLineTheStreetsAndTheMetroJoinsEveryDistrict()
+        {
+            var plan = new WorldPlan(20261210, 64);
+            plan.SetPlaces(new System.Collections.Generic.List<PlacedEntry>());
+            plan.PlanCity();
+            Assert.Greater(plan.City.Lots.Count, 500, "city buildings");
+            int inCity = plan.City.Lots.Count(lot => CityPlanner.IsUrban(plan, lot.Position.x, lot.Position.z));
+            Assert.That(inCity, Is.GreaterThanOrEqualTo(plan.City.Lots.Count * 9 / 10), "buildings stand in the city, not the jungle belts");
+            Assert.AreEqual(10, plan.City.Stations.Count, "a station under every district centre");
+            Assert.AreEqual(plan.City.Stations.Count - 1, plan.City.Tunnels.Count, "tunnels join all stations");
+            foreach (MetroStation st in plan.City.Stations)
+                Assert.IsTrue(st.Surface.y - st.Floor >= CityPlanner.k_StationDepth - 0.01f || st.Floor <= -49.99f, "the hall is under ground");
+            foreach (MetroTunnel t in plan.City.Tunnels)
+                for (int i = 1; i < t.Path.Count - 1; i++)
+                {
+                    Vector3 p = t.Path[i];
+                    float ground = plan.Map.Sample(p.x, p.z);
+                    Assert.IsTrue(p.y + CityPlanner.k_TunnelHeight < ground - 1f || p.y <= -49.99f, $"tunnel under ground at {p}");
+                    Assert.That(p.y, Is.GreaterThanOrEqualTo(-50.01f));
+                }
+        }
     }
 }
