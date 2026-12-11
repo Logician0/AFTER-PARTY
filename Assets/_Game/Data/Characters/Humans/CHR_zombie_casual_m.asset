@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe952a19963e8434b8f486ba0acf9b8b, type: 3}
+  m_Name: CHR_zombie_casual_m
+  m_EditorClassIdentifier: Game.Runtime::Game.Characters.CharacterDefinition
+  m_Id: zombie_casual_m
+  m_DisplayName: Zombie (casual m)
+  m_Role: 5
+  m_ModelPrefab: {fileID: 3450468019827368020, guid: bef9c5a47041644b881de514c36cd5df, type: 3}
+  m_Animator: {fileID: 9100000, guid: dc8baf07b50284d8f923ca8dea90e0c4, type: 2}
+  m_Height: 2.1
+  m_PlaceholderColor: {r: 0.45, g: 0.55, b: 0.3, a: 1}
+  m_ReferenceNotes: MakeHuman CC0 person with modelled CC0 clothes (D-135). Stand-in until the Owner's character sheets.

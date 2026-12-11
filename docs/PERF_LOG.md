@@ -35,3 +35,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 * Grass detail cells 1 m (was 2 m), up to about 9 tufts per m² in grassland, draw distance 110 m. Terrain data 71 MB (was 50 MB).
 * HDRI sky 4k (no mips). Mac build 318 MB. Player smoke: 11,267 renderer materials, 0 broken.
 * Frame time not measured on hardware yet (Owner playtest).
+
+## 2026-12-11 Clothed characters (D-135)
+* 13 character FBX files 18 MB in all, 27k to 39k triangles each (body hidden under clothes is deleted). Textures 91 MB on disk (living and zombie sets, 2k max, JPEG where no alpha).
+* Island crowds stay asleep beyond 170 m; LODs pending (B-025). Frame time not measured on hardware yet (Owner playtest).

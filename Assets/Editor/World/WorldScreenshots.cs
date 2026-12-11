@@ -169,19 +169,22 @@ namespace Game.EditorTools.World
             ground.transform.localScale = Vector3.one * 5f;
             ground.GetComponent<Renderer>().sharedMaterial = BuildingMaterials.Textured("M_B_Deck", "brown_planks_05", new Color(0.85f, 0.72f, 0.58f), 2.5f);
             var ids = Game.EditorTools.Characters.ZombieAssets.k_Variants;
-            AnimationClip walk = AssetDatabase.LoadAllAssetsAtPath("Assets/_Game/Art/Characters/Zombies/Animations/ZMB_Animations.fbx")
+            AnimationClip walk = AssetDatabase.LoadAllAssetsAtPath("Assets/_Game/Art/Characters/Animations/ZMB_Animations.fbx")
                 .OfType<AnimationClip>().First(c => c.name == "Zombie_Walk_Fwd_Loop");
+            AnimationMode.StartAnimationMode();
             for (int i = 0; i < ids.Length; i++)
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/Characters/Zombies/Prefabs/ZMB_{ids[i].id}.prefab");
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/Characters/Humans/Prefabs/ZMB_{ids[i].id}.prefab");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 int row = i / 8, col = i % 8;
                 go.transform.SetPositionAndRotation(new Vector3((col - 3.5f) * 1.25f + row * 0.6f, 0f, row * 2.6f), Quaternion.Euler(0f, 180f + (col - 3.5f) * 4f, 0f));
-                walk.SampleAnimation(go, walk.length * ((i * 0.13f) % 1f));
+                // Editor sampling with humanoid retargeting (the Animator does not tick in a batch editor).
+                AnimationMode.SampleAnimationClip(go, walk, walk.length * ((i * 0.13f) % 1f));
             }
             Shot("zombie_roster", new Vector3(0.6f, 1.9f, -8.6f), Quaternion.Euler(8f, 0f, 0f), 50f); // warm up: textures stream in
             Shot("zombie_roster", new Vector3(0.6f, 1.9f, -8.6f), Quaternion.Euler(8f, 0f, 0f), 50f);
             Shot("zombie_roster_close", new Vector3(-3.2f, 1.55f, -2.6f), Quaternion.Euler(4f, 0f, 0f), 40f);
+            AnimationMode.StopAnimationMode();
             Debug.Log("[WorldScreenshots] Wrote zombie roster shots to " + k_Folder);
         }
 

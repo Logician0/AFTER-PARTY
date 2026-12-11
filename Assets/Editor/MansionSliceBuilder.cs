@@ -499,21 +499,31 @@ namespace Game.EditorTools
             return controller;
         }
 
+        /// <summary>The best friend and the party guests in modelled clothes (D-135 stand-ins until the Owner's sheets);
+        /// most guests dance.</summary>
         static void BuildPeople(Dictionary<string, CharacterDefinition> characters)
         {
-            Transform people = new GameObject("People (placeholder)").transform;
-            Npc(people, "Best Friend", characters["best_friend"], new Vector3(19.5f, 0f, 4.5f), 60f);
+            Transform people = new GameObject("People").transform;
+            CharacterDefinition friend = characters["best_friend"];
+            Npc(people, "Best Friend", friend.IsPlaceholder ? Characters.ZombieAssets.Living("casual_jacket") : friend,
+                new Vector3(19.5f, 0f, 4.5f), 60f);
 
-            var guests = new (Vector3 pos, float yaw)[]
+            var guests = new (Vector3 pos, float yaw, string look, bool dances)[]
             {
-                (new Vector3(14.5f, 0f, 5.5f), 140f), (new Vector3(17f, 0f, 8.5f), 200f), (new Vector3(23f, 0f, 3f), 30f),
-                (new Vector3(25.5f, 0f, 7.5f), 250f), (new Vector3(28.5f, 0f, 4f), 90f), (new Vector3(22f, 0f, 10f), 170f),
+                (new Vector3(14.5f, 0f, 5.5f), 140f, "party_f", true), (new Vector3(17f, 0f, 8.5f), 200f, "party_m", true),
+                (new Vector3(23f, 0f, 3f), 30f, "party_f_pink", true), (new Vector3(25.5f, 0f, 7.5f), 250f, "business_m", false),
+                (new Vector3(28.5f, 0f, 4f), 90f, "beach_f", true), (new Vector3(22f, 0f, 10f), 170f, "party_m_red", true),
             };
+            CharacterDefinition guestSlot = characters["party_guest"];
             for (int i = 0; i < guests.Length; i++)
-                Npc(people, $"Party Guest {i + 1}", characters["party_guest"], guests[i].pos, guests[i].yaw);
+            {
+                CharacterDefinition look = guestSlot.IsPlaceholder ? Characters.ZombieAssets.Living(guests[i].look) : guestSlot;
+                GameObject guest = Npc(people, $"Party Guest {i + 1}", look, guests[i].pos, guests[i].yaw);
+                if (guests[i].dances) guest.AddComponent<PartyDancer>();
+            }
         }
 
-        static void Npc(Transform parent, string name, CharacterDefinition definition, Vector3 position, float yaw)
+        static GameObject Npc(Transform parent, string name, CharacterDefinition definition, Vector3 position, float yaw)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -523,6 +533,7 @@ namespace Game.EditorTools
             capsule.height = definition.Height;
             capsule.center = new Vector3(0f, definition.Height * 0.5f, 0f);
             AddVisual(go.transform, definition, firstPersonBody: false);
+            return go;
         }
 
         static void AddVisual(Transform owner, CharacterDefinition definition, bool firstPersonBody)
@@ -542,9 +553,9 @@ namespace Game.EditorTools
             var spots = new (Vector3 pos, float yaw, string outfit, bool dances)[]
             {
                 (new Vector3(21f, 0f, 15f), 200f, "guard", false),              // garage
-                (new Vector3(29.5f, 0f, 20.5f), 220f, "casual_tee", false),     // garage, far corner
-                (new Vector3(3f, 0f, 20f), 120f, "party_dress_red", true),      // kitchen
-                (new Vector3(5f, 0f, -6f), 0f, "party_shirt", true),            // outside the front door
+                (new Vector3(29.5f, 0f, 20.5f), 220f, "worker", false),     // garage, far corner
+                (new Vector3(3f, 0f, 20f), 120f, "party_f", true),      // kitchen
+                (new Vector3(5f, 0f, -6f), 0f, "party_m", true),            // outside the front door
             };
             for (int i = 0; i < spots.Length; i++)
                 Characters.ZombiePopulation.Spawn(root.transform, Characters.ZombieAssets.Get(spots[i].outfit), spots[i].pos, spots[i].yaw,

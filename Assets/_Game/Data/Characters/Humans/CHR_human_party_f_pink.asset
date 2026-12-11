@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe952a19963e8434b8f486ba0acf9b8b, type: 3}
+  m_Name: CHR_human_party_f_pink
+  m_EditorClassIdentifier: Game.Runtime::Game.Characters.CharacterDefinition
+  m_Id: human_party_f_pink
+  m_DisplayName: Guest (party f pink)
+  m_Role: 3
+  m_ModelPrefab: {fileID: 7129943937463514323, guid: 2d41f2139cf744dff86f6fddacd8f39d, type: 3}
+  m_Animator: {fileID: 9100000, guid: 3efb6c71c7f5047208f31c15157b3901, type: 2}
+  m_Height: 2.0818675
+  m_PlaceholderColor: {r: 0.45, g: 0.55, b: 0.3, a: 1}
+  m_ReferenceNotes: MakeHuman CC0 person with modelled CC0 clothes (D-135). Stand-in until the Owner's character sheets.

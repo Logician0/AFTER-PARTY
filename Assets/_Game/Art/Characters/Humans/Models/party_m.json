@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "young_lightskinned_male_diffuse2.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow003",
+   "kind": "Eyebrows",
+   "diff": "eyebrow003.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.short01",
+   "kind": "Hair",
+   "diff": "short01_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.male_casualsuit04",
+   "kind": "Clothes",
+   "diff": "male_casualsuit04_diffuse.jpg",
+   "nor": "male_casualsuit04_normal.jpg"
+  },
+  {
+   "name": "Human.shoes06",
+   "kind": "Clothes",
+   "diff": "shoes06_diffuse.png",
+   "nor": ""
+  }
+ ]
+}

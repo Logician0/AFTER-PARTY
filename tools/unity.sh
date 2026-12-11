@@ -43,7 +43,7 @@ case "$CMD" in
   validate)  method ValidateAssets ;;
   mansion)   run -quit -executeMethod Game.EditorTools.MansionSliceBuilder.Build ;;
   island-preview) run -quit -executeMethod Game.EditorTools.World.IslandPreview.Write ;;
-  zombies)   run -quit -executeMethod Game.EditorTools.Characters.ZombieAssets.Build ;;
+  zombies)   run -quit -executeMethod Game.EditorTools.Characters.ZombieAssets.Build ;;  # character roster (D-135)
   world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
   shots)     "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.Capture ;;  # needs graphics
   location-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLocations ;;  # needs graphics

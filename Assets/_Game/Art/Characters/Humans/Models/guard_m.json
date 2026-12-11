@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "middleage_darkskinned_male_diffuse.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow007",
+   "kind": "Eyebrows",
+   "diff": "eyebrow007.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.short04",
+   "kind": "Hair",
+   "diff": "short04_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.male_elegantsuit01",
+   "kind": "Clothes",
+   "diff": "male_elegantsuit01_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.shoes03",
+   "kind": "Clothes",
+   "diff": "shoes03_diffuse.jpg",
+   "nor": ""
+  }
+ ]
+}

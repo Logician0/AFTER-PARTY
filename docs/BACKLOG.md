@@ -30,3 +30,5 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-022 | 2026-12-11 | Overnight request, in progress: animal zombies, wrecked vehicles and helicopters, new locations, FPP control polish. |
 | B-023 | 2026-12-11 | Island zombies steer straight at the player (no NavMesh outside the mansion pad); bake NavMesh per streamed tile so they path around buildings. Pooled ragdolls instead of the death clip (Phase 10). |
 | B-024 | 2026-12-11 | The D-131 antique and trophy models (Interior/: heads, chandeliers, gothic and Chinese furniture, clocks, bust) are no longer placed; use a few in the Party Hall or foyer, or delete them if the Owner prefers the modern look throughout. |
+| B-025 | 2026-12-11 | Character LODs: the MakeHuman people are 27k to 39k triangles each; add a decimated LOD1 and LOD2 (Blender decimate in blender_humans.py) before crowds of 18 are on screen at once. |
+| B-026 | 2026-12-11 | Bikini and dress outfits: not in the MakeHuman CC0 set; the CC-BY community packs (underwear03, suits03) have them but need Owner approval (attribution). |

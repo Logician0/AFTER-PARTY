@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "young_darkskinned_female_diffuse.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow010",
+   "kind": "Eyebrows",
+   "diff": "eyebrow010.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.braid01",
+   "kind": "Hair",
+   "diff": "braid01_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.female_sportsuit01",
+   "kind": "Clothes",
+   "diff": "female_sportsuit01_diffuse.png",
+   "nor": "female_sportsuit01_normal.png"
+  },
+  {
+   "name": "Human.shoes06",
+   "kind": "Clothes",
+   "diff": "shoes06_diffuse.png",
+   "nor": ""
+  }
+ ]
+}
