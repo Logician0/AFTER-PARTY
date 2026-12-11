@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "fancy_picture_frame_01",
+   "diff": "fancy_picture_frame_01_diff_1k.jpg",
+   "nor": "fancy_picture_frame_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "fancy_picture_frame_01_canvas",
+   "diff": "fancy_picture_frame_01_canvas_diff_1k.jpg",
+   "nor": "fancy_picture_frame_01_canvas_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.603,
+  0.464,
+  0.02
+ ]
+}

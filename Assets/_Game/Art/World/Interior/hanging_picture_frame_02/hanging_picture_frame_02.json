@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "hanging_picture_frame_02_artwork",
+   "diff": "hanging_picture_frame_02_artwork_diff_1k.jpg",
+   "nor": "hanging_picture_frame_02_artwork_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hanging_picture_frame_02",
+   "diff": "hanging_picture_frame_02_diff_1k.jpg",
+   "nor": "hanging_picture_frame_02_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hanging_picture_frame_02_glass",
+   "diff": "hanging_picture_frame_02_diff_1k.jpg",
+   "nor": "hanging_picture_frame_02_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.752,
+  0.5,
+  0.033
+ ]
+}

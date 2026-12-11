@@ -126,7 +126,7 @@ def jungle_leaves(size=512, seed=11):
     rnd = random.Random(seed)
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    for _ in range(46):
+    for _ in range(92):
         cx, cy = rnd.uniform(0.15, 0.85) * size, rnd.uniform(0.15, 0.85) * size
         length, width = rnd.uniform(0.18, 0.3) * size, rnd.uniform(0.07, 0.11) * size
         angle = rnd.uniform(0, math.tau)
@@ -160,7 +160,7 @@ def grass(seed=5):
     rnd = random.Random(seed)
     size = 512
     tuft = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    for _ in range(46):
+    for _ in range(92):
         blade = rnd.choice(blades)
         x = min(0.94, max(0.06, rnd.gauss(0.5, 0.17)))
         edge = 1 - abs(x - 0.5) * 1.6  # shorter toward the card's sides

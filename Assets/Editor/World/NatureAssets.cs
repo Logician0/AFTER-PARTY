@@ -82,7 +82,7 @@ namespace Game.EditorTools.World
                 renderMode = DetailRenderMode.Grass,
                 healthyColor = new Color(1f, 1f, 0.78f),
                 dryColor = new Color(1f, 0.93f, 0.66f),
-                minWidth = 0.45f, maxWidth = 0.9f, minHeight = 0.3f, maxHeight = 0.7f, // small and many (D-129)
+                minWidth = 0.6f, maxWidth = 1.1f, minHeight = 0.3f, maxHeight = 0.7f, // small and many (D-129)
                 noiseSpread = 0.08f, // broad patches of fresh and dry grass
             };
             details[(int)DetailKind.Fern] = MeshDetail("Fern", Scan("fern_02_b", 1f), ScanMaterial("fern_02", "fern_02", true), 1.4f, 2.4f);

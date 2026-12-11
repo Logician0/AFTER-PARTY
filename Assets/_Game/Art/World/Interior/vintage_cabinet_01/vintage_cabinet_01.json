@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "vintage_cabinet_01_a",
+   "diff": "vintage_cabinet_01_a_diff_1k.jpg",
+   "nor": "vintage_cabinet_01_a_nor_gl_1k.jpg",
+   "alpha": "vintage_cabinet_01_a_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "vintage_cabinet_01_b",
+   "diff": "vintage_cabinet_01_b_diff_1k.jpg",
+   "nor": "vintage_cabinet_01_b_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "vintage_cabinet_01_glass",
+   "diff": "",
+   "nor": "vintage_cabinet_01_a_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  2.022,
+  2.234,
+  0.67
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "sofa_03",
+   "diff": "sofa_03_diff_1k.jpg",
+   "nor": "sofa_03_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "sofa_03_fringe",
+   "diff": "sofa_03_diff_1k.jpg",
+   "nor": "sofa_03_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  2.731,
+  1.118,
+  0.925
+ ]
+}

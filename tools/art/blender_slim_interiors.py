@@ -33,6 +33,18 @@ BUDGET = {
     "modern_ceiling_lamp_01": SMALL, "ceiling_fan": SMALL, "korean_fire_extinguisher_01": SMALL,
     "hanging_picture_frame_01": SMALL, "wall_clock": SMALL, "vintage_microwave": SMALL,
 }
+HERO = 12000   # Crown Mansion pieces seen up close in the wake-up room (D-131)
+BUDGET.update({
+    "bull_head": HERO, "horse_head": HERO, "lion_head": HERO, "fancy_picture_frame_01": MEDIUM, "fancy_picture_frame_02": MEDIUM,
+    "hanging_picture_frame_02": SMALL, "hanging_picture_frame_03": SMALL, "ornate_mirror_01": HERO, "chinese_chandelier": HERO,
+    "lantern_chandelier_01": MEDIUM, "marble_bust_01": HERO, "horse_statue_01": LARGE, "vintage_grandfather_clock_01": LARGE,
+    "mantel_clock_01": MEDIUM, "GothicCabinet_01": HERO, "chinese_cabinet": LARGE, "chinese_sofa": HERO, "chinese_armchair": LARGE,
+    "chinese_console_table": LARGE, "chinese_tea_table": LARGE, "gothic_coffee_table": LARGE, "antique_ceramic_vase_01": MEDIUM,
+    "brass_vase_01": MEDIUM, "ceramic_vase_02": MEDIUM, "book_encyclopedia_set_01": MEDIUM, "brass_candleholders": MEDIUM,
+    "vintage_oil_lamp": MEDIUM, "side_table_tall_01": MEDIUM, "Rockingchair_01": LARGE, "treasure_chest": LARGE,
+    "carved_wooden_elephant": MEDIUM, "standing_picture_frame_01": SMALL, "potted_plant_04": MEDIUM, "vintage_cabinet_01": LARGE,
+    "sofa_03": LARGE,
+})
 SKIP = {"metal_trash_can": "_rust"}  # a second, rusty copy laid out beside the clean one
 
 
@@ -100,6 +112,8 @@ def slim(asset, budget):
     if len(meshes) > 1:
         bpy.ops.object.join()
     obj = bpy.context.view_layer.objects.active
+    if obj.data.shape_keys:
+        obj.shape_key_clear()  # rigged props (clocks): keep the rest shape
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     before = triangles(obj)
     bpy.ops.object.mode_set(mode="EDIT")
@@ -142,5 +156,8 @@ def slim(asset, budget):
           f"materials {[s['name'] for s in slots]}")
 
 
+import sys
+ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []  # slim just these ids
 for name, tris in BUDGET.items():
-    slim(name, tris)
+    if not ONLY or name in ONLY:
+        slim(name, tris)

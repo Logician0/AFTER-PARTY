@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "horse_statue_01",
+   "diff": "horse_statue_01_diff_1k.jpg",
+   "nor": "horse_statue_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "horse_statue_01_base",
+   "diff": "horse_statue_01_diff_1k.jpg",
+   "nor": "horse_statue_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.163,
+  0.22,
+  0.108
+ ]
+}

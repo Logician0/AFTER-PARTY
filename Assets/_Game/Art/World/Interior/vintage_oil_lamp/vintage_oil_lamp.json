@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "vintage_oil_lamp_glass",
+   "diff": "vintage_oil_lamp_glass_diff_1k.jpg",
+   "nor": "vintage_oil_lamp_glass_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "vintage_oil_lamp",
+   "diff": "vintage_oil_lamp_diff_1k.jpg",
+   "nor": "vintage_oil_lamp_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "vintage_oil_lamp_flame",
+   "diff": "vintage_oil_lamp_flame_diff_1k.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.22,
+  0.802,
+  0.22
+ ]
+}

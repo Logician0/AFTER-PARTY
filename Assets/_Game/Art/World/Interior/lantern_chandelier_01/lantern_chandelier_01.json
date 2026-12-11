@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "lantern_chandelier_01",
+   "diff": "lantern_chandelier_01_diff_1k.jpg",
+   "nor": "lantern_chandelier_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "lantern_chandelier_01_glass",
+   "diff": "lantern_chandelier_01_glass_diff_1k.jpg",
+   "nor": "lantern_chandelier_01_glass_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "lantern_chandelier_01_lamp",
+   "diff": "",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.579,
+  0.879,
+  0.575
+ ]
+}

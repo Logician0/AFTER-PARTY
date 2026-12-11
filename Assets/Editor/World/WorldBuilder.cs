@@ -197,7 +197,7 @@ namespace Game.EditorTools.World
             terrain.shadowCastingMode = ShadowCastingMode.TwoSided;
             terrain.treeDistance = 450f;
             terrain.treeBillboardDistance = 450f; // mesh trees: no billboards, culled at treeDistance
-            terrain.detailObjectDistance = 110f;
+            terrain.detailObjectDistance = 95f;
             terrain.detailObjectDensity = 1f;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
@@ -307,14 +307,14 @@ namespace Game.EditorTools.World
                 float density;
                 switch (biome)
                 {
-                    case Biome.Beach: density = Smooth(0.55f, 0.75f, patch) * 2f; break;
-                    case Biome.Grassland: density = 5f + 4f * patch; break;
-                    case Biome.Farmland: density = FarmField(x, z) > 0.1f ? 0f : 4f + 3f * patch; break;
-                    case Biome.Peak: density = Smooth(0.45f, 0.65f, patch) * 3f; break;
-                    case Biome.Mangrove: density = Smooth(0.4f, 0.6f, patch) * 2f; break;
-                    default: density = Smooth(0.5f, 0.7f, patch) * 4f; break; // jungle and highland clearings
+                    case Biome.Beach: density = Smooth(0.5f, 0.75f, patch) * 6f; break;
+                    case Biome.Grassland: density = 13f + 4f * patch; break;
+                    case Biome.Farmland: density = FarmField(x, z) > 0.1f ? 0f : 11f + 4f * patch; break;
+                    case Biome.Peak: density = Smooth(0.4f, 0.65f, patch) * 9f; break;
+                    case Biome.Mangrove: density = Smooth(0.4f, 0.6f, patch) * 6f; break;
+                    default: density = 5f + Smooth(0.4f, 0.7f, patch) * 10f; break; // jungle and highland clearings
                 }
-                density *= (0.55f + 0.9f * clump) * (1f - plan.RoadMask.Sample(x, z) / 0.03f) * Smooth(2.6f, 3.4f, h);
+                density *= (0.8f + 0.4f * clump) * (1f - plan.RoadMask.Sample(x, z) / 0.03f) * Smooth(2.6f, 3.4f, h);
                 layers[(int)DetailKind.Grass][j, i] = Mathf.Clamp(Mathf.RoundToInt(density), 0, 16);
                 bool forest = biome == Biome.Jungle || biome == Biome.Highland || biome == Biome.Mangrove;
                 if (forest && roll < (biome == Biome.Mangrove ? 0.05f : 0.11f))

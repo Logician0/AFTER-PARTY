@@ -88,3 +88,45 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Wall Clock (`wall_clock`) | https://polyhaven.com/a/wall_clock | PierreB3D | CC0 | none required | 2026-12-11 | building interiors |
 | Vintage Microwave (`vintage_microwave`) | https://polyhaven.com/a/vintage_microwave | Adam Nekola | CC0 | none required | 2026-12-11 | building interiors |
 | Kloofendal 48d Partly Cloudy (Pure Sky) (`kloofendal_48d_partly_cloudy_puresky`) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 | none required | 2026-12-11 | island sky and ambient light |
+| Herringbone Parquet (`herringbone_parquet`) | https://polyhaven.com/a/herringbone_parquet | Jenelle van Heerden, Sergej Majboroda | CC0 | none required | 2026-12-11 | island terrain and props |
+| Marble Tiles (`marble_tiles`) | https://polyhaven.com/a/marble_tiles | Charlotte Baglioni | CC0 | none required | 2026-12-11 | island terrain and props |
+| Dark Paneled Wood (`dark_paneled_wood`) | https://polyhaven.com/a/dark_paneled_wood | Dimitrios Savva | CC0 | none required | 2026-12-11 | island terrain and props |
+| Quatrefoil Jacquard Fabric (`quatrefoil_jacquard_fabric`) | https://polyhaven.com/a/quatrefoil_jacquard_fabric | colormass, Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Velour Velvet (`velour_velvet`) | https://polyhaven.com/a/velour_velvet | colormass, Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Bull Head (`bull_head`) | https://polyhaven.com/a/bull_head | Tina | CC0 | none required | 2026-12-11 | island terrain and props |
+| Horse Head (`horse_head`) | https://polyhaven.com/a/horse_head | Tina | CC0 | none required | 2026-12-11 | island terrain and props |
+| Lion Head (`lion_head`) | https://polyhaven.com/a/lion_head | Tina | CC0 | none required | 2026-12-11 | island terrain and props |
+| Fancy Picture Frame 01 (`fancy_picture_frame_01`) | https://polyhaven.com/a/fancy_picture_frame_01 | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Fancy Picture Frame 02 (`fancy_picture_frame_02`) | https://polyhaven.com/a/fancy_picture_frame_02 | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Hanging Picture Frame 02 (`hanging_picture_frame_02`) | https://polyhaven.com/a/hanging_picture_frame_02 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Hanging Picture Frame 03 (`hanging_picture_frame_03`) | https://polyhaven.com/a/hanging_picture_frame_03 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Ornate Mirror 01 (`ornate_mirror_01`) | https://polyhaven.com/a/ornate_mirror_01 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Chinese Chandelier (`chinese_chandelier`) | https://polyhaven.com/a/chinese_chandelier | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Lantern Chandelier 01 (`lantern_chandelier_01`) | https://polyhaven.com/a/lantern_chandelier_01 | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Marble Bust 01 (`marble_bust_01`) | https://polyhaven.com/a/marble_bust_01 | Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Horse Statue 01 (`horse_statue_01`) | https://polyhaven.com/a/horse_statue_01 | Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Vintage Grandfather Clock 01 (`vintage_grandfather_clock_01`) | https://polyhaven.com/a/vintage_grandfather_clock_01 | Yann Kervran, James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Mantel Clock 01 (`mantel_clock_01`) | https://polyhaven.com/a/mantel_clock_01 | Yann Kervran, Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Gothic Cabinet 01 (`GothicCabinet_01`) | https://polyhaven.com/a/GothicCabinet_01 | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Chinese Cabinet (`chinese_cabinet`) | https://polyhaven.com/a/chinese_cabinet | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Chinese Sofa (`chinese_sofa`) | https://polyhaven.com/a/chinese_sofa | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Chinese Armchair (`chinese_armchair`) | https://polyhaven.com/a/chinese_armchair | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Chinese Console Table (`chinese_console_table`) | https://polyhaven.com/a/chinese_console_table | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Chinese Tea Table (`chinese_tea_table`) | https://polyhaven.com/a/chinese_tea_table | Kirill Sannikov | CC0 | none required | 2026-12-11 | island terrain and props |
+| Gothic Coffee Table (`gothic_coffee_table`) | https://polyhaven.com/a/gothic_coffee_table | Ulan Cabanilla | CC0 | none required | 2026-12-11 | island terrain and props |
+| Antique Ceramic Vase 01 (`antique_ceramic_vase_01`) | https://polyhaven.com/a/antique_ceramic_vase_01 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Brass Vase 01 (`brass_vase_01`) | https://polyhaven.com/a/brass_vase_01 | Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Ceramic Vase 02 (`ceramic_vase_02`) | https://polyhaven.com/a/ceramic_vase_02 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Book Encyclopedia Set 01 (`book_encyclopedia_set_01`) | https://polyhaven.com/a/book_encyclopedia_set_01 | John Malcolm | CC0 | none required | 2026-12-11 | island terrain and props |
+| Brass Candleholders (`brass_candleholders`) | https://polyhaven.com/a/brass_candleholders | Tina | CC0 | none required | 2026-12-11 | island terrain and props |
+| Vintage Oil Lamp (`vintage_oil_lamp`) | https://polyhaven.com/a/vintage_oil_lamp | Monsta3D | CC0 | none required | 2026-12-11 | island terrain and props |
+| Side Table Tall 01 (`side_table_tall_01`) | https://polyhaven.com/a/side_table_tall_01 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Rockingchair 01 (`Rockingchair_01`) | https://polyhaven.com/a/Rockingchair_01 | Jorge Camacho | CC0 | none required | 2026-12-11 | island terrain and props |
+| Treasure Chest (`treasure_chest`) | https://polyhaven.com/a/treasure_chest | Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Carved Wooden Elephant (`carved_wooden_elephant`) | https://polyhaven.com/a/carved_wooden_elephant | Greg Zaal | CC0 | none required | 2026-12-11 | island terrain and props |
+| Standing Picture Frame 01 (`standing_picture_frame_01`) | https://polyhaven.com/a/standing_picture_frame_01 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Potted Plant 04 (`potted_plant_04`) | https://polyhaven.com/a/potted_plant_04 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
+| Vintage Cabinet 01 (`vintage_cabinet_01`) | https://polyhaven.com/a/vintage_cabinet_01 | Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
+| Sofa 03 (`sofa_03`) | https://polyhaven.com/a/sofa_03 | Fran Calvente | CC0 | none required | 2026-12-11 | island terrain and props |
+| Universal Base Characters (Standard) | https://quaternius.itch.io/universal-base-characters | Quaternius | CC0 | none required | 2026-12-11 | zombie bodies (SourceArt, not yet imported) |
+| Universal Animation Library 1 and 2 (Standard) | https://quaternius.itch.io/universal-animation-library | Quaternius | CC0 | none required | 2026-12-11 | zombie animations (SourceArt, not yet imported) |

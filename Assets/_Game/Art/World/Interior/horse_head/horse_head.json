@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "horse_head",
+   "diff": "horse_head_diff_1k.jpg",
+   "nor": "horse_head_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.215,
+  0.419,
+  0.334
+ ]
+}

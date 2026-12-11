@@ -1,0 +1,44 @@
+{
+ "materials": [
+  {
+   "name": "brass_candleholders_03",
+   "diff": "brass_candleholders_03_diff_1k.jpg",
+   "nor": "brass_candleholders_03_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "brass_candleholders_flame",
+   "diff": "brass_candleholders_flame_diff_1k.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "brass_candleholders_02",
+   "diff": "brass_candleholders_02_diff_1k.jpg",
+   "nor": "brass_candleholders_02_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "brass_candleholders_candles",
+   "diff": "brass_candleholders_candles_diff_1k.jpg",
+   "nor": "brass_candleholders_candles_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "brass_candleholders_01",
+   "diff": "brass_candleholders_01_diff_1k.jpg",
+   "nor": "brass_candleholders_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.051,
+  0.835,
+  0.364
+ ]
+}

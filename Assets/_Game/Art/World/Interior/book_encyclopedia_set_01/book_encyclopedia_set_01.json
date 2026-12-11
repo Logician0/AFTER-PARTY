@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "book_encyclopedia_set_01_cover",
+   "diff": "book_encyclopedia_set_01_cover_diff_1k.jpg",
+   "nor": "book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "book_encyclopedia_set_01_paper",
+   "diff": "book_encyclopedia_set_01_paper_diff_1k.jpg",
+   "nor": "book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.551,
+  0.237,
+  0.163
+ ]
+}
