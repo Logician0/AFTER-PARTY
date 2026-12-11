@@ -30,3 +30,8 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Interior lighting and detail (Mac, batch tools)
 * Building meshes 76 MB (was 118: glass split out, goods merged); interior models and maps 40 MB; probe volume data 39 MB (debug support data deleted after the bake); reflection probes 64 px per building. 6,293 prop instances (static, instanced materials, LOD cull). Bake: about 75 s on the Mac GPU lightmapper.
 * Frame time not measured: needs a run on the target PC (OWNER_TODO).
+
+## 2026-12-11 Outdoor look (D-129)
+* Grass detail cells 1 m (was 2 m), up to about 9 tufts per m² in grassland, draw distance 110 m. Terrain data 71 MB (was 50 MB).
+* HDRI sky 4k (no mips). Mac build 318 MB. Player smoke: 11,267 renderer materials, 0 broken.
+* Frame time not measured on hardware yet (Owner playtest).

@@ -72,6 +72,15 @@ def buildings():
             copy(os.path.join(SRC, "polyhaven", t, name), os.path.join(ART, "Buildings", t, name))
 
 
+SKY = "kloofendal_48d_partly_cloudy_puresky"
+
+
+def sky():
+    """The HDRI sky (D-129) as is: Unity imports the .hdr and the world builder makes it the skybox."""
+    name = f"{SKY}_4k.hdr"
+    copy(os.path.join(SRC, "polyhaven", SKY, name), os.path.join(ART, "Sky", name))
+
+
 def lerp(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
@@ -170,7 +179,7 @@ def grass(seed=5):
     # Darken toward the roots so tufts sit in the ground.
     px = tuft.load()
     for y in range(size):
-        f = 0.45 + 0.55 * (1 - y / size) ** 0.6
+        f = 0.72 + 0.28 * (1 - y / size) ** 0.6
         for x in range(size):
             r, g, b, a = px[x, y]
             if a:
@@ -183,6 +192,7 @@ def grass(seed=5):
 if __name__ == "__main__":
     terrain()
     buildings()
+    sky()
     plants()
     grass()
     gen = os.path.join(ART, "Nature", "Generated")

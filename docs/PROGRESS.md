@@ -77,6 +77,11 @@
 * Homes, hotel floors, offices and wards have back rooms with framed doorways and open doors; skirting boards, pictures, clocks; ceiling lamps, fans and strip lights; textured floors and plaster walls. 40 CC0 Poly Haven models (sofas, chairs, tables, desks, shelves, cabinets, TVs, plants, crates, barrels, tyres, microscopes, wheelchairs and more), 6,293 placed.
 * Tests: `PartitionDoorwaysAreClear` added. EditMode 72/72, PlayMode 22/22. Shots: `docs/screenshots/interiors_contact.jpg`.
 
+## Milestone 6g (2026-12-11): outdoor look and grass (D-129)
+* Real cloudy HDRI sky with the sun matched to it, haze on distant land, filmic grade, stronger ambient occlusion.
+* Grass: dense natural tufts (up to about 9 per m²) blended into the ground, clumped, thinning at roads.
+* Shots: `docs/screenshots/outdoor_contact.jpg`, `island_*`, `location_*`.
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).

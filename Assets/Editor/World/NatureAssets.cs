@@ -80,10 +80,10 @@ namespace Game.EditorTools.World
                 prototypeTexture = Texture($"{k_Terrain}/Foliage001/T_Grass.png", normal: false, cutout: true, 512),
                 usePrototypeMesh = false,
                 renderMode = DetailRenderMode.Grass,
-                healthyColor = new Color(0.9f, 1f, 0.82f),
-                dryColor = new Color(0.86f, 0.8f, 0.55f),
-                minWidth = 0.7f, maxWidth = 1.3f, minHeight = 0.45f, maxHeight = 0.95f,
-                noiseSpread = 0.2f,
+                healthyColor = new Color(1f, 1f, 0.78f),
+                dryColor = new Color(1f, 0.93f, 0.66f),
+                minWidth = 0.45f, maxWidth = 0.9f, minHeight = 0.3f, maxHeight = 0.7f, // small and many (D-129)
+                noiseSpread = 0.08f, // broad patches of fresh and dry grass
             };
             details[(int)DetailKind.Fern] = MeshDetail("Fern", Scan("fern_02_b", 1f), ScanMaterial("fern_02", "fern_02", true), 1.4f, 2.4f);
             details[(int)DetailKind.Calathea] = MeshDetail("Calathea", Scan("calathea_orbifolia_01_a", 1f), ScanMaterial("calathea_orbifolia_01", "calathea_orbifolia_01", true), 1.6f, 2.6f);

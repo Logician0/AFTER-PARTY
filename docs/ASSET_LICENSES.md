@@ -87,3 +87,4 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Hanging Picture Frame 01 (`hanging_picture_frame_01`) | https://polyhaven.com/a/hanging_picture_frame_01 | James Ray Cock | CC0 | none required | 2026-12-11 | building interiors |
 | Wall Clock (`wall_clock`) | https://polyhaven.com/a/wall_clock | PierreB3D | CC0 | none required | 2026-12-11 | building interiors |
 | Vintage Microwave (`vintage_microwave`) | https://polyhaven.com/a/vintage_microwave | Adam Nekola | CC0 | none required | 2026-12-11 | building interiors |
+| Kloofendal 48d Partly Cloudy (Pure Sky) (`kloofendal_48d_partly_cloudy_puresky`) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 | none required | 2026-12-11 | island sky and ambient light |

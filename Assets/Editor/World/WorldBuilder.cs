@@ -21,7 +21,7 @@ namespace Game.EditorTools.World
         public const int k_Seed = 20261210;
         public const int k_HeightSamplesPerTile = 256;   // 257 heightmap, about 1.95 m spacing
         const int k_AlphamapResolution = 256;     // about 2 m per splat texel
-        const int k_DetailResolution = 256;       // about 2 m per grass and plant cell
+        const int k_DetailResolution = 512;       // 1 m per grass and plant cell (Unity draws at most 16 per cell, D-129)
         const int k_FarStep = 8;                  // far proxy: every 8th sample, about 15.6 m
         const float k_HeightRange = WorldGrid.k_MaxHeight - WorldGrid.k_MinHeight;
 
@@ -197,7 +197,7 @@ namespace Game.EditorTools.World
             terrain.shadowCastingMode = ShadowCastingMode.TwoSided;
             terrain.treeDistance = 450f;
             terrain.treeBillboardDistance = 450f; // mesh trees: no billboards, culled at treeDistance
-            terrain.detailObjectDistance = 90f;
+            terrain.detailObjectDistance = 110f;
             terrain.detailObjectDensity = 1f;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
@@ -272,7 +272,7 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>
-        /// Ground cover as terrain detail (instance counts per 2 m cell): grass in open ground, ferns and broadleaf
+        /// Ground cover as terrain detail (instance counts per 1 m cell): grass in open ground, ferns and broadleaf
         /// plants in the jungle, pebbles on the peak. Kept off pads, roads, rivers, beaches, fields and cliffs.
         /// </summary>
         static void PaintDetails(Vector2Int tile, WorldPlan plan, TerrainData data, NatureSet nature)
@@ -281,10 +281,10 @@ namespace Game.EditorTools.World
             data.detailPrototypes = nature.Details;
             data.SetDetailResolution(k_DetailResolution, 32);
             data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
-            data.wavingGrassTint = new Color(0.85f, 0.95f, 0.75f);
-            data.wavingGrassStrength = 0.25f;
-            data.wavingGrassAmount = 0.3f;
-            data.wavingGrassSpeed = 0.4f;
+            data.wavingGrassTint = new Color(0.82f, 0.86f, 0.7f);
+            data.wavingGrassStrength = 0.3f;
+            data.wavingGrassAmount = 0.35f;
+            data.wavingGrassSpeed = 0.35f;
             int kinds = nature.Details.Length;
             var layers = new int[kinds][,];
             for (int k = 0; k < kinds; k++) layers[k] = new int[k_DetailResolution, k_DetailResolution];
@@ -302,33 +302,37 @@ namespace Game.EditorTools.World
                 float patch = Mathf.PerlinNoise(x * 0.03f + 5.3f, z * 0.03f + 9.1f);
                 int gx = Mathf.FloorToInt(x / cell), gz = Mathf.FloorToInt(z / cell);
                 float roll = Hash01(gx, gz, 1), pick = Hash01(gx, gz, 2);
-                int grass = 0;
+                // Tufts per 1 m cell (D-129, at most 16): dense small tufts, clumped by noise, thinning toward roads.
+                float clump = Mathf.PerlinNoise(x * 0.11f + 1.7f, z * 0.11f + 3.9f);
+                float density;
                 switch (biome)
                 {
-                    case Biome.Beach: grass = patch > 0.6f ? 1 : 0; break;
-                    case Biome.Grassland: grass = 2 + Mathf.RoundToInt(patch * 3f); break;
-                    case Biome.Farmland: grass = FarmField(x, z) > 0.1f ? 0 : 2 + Mathf.RoundToInt(patch * 2f); break;
-                    case Biome.Peak: grass = patch > 0.55f ? 1 : 0; break;
-                    case Biome.Mangrove: grass = patch > 0.5f ? 1 : 0; break;
-                    default: grass = patch > 0.62f ? 2 : 0; break; // jungle and highland clearings
+                    case Biome.Beach: density = Smooth(0.55f, 0.75f, patch) * 2f; break;
+                    case Biome.Grassland: density = 5f + 4f * patch; break;
+                    case Biome.Farmland: density = FarmField(x, z) > 0.1f ? 0f : 4f + 3f * patch; break;
+                    case Biome.Peak: density = Smooth(0.45f, 0.65f, patch) * 3f; break;
+                    case Biome.Mangrove: density = Smooth(0.4f, 0.6f, patch) * 2f; break;
+                    default: density = Smooth(0.5f, 0.7f, patch) * 4f; break; // jungle and highland clearings
                 }
-                layers[(int)DetailKind.Grass][j, i] = grass;
+                density *= (0.55f + 0.9f * clump) * (1f - plan.RoadMask.Sample(x, z) / 0.03f) * Smooth(2.6f, 3.4f, h);
+                layers[(int)DetailKind.Grass][j, i] = Mathf.Clamp(Mathf.RoundToInt(density), 0, 16);
                 bool forest = biome == Biome.Jungle || biome == Biome.Highland || biome == Biome.Mangrove;
-                if (forest && roll < (biome == Biome.Mangrove ? 0.2f : 0.45f))
+                if (forest && roll < (biome == Biome.Mangrove ? 0.05f : 0.11f))
                 {
                     DetailKind plant = pick < 0.6f ? DetailKind.Fern : pick < 0.82f ? DetailKind.Calathea : DetailKind.Anthurium;
                     layers[(int)plant][j, i] = 1;
                 }
-                else if ((biome == Biome.Peak && roll < 0.12f) || (biome == Biome.Grassland && roll < 0.01f) || (biome == Biome.Beach && roll < 0.01f))
+                else if ((biome == Biome.Peak && roll < 0.03f) || (biome == Biome.Grassland && roll < 0.0025f) || (biome == Biome.Beach && roll < 0.0025f))
                 {
                     layers[(int)DetailKind.Pebble][j, i] = 1;
                 }
-                else if (biome == Biome.Grassland && roll < 0.04f)
+                else if (biome == Biome.Grassland && roll < 0.01f)
                 {
                     layers[(int)DetailKind.Fern][j, i] = 1;
                 }
             }
             for (int k = 0; k < kinds; k++) data.SetDetailLayer(0, 0, k, layers[k]);
+
         }
 
         /// <summary>FNV-1a of a string (string.GetHashCode differs between runtimes and runs).</summary>
@@ -355,21 +359,27 @@ namespace Game.EditorTools.World
             Vector3 site = plan.MansionSite;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             MansionSliceBuilder.BuildLighting();
-            // Tropical daylight for the island (D-123): high warm white sun, blue sky fill.
+            // Tropical daylight (D-123, D-129): the sun stands where the HDRI sky's sun is (48 degrees up), the sky
+            // gives reflections and haze matched to its horizon gives aerial perspective.
             Light sun = RenderSettings.sun;
             sun.name = "Sun (tropical day)";
-            sun.color = new Color(1f, 0.95f, 0.86f);
-            sun.intensity = 1.6f;
-            sun.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.68f, 0.86f);
-            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.52f, 0.48f);
-            RenderSettings.ambientGroundColor = new Color(0.2f, 0.18f, 0.14f);
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.00032f;
-            RenderSettings.fogColor = new Color(0.7f, 0.8f, 0.9f);
+            sun.color = new Color(1f, 0.94f, 0.84f);
+            sun.intensity = 1.7f;
+            sun.transform.rotation = Quaternion.Euler(k_SkySunElevation, -35f, 0f);
             Directory.CreateDirectory(k_WaterFolder);
-            RenderSettings.skybox = Sky();
+            RenderSettings.skybox = Sky(sun.transform.forward);
+            // Fill from the sky's measured zenith, horizon and ground colours: ambient from the skybox itself would
+            // fold the HDRI's sun disk into the fill and flood every shadow.
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.6f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.53f, 0.56f);
+            RenderSettings.ambientGroundColor = new Color(0.2f, 0.19f, 0.15f);
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.0009f;
+            RenderSettings.fogColor = new Color(0.66f, 0.72f, 0.8f);
+            DynamicGI.UpdateEnvironment();
 
             Texture2D ripples = WaterNormal();
             BuildOcean(plan, ripples);
@@ -484,21 +494,38 @@ namespace Game.EditorTools.World
             }
         }
 
-        /// <summary>Procedural tropical sky whose lower half matches the hazy sea, so no band shows past the ocean's far clip.</summary>
-        static Material Sky()
+        const string k_SkyTexture = "Assets/_Game/Art/World/Sky/kloofendal_48d_partly_cloudy_puresky_4k.hdr";
+        const float k_SkySunU = 0.5951f;        // where the sun is across the HDRI (measured from the image)
+        const float k_SkySunElevation = 48f;    // and how high, in degrees
+
+        /// <summary>
+        /// Poly Haven CC0 HDRI sky (partly cloudy, D-129) as a panoramic skybox, turned so its sun sits behind the
+        /// scene's sun light. The panoramic shader looks up longitude atan2(z, x) plus its rotation.
+        /// </summary>
+        static Material Sky(Vector3 sunForward)
         {
-            string path = $"{k_WaterFolder}/M_Sky.mat";
-            var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (sky == null)
+            var importer = (TextureImporter)AssetImporter.GetAtPath(k_SkyTexture);
+            if (importer == null) throw new FileNotFoundException("[WorldBuilder] Missing " + k_SkyTexture + " (run tools/art/paint_textures.py)");
+            if (importer.mipmapEnabled || importer.maxTextureSize != 4096 || importer.wrapModeV != TextureWrapMode.Clamp)
             {
-                sky = new Material(Shader.Find("Skybox/Procedural"));
-                AssetDatabase.CreateAsset(sky, path);
+                importer.textureShape = TextureImporterShape.Texture2D;
+                importer.mipmapEnabled = false; // mips make a seam where longitude wraps
+                importer.maxTextureSize = 4096;
+                importer.wrapModeU = TextureWrapMode.Repeat;
+                importer.wrapModeV = TextureWrapMode.Clamp;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.SaveAndReimport();
             }
-            sky.SetColor("_SkyTint", new Color(0.42f, 0.58f, 0.85f));
-            sky.SetColor("_GroundColor", new Color(0.36f, 0.55f, 0.62f));
-            sky.SetFloat("_AtmosphereThickness", 0.75f);
-            sky.SetFloat("_SunSize", 0.035f);
-            sky.SetFloat("_Exposure", 1.25f);
+            string path = $"{k_WaterFolder}/M_Sky.mat";
+            AssetDatabase.DeleteAsset(path);
+            var sky = new Material(Shader.Find("Skybox/Panoramic"));
+            AssetDatabase.CreateAsset(sky, path);
+            sky.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(k_SkyTexture));
+            Vector3 toSun = -sunForward;
+            float lightLongitude = Mathf.Atan2(toSun.z, toSun.x) * Mathf.Rad2Deg;
+            sky.SetFloat("_Rotation", Mathf.Repeat(k_SkySunU * 360f - lightLongitude, 360f));
+            sky.SetFloat("_Exposure", 1f);
+            sky.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f)); // the shader doubles the tint
             EditorUtility.SetDirty(sky);
             return sky;
         }
