@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe952a19963e8434b8f486ba0acf9b8b, type: 3}
+  m_Name: CHR_Zombie_party_dress_black
+  m_EditorClassIdentifier: Game.Runtime::Game.Characters.CharacterDefinition
+  m_Id: zombie_party_dress_black
+  m_DisplayName: Zombie (party dress black)
+  m_Role: 5
+  m_ModelPrefab: {fileID: 5651584677297911780, guid: 669358f502d7f45d2abe4bfa46d0e215, type: 3}
+  m_Animator: {fileID: 9100000, guid: 638502594c8624eaf899b7ee742bb979, type: 2}
+  m_Height: 1.72
+  m_PlaceholderColor: {r: 0.45, g: 0.55, b: 0.3, a: 1}
+  m_ReferenceNotes: Quaternius CC0 base body with a painted outfit (D-130). Replace with the Owner's zombie sheets when ready.

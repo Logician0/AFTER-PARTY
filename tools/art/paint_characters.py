@@ -193,7 +193,7 @@ def outfit(body, base, name, spec, seed):
         out[m] = cloth(lum, m, rgb, seed + len(kind), pattern=pattern)[m]
         worn |= m
         if kind == "jacket" and spec.get("shirt"):  # open jacket: shirt and tie down the chest
-            v = front & b.g("torso") & (np.abs(b.x) < (b.z - 0.64) * 0.32 * b.height) & b.above(0.62)
+            v = front & b.g("torso") & (np.abs(b.x) < (b.z - 0.56) * 0.2 * b.height) & b.above(0.56)
             out[v] = cloth(lum, v, spec["shirt"], seed + 3)[v]
             if spec.get("tie"):
                 t = v & (np.abs(b.x) < 0.018 * b.height)
@@ -235,10 +235,11 @@ def decay(body, tex, worn, seed, level):
     out[edge] *= 0.45
     # blood: around the mouth and down the chest, on hands and forearms, random splashes
     b = body
-    mouth = (b.g("head") & (b.y > 0) & (np.abs(b.z - 0.885) < 0.035)) | (b.g("torso") & (b.y > 0) & b.above(0.6) & (np.abs(b.x) < 0.09 * b.height))
+    mouth = (b.g("head") & (b.y > 0) & (np.abs(b.z - 0.885) < 0.035)) | (b.g("torso") & (b.y > 0) & b.above(0.7) & (np.abs(b.x + 0.02 * b.height) < 0.035 * b.height))
     hands = b.g("hand") | (b.g("lowerarm") & (noise(seed + 5, 16) > 0.5))
     splash = noise(seed + 6, 18, 3)
-    blood = np.clip(((mouth * 0.85 + hands * 0.7 + 0.2) * splash - 0.4) * 4, 0, 1) * (0.55 + 0.45 * level)
+    drips = np.clip((noise(seed + 8, 40, 2) - 0.55) * 3, 0, 1) * (b.y > 0)  # irregular, never symmetric
+    blood = np.clip(((mouth * 0.7 + hands * 0.7 + drips * 0.5 + 0.15) * splash - 0.4) * 4, 0, 1) * (0.55 + 0.45 * level)
     wet = noise(seed + 7, 64, 2)
     red = np.stack([0.32 + 0.12 * wet, 0.02 + 0.02 * wet, 0.02 + 0.015 * wet], -1)
     out = out * (1 - blood[..., None]) + red * blood[..., None]

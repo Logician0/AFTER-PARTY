@@ -116,7 +116,7 @@ namespace Game.EditorTools
             site.Player = BuildPlayer(characters["player_scientist"], weapons["fists"]);
             BuildWeaponPickups(weapons);
             BuildPeople(characters);
-            site.Zombies = BuildZombies(characters["zombie_placeholder"]);
+            site.Zombies = BuildZombies();
             BuildRepairParts(CreateRepairJob());
             site.Roots = SceneManager.GetActiveScene().GetRootGameObjects().Where(go => !before.Contains(go)).ToList();
             return site;
@@ -534,35 +534,21 @@ namespace Game.EditorTools
 
         // ── Systems and boot ───────────────────────────────────────────────────────
 
-        /// <summary>Four placeholder walkers, inactive until the CCTV outbreak flag (StoryFlagActivator).</summary>
-        static GameObject BuildZombies(CharacterDefinition definition)
+        /// <summary>Party guests and staff turned (D-130), inactive until the CCTV outbreak flag (StoryFlagActivator).
+        /// The party guests dance until they notice the player.</summary>
+        static GameObject BuildZombies()
         {
             var root = new GameObject("Zombies (appear after CCTV outbreak)");
-            var spots = new (Vector3 pos, float yaw)[]
+            var spots = new (Vector3 pos, float yaw, string outfit, bool dances)[]
             {
-                (new Vector3(21f, 0f, 15f), 200f),   // garage
-                (new Vector3(29.5f, 0f, 20.5f), 220f), // garage, far corner
-                (new Vector3(3f, 0f, 20f), 120f),    // kitchen
-                (new Vector3(5f, 0f, -6f), 0f),      // outside the front door
+                (new Vector3(21f, 0f, 15f), 200f, "guard", false),              // garage
+                (new Vector3(29.5f, 0f, 20.5f), 220f, "casual_tee", false),     // garage, far corner
+                (new Vector3(3f, 0f, 20f), 120f, "party_dress_red", true),      // kitchen
+                (new Vector3(5f, 0f, -6f), 0f, "party_shirt", true),            // outside the front door
             };
             for (int i = 0; i < spots.Length; i++)
-            {
-                var zombie = new GameObject($"Zombie {i + 1}");
-                zombie.transform.SetParent(root.transform, false);
-                zombie.transform.SetPositionAndRotation(spots[i].pos, Quaternion.Euler(0f, spots[i].yaw, 0f));
-                var agent = zombie.AddComponent<NavMeshAgent>();
-                agent.radius = 0.3f;
-                agent.height = definition.Height;
-                agent.acceleration = 8f;
-                var capsule = zombie.AddComponent<CapsuleCollider>();
-                capsule.radius = 0.3f;
-                capsule.height = definition.Height;
-                capsule.center = new Vector3(0f, definition.Height * 0.5f, 0f);
-                zombie.AddComponent<Health>().Configure(60f);
-                zombie.AddComponent<ZombieBrain>();
-                zombie.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
-                AddVisual(zombie.transform, definition, firstPersonBody: false);
-            }
+                Characters.ZombiePopulation.Spawn(root.transform, Characters.ZombieAssets.Get(spots[i].outfit), spots[i].pos, spots[i].yaw,
+                    $"Zombie {i + 1}", spots[i].dances, useNavMesh: true);
             root.SetActive(false);
             return root;
         }

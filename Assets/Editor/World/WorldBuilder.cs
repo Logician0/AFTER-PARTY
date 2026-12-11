@@ -400,6 +400,8 @@ namespace Game.EditorTools.World
             siteRoot.position = new Vector3(site.x - 16f, site.y, site.z - 11f);
             MansionSliceBuilder.BakeNavMesh(k_IslandNavMesh);
             MansionSliceBuilder.BuildSystems(mansion);
+            GameObject crowds = Characters.ZombiePopulation.Build(plan);
+            new GameObject("Island Outbreak").AddComponent<Game.Story.StoryFlagActivator>().Configure(MansionSliceBuilder.k_FlagCctvReviewed, crowds);
 
             Camera camera = mansion.Player.GetComponentInChildren<Camera>();
             camera.farClipPlane = 3000f;

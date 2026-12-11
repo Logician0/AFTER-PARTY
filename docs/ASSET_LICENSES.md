@@ -128,7 +128,7 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Potted Plant 04 (`potted_plant_04`) | https://polyhaven.com/a/potted_plant_04 | James Ray Cock | CC0 | none required | 2026-12-11 | island terrain and props |
 | Vintage Cabinet 01 (`vintage_cabinet_01`) | https://polyhaven.com/a/vintage_cabinet_01 | Rico Cilliers | CC0 | none required | 2026-12-11 | island terrain and props |
 | Sofa 03 (`sofa_03`) | https://polyhaven.com/a/sofa_03 | Fran Calvente | CC0 | none required | 2026-12-11 | island terrain and props |
-| Universal Base Characters (Standard) | https://quaternius.itch.io/universal-base-characters | Quaternius | CC0 | none required | 2026-12-11 | zombie bodies (SourceArt, not yet imported) |
-| Universal Animation Library 1 and 2 (Standard) | https://quaternius.itch.io/universal-animation-library | Quaternius | CC0 | none required | 2026-12-11 | zombie animations (SourceArt, not yet imported) |
+| Universal Base Characters (Standard) | https://quaternius.itch.io/universal-base-characters | Quaternius | CC0 | none required | 2026-12-11 | zombie bodies, 16 painted outfits: Assets/_Game/Art/Characters/Zombies |
+| Universal Animation Library 1 and 2 (Standard) | https://quaternius.itch.io/universal-animation-library | Quaternius | CC0 | none required | 2026-12-11 | 15 clips slimmed into Assets/_Game/Art/Characters/Zombies/Animations/ZMB_Animations.fbx |
 | Autumn Hill View (`autumn_hill_view`, preview image) | https://polyhaven.com/a/autumn_hill_view | Grzegorz Wronkowski | CC0 | none required | 2026-12-11 | mansion bedroom oil painting (painterly rendering) |
 | Blau River (`blau_river`, preview image) | https://polyhaven.com/a/blau_river | Andreas Mischok | CC0 | none required | 2026-12-11 | mansion bedroom oil painting (painterly rendering) |

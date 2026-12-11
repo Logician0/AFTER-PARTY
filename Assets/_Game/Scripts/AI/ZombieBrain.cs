@@ -1,3 +1,4 @@
+using Game.Characters;
 using Game.Combat;
 using Game.Core;
 using UnityEngine;
@@ -34,6 +35,16 @@ namespace Game.AI
         [SerializeField] float m_StaggerSeconds = 0.4f;
         [SerializeField] float m_CorpseSeconds = 15f;
 
+        [Header("Body")]
+        [Tooltip("Dances while unaware of the player (zombies who were party guests).")]
+        [SerializeField] bool m_DancesWhenIdle;
+
+        static readonly int k_Speed = Animator.StringToHash("Speed");
+        static readonly int k_Attack = Animator.StringToHash("Attack");
+        static readonly int k_Hit = Animator.StringToHash("Hit");
+        static readonly int k_Dead = Animator.StringToHash("Dead");
+        static readonly int k_Dancing = Animator.StringToHash("Dancing");
+
         NavMeshAgent m_Agent;
         Health m_Health;
         Transform m_Target;
@@ -44,6 +55,8 @@ namespace Game.AI
         float m_CooldownTimer;
         float m_StunTimer;
         bool m_Winding;
+        Animator m_Animator;
+        Vector3 m_LastPosition;
 
         public ZombieState State { get; private set; } = ZombieState.Idle;
         public Transform Target => m_Target;
@@ -54,6 +67,9 @@ namespace Game.AI
             m_Target = target;
             m_TargetHealth = target != null ? target.GetComponentInParent<IDamageable>() : null;
         }
+
+        /// <summary>Party zombies dance until they notice the player.</summary>
+        public void SetDancesWhenIdle(bool dances) => m_DancesWhenIdle = dances;
 
         /// <summary>Makes the zombie aware of the target now, as if it heard a noise.</summary>
         public void Alert() => m_LastSensed = Time.time;
@@ -88,6 +104,9 @@ namespace Game.AI
 
         void Start()
         {
+            CharacterVisual visual = GetComponentInChildren<CharacterVisual>();
+            if (visual != null && visual.Animator != null && visual.Animator.runtimeAnimatorController != null) m_Animator = visual.Animator;
+            m_LastPosition = transform.position;
             if (m_Target == null)
             {
                 GameObject player = GameObject.FindWithTag("Player");
@@ -122,6 +141,18 @@ namespace Game.AI
                 case ZombieState.Chase: Chase(dt); break;
                 case ZombieState.Attack: Attack(dt, distance); break;
             }
+            Animate(dt);
+        }
+
+        /// <summary>Feeds the body's animator: ground speed, and dancing while idle for party zombies.</summary>
+        void Animate(float dt)
+        {
+            Vector3 moved = transform.position - m_LastPosition;
+            m_LastPosition = transform.position;
+            if (m_Animator == null) return;
+            moved.y = 0f;
+            m_Animator.SetFloat(k_Speed, moved.magnitude / dt, 0.15f, dt);
+            m_Animator.SetBool(k_Dancing, m_DancesWhenIdle && State == ZombieState.Idle);
         }
 
         bool Senses()
@@ -150,7 +181,11 @@ namespace Game.AI
             {
                 // Fallback steering when there is no NavMesh (Bible 16.5).
                 Face(m_Target.position, dt);
-                transform.position += transform.forward * (m_ChaseSpeed * dt);
+                Vector3 next = transform.position + transform.forward * (m_ChaseSpeed * dt);
+                if (Physics.Raycast(next + Vector3.up * 1.5f, Vector3.down, out RaycastHit ground, 4f, ~0, QueryTriggerInteraction.Ignore)
+                    && !ground.transform.IsChildOf(transform))
+                    next.y = ground.point.y; // follow terrain when there is no NavMesh
+                transform.position = next;
             }
         }
 
@@ -163,6 +198,7 @@ namespace Game.AI
                 if (m_CooldownTimer > 0f) return;
                 m_Winding = true;
                 m_AttackTimer = m_Windup;
+                if (m_Animator != null) m_Animator.SetTrigger(k_Attack);
                 return;
             }
 
@@ -183,6 +219,7 @@ namespace Game.AI
             Alert();
             m_Winding = false;
             m_StunTimer = m_StaggerSeconds;
+            if (m_Animator != null) m_Animator.SetTrigger(k_Hit);
             if (m_Agent.isActiveAndEnabled && m_Agent.isOnNavMesh)
                 m_Agent.Move(damage.Direction.normalized * 0.35f);
         }
@@ -193,9 +230,16 @@ namespace Game.AI
             Stop();
             m_Agent.enabled = false;
             foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
-            // Placeholder death: topple over. Pooled ragdolls come in Phase 10.
-            transform.rotation = Quaternion.LookRotation(Vector3.up, -damage.Direction.normalized);
-            transform.position += Vector3.up * 0.3f;
+            if (m_Animator != null)
+            {
+                m_Animator.SetBool(k_Dead, true); // death animation; pooled ragdolls come in Phase 10
+            }
+            else
+            {
+                // Placeholder body: topple over.
+                transform.rotation = Quaternion.LookRotation(Vector3.up, -damage.Direction.normalized);
+                transform.position += Vector3.up * 0.3f;
+            }
             Destroy(gameObject, m_CorpseSeconds);
         }
 

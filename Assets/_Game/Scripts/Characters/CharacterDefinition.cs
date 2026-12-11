@@ -31,6 +31,13 @@ namespace Game.Characters
         public Color PlaceholderColor => m_PlaceholderColor;
         public bool IsPlaceholder => m_ModelPrefab == null;
 
+        /// <summary>Assigns the model prefab and animator (editor tools building generated characters).</summary>
+        public void SetModel(GameObject prefab, RuntimeAnimatorController animator)
+        {
+            m_ModelPrefab = prefab;
+            m_Animator = animator;
+        }
+
         /// <summary>Sets fields from code (editor setup tools and tests).</summary>
         public void Configure(string id, string displayName, CharacterRole role, Color placeholderColor, float height = 1.8f, string notes = null)
         {

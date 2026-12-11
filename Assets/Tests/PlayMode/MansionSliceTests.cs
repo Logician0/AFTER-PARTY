@@ -146,7 +146,7 @@ namespace Game.Tests
         {
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
             var doors = Object.FindObjectsByType<Door>();
-            Assert.AreEqual(3, doors.Length);
+            Assert.AreEqual(4, doors.Length, "front, kitchen, garage and bedroom doors");
             Door door = doors[0];
             float before = door.transform.eulerAngles.y;
             Services.Get<CutscenePlayer>().Skip();
