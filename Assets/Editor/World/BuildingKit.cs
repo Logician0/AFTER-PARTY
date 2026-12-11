@@ -14,11 +14,12 @@ namespace Game.EditorTools.World
         static readonly Dictionary<string, Material> s_Cache = new Dictionary<string, Material>();
 
         /// <summary>Photo textured URP Lit material; tile is the texture's size in metres on the building.</summary>
-        public static Material Textured(string name, string texture, Color tint, float tile, float smoothness = 0.1f)
+        public static Material Textured(string name, string texture, Color tint, float tile, float smoothness = 0.1f, int resolution = 1024)
         {
             Material material = Load(name);
-            material.SetTexture("_BaseMap", NatureAssets.Texture($"{k_Textures}/{texture}/{texture}_diff_1k.jpg", false, false, 1024));
-            material.SetTexture("_BumpMap", NatureAssets.Texture($"{k_Textures}/{texture}/{texture}_nor_gl_1k.jpg", true, false, 1024));
+            string res = resolution >= 2048 ? "2k" : "1k";
+            material.SetTexture("_BaseMap", NatureAssets.Texture($"{k_Textures}/{texture}/{texture}_diff_{res}.jpg", false, false, resolution));
+            material.SetTexture("_BumpMap", NatureAssets.Texture($"{k_Textures}/{texture}/{texture}_nor_gl_{res}.jpg", true, false, resolution));
             material.EnableKeyword("_NORMALMAP");
             material.SetTextureScale("_BaseMap", Vector2.one / tile);
             material.SetColor("_BaseColor", tint);

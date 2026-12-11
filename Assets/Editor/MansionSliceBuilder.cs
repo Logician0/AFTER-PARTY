@@ -333,7 +333,7 @@ namespace Game.EditorTools
             // Outer walls. Front door faces south into the foyer; garage door on the east wall.
             WallX(mansion, "Wall_South", 0f, 0f, 32f, new Gap(4f, 6f, hasDoor: true));
             WallX(mansion, "Wall_North", 22f, 0f, 32f);
-            WallZ(mansion, "Wall_West", 0f, 0f, 22f);
+            WallZ(mansion, "Wall_West", 0f, 0f, 22f, new Gap(MansionBedroom.k_DoorFrom, MansionBedroom.k_DoorTo, hasDoor: true)); // to the master bedroom
             WallZ(mansion, "Wall_East", 32f, 0f, 22f, new Gap(15f, 19.5f, height: 3.4f));
 
             // Interior: z = 12 splits south rooms (foyer, party hall) from north rooms (kitchen, security, garage).
@@ -353,6 +353,7 @@ namespace Game.EditorTools
             Room(rooms, "Kitchen", new Vector3(5f, 0f, 17f));
             Room(rooms, "Security Room (CCTV)", new Vector3(14f, 0f, 17f));
             Room(rooms, "Garage", new Vector3(25f, 0f, 17f));
+            MansionBedroom.Build(mansion); // west wing: where the player wakes up (D-131)
 
             // Foyer: bench with the forgotten jacket (story prop).
             Box(rooms, "Foyer_Bench", new Vector3(1f, 0.25f, 9f), new Vector3(0.8f, 0.5f, 2.4f), s_Prop);
@@ -463,7 +464,7 @@ namespace Game.EditorTools
         static FirstPersonController BuildPlayer(CharacterDefinition definition, WeaponDefinition fists)
         {
             var go = new GameObject("Player") { tag = "Player" };
-            go.transform.SetPositionAndRotation(new Vector3(21f, 0.1f, 3f), Quaternion.Euler(0f, -20f, 0f));
+            go.transform.SetPositionAndRotation(MansionBedroom.k_WakePosition, Quaternion.Euler(0f, MansionBedroom.k_WakeYaw, 0f)); // wakes in the master bedroom
             go.SetActive(false); // configure before Awake
 
             var cc = go.AddComponent<CharacterController>();

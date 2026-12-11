@@ -44,6 +44,30 @@ namespace Game.EditorTools.World
             ["wall_clock"] = new Spec(solid: false),
             ["korean_fire_extinguisher_01"] = new Spec(solid: false),
             ["cardboard_box_01"] = new Spec(solid: true),
+            // Crown Mansion (D-131): sizes for a grand room, small pieces stand on furniture and do not collide.
+            ["bull_head"] = new Spec(height: 0.9f, solid: false),
+            ["lion_head"] = new Spec(height: 0.85f, solid: false),
+            ["horse_head"] = new Spec(height: 0.55f, solid: false),
+            ["fancy_picture_frame_01"] = new Spec(width: 1.75f, solid: false),
+            ["fancy_picture_frame_02"] = new Spec(width: 1.9f, solid: false),
+            ["hanging_picture_frame_02"] = new Spec(width: 1.7f, solid: false),
+            ["hanging_picture_frame_03"] = new Spec(height: 1.4f, solid: false),
+            ["ornate_mirror_01"] = new Spec(height: 1.45f, solid: false),
+            ["chinese_chandelier"] = new Spec(height: 0.9f, solid: false),
+            ["lantern_chandelier_01"] = new Spec(height: 1.1f, solid: false),
+            ["marble_bust_01"] = new Spec(height: 0.62f, solid: false),
+            ["horse_statue_01"] = new Spec(height: 0.55f, solid: false),
+            ["mantel_clock_01"] = new Spec(height: 0.28f, solid: false),
+            ["antique_ceramic_vase_01"] = new Spec(height: 0.95f),
+            ["brass_vase_01"] = new Spec(height: 0.55f, solid: false),
+            ["ceramic_vase_02"] = new Spec(height: 0.35f, solid: false),
+            ["book_encyclopedia_set_01"] = new Spec(width: 0.7f, solid: false),
+            ["brass_candleholders"] = new Spec(width: 1.1f, solid: false),
+            ["vintage_oil_lamp"] = new Spec(height: 0.62f, solid: false),
+            ["carved_wooden_elephant"] = new Spec(height: 0.32f, solid: false),
+            ["standing_picture_frame_01"] = new Spec(height: 0.3f, solid: false),
+            ["potted_plant_04"] = new Spec(height: 0.45f, solid: false),
+            ["side_table_tall_01"] = new Spec(height: 1.05f),
         };
 
         [System.Serializable] class Slot { public string name, diff, nor, alpha; public bool glass; }
@@ -149,8 +173,9 @@ namespace Game.EditorTools.World
                 material.SetTexture("_BumpMap", NatureAssets.Texture($"{folder}/{slot.nor}", true, false, 512));
                 material.EnableKeyword("_NORMALMAP");
             }
-            material.SetColor("_BaseColor", slot.glass ? new Color(0.8f, 0.85f, 0.88f, 0.3f) : Color.white);
-            material.SetFloat("_Smoothness", slot.glass ? 0.95f : 0.25f);
+            bool artGlass = slot.glass && slot.name.Contains("picture_frame"); // must not hide the painting
+            material.SetColor("_BaseColor", artGlass ? new Color(1f, 1f, 1f, 0.05f) : slot.glass ? new Color(0.8f, 0.85f, 0.88f, 0.3f) : Color.white);
+            material.SetFloat("_Smoothness", artGlass ? 0.6f : slot.glass ? 0.95f : 0.25f);
             material.SetFloat("_AlphaClip", cutout ? 1f : 0f);
             material.SetFloat("_Cutoff", 0.45f);
             material.SetFloat("_Cull", cutout ? (float)CullMode.Off : (float)CullMode.Back);

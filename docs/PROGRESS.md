@@ -82,6 +82,10 @@
 * Grass: dense natural tufts (up to about 9 per m²) blended into the ground, clumped, thinning at roads.
 * Shots: `docs/screenshots/outdoor_contact.jpg`, `island_*`, `location_*`.
 
+## Milestone 6h (2026-12-11): mansion wake-up bedroom, denser grass (D-131)
+* The player wakes in a furnished master bedroom (west wing): four poster bed, fireplace, mounted heads, oil paintings, chandeliers, antiques, damask and panelling. Shots: `docs/screenshots/mansion_bedroom_*.png` (`tools/unity.sh mansion-shots`).
+* Grass about 4 to 5 times denser (more tufts per cell, twice the blades per tuft, wider cards).
+
 ## Not verified
 * Not hand played in the editor yet (feel, camera, lighting, zombie difficulty, weapon balance). Owner playtest needed.
 * Windows build not yet run on a Windows PC (Owner).

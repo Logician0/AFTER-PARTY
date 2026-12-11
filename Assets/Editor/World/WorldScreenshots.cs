@@ -128,6 +128,28 @@ namespace Game.EditorTools.World
             Debug.Log("[WorldScreenshots] Wrote interior shots to " + k_Folder);
         }
 
+        /// <summary>The Crown Mansion master bedroom where the player wakes (docs/screenshots/mansion_bedroom_*.png).</summary>
+        [MenuItem("Game/World/Capture Mansion Bedroom Screenshots")]
+        public static void CaptureMansion()
+        {
+            EditorSceneManager.OpenScene(MansionSliceBuilder.k_IslandScenePath, OpenSceneMode.Single);
+            Transform room = GameObject.Find("Master Bedroom (wake up)").transform;
+            LoadAround(room.position);
+            (string name, Vector3 eye, Vector3 target)[] views =
+            {
+                ("wake", MansionBedroom.k_WakePosition + Vector3.up * 1.6f, new Vector3(-3.5f, 1.2f, 9f)),
+                ("bed", new Vector3(-2.2f, 1.7f, 3.2f), new Vector3(-11f, 1.3f, 6.6f)),
+                ("fireplace", new Vector3(-5.2f, 1.65f, 8.6f), new Vector3(-6.4f, 1.3f, 0f)),
+                ("north", new Vector3(-6.2f, 1.65f, 4.4f), new Vector3(-5.5f, 1.6f, 12f)),
+            };
+            foreach ((string name, Vector3 eye, Vector3 target) in views)
+            {
+                Vector3 e = room.TransformPoint(eye), t = room.TransformPoint(target);
+                Shot("mansion_bedroom_" + name, e, Quaternion.LookRotation(t - e), 75f);
+            }
+            Debug.Log("[WorldScreenshots] Wrote mansion bedroom shots to " + k_Folder);
+        }
+
         /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>
         static Vector3 Shore(WorldPlan plan, Vector3 from, Vector3 direction)
         {

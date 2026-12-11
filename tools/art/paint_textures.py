@@ -72,6 +72,17 @@ def buildings():
             copy(os.path.join(SRC, "polyhaven", t, name), os.path.join(ART, "Buildings", t, name))
 
 
+MANSION = ["herringbone_parquet", "marble_tiles", "dark_paneled_wood", "quatrefoil_jacquard_fabric", "velour_velvet"]
+
+
+def mansion():
+    """Crown Mansion finishes at 2k (D-131): seen up close in the wake-up room."""
+    for t in MANSION:
+        for kind in ("diff", "nor_gl"):
+            name = f"{t}_{kind}_2k.jpg"
+            copy(os.path.join(SRC, "polyhaven", t, name), os.path.join(ART, "Buildings", t, name))
+
+
 SKY = "kloofendal_48d_partly_cloudy_puresky"
 
 
@@ -193,6 +204,7 @@ if __name__ == "__main__":
     terrain()
     buildings()
     sky()
+    mansion()
     plants()
     grass()
     gen = os.path.join(ART, "Nature", "Generated")
