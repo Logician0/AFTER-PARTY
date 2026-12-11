@@ -1,6 +1,11 @@
 using System.Collections;
 using Game.Core;
+using System.Linq;
 using Game.Player;
+using Game.Sky;
+using Game.Story;
+using Game.UI;
+using Game.Vehicles;
 using Game.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -87,6 +92,111 @@ namespace Game.Tests
             yield return null;
             Assert.AreEqual(1, recovery.Recoveries);
             Assert.Greater(player.transform.position.y, 0f);
+        }
+
+        static void Put(Transform t, Vector3 p)
+        {
+            var cc = t.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            t.position = p;
+            if (cc != null) cc.enabled = true;
+        }
+
+        [UnityTest]
+        public IEnumerator EstateCheckpointAndOceanAreSoftBoundaries()
+        {
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            Services.Get<Game.Cutscenes.CutscenePlayer>()?.Skip();
+            yield return new WaitForSeconds(0.5f);
+            var player = Object.FindAnyObjectByType<FirstPersonController>();
+            var guard = Object.FindAnyObjectByType<PlayAreaGuard>();
+            Assert.IsNotNull(guard, "the island has a play area guard");
+            var state = Services.Get<StoryState>();
+            string notice = null;
+            GameEvents.Notice += t => notice = t;
+            guard.Enforce();
+            Vector3 home = player.transform.position;
+            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock, "the player starts inside the estate");
+
+            Put(player.transform, home + new Vector3(400f, 50f, 0f));
+            guard.Enforce();
+            Assert.AreEqual(PlayAreaBlock.Estate, guard.LastBlock, "the estate keeps the player in before the exit");
+            Assert.Less(Vector3.Distance(player.transform.position, home), 1f, "sent back, not killed");
+            Assert.IsNotEmpty(notice);
+
+            state.Set(StoryFlags.IslandUnlocked);
+            Put(player.transform, new Vector3(1500f, 60f, 2430f));
+            guard.Enforce();
+            Assert.AreEqual(PlayAreaBlock.NorthernCheckpoint, guard.LastBlock, "the north gate blocks premature approach");
+            Assert.Less(Vector3.Distance(player.transform.position, home), 1f);
+
+            Put(player.transform, new Vector3(20f, 5f, 20f));
+            guard.Enforce();
+            Assert.AreEqual(PlayAreaBlock.Ocean, guard.LastBlock, "the quarantine line in the sea");
+
+            state.Set(StoryFlags.CheckpointReady);
+            Put(player.transform, new Vector3(1500f, 60f, 2430f));
+            guard.Enforce();
+            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock, "open after the checkpoint objectives");
+        }
+
+        [UnityTest]
+        public IEnumerator DayNightWeatherAndMapRun()
+        {
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            Services.Get<Game.Cutscenes.CutscenePlayer>()?.Skip();
+            yield return null;
+            var cycle = Object.FindAnyObjectByType<DayNightCycle>();
+            Assert.IsNotNull(cycle);
+            Assert.That(cycle.Hour, Is.InRange(7.9f, 8.5f), "the morning after starts at 08:00");
+            Light sun = RenderSettings.sun;
+            cycle.Hour = 0f;
+            cycle.Apply();
+            Assert.IsFalse(sun.enabled, "no sun at midnight");
+            cycle.Hour = 12f;
+            cycle.Apply();
+            Assert.IsTrue(sun.enabled);
+            var weather = Object.FindAnyObjectByType<WeatherSystem>();
+            weather.Forced = Weather.Rain;
+            yield return null;
+            Assert.AreEqual(Weather.Rain, weather.Current);
+            Assert.IsTrue(weather.GetComponentInChildren<ParticleSystem>().isPlaying, "rain falls");
+            var map = Object.FindAnyObjectByType<IslandMapScreen>();
+            Assert.IsNotNull(map);
+            map.Toggle();
+            Assert.IsTrue(map.IsOpen);
+            map.Toggle();
+            Assert.IsFalse(map.IsOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator SaveInVehicleRestoresTheDrive()
+        {
+            Game.Save.SaveManager.WriteToDisk = false;
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            Services.Get<Game.Cutscenes.CutscenePlayer>()?.Skip();
+            yield return new WaitForSeconds(0.5f);
+            var player = Object.FindAnyObjectByType<FirstPersonController>();
+            var vehicle = Object.FindObjectsByType<DrivableVehicle>().First(v => v.name.StartsWith("SUV_BlackLuxury"));
+            Vector3 spot = vehicle.transform.position + vehicle.transform.forward * 6f;
+            vehicle.transform.position = spot;
+            vehicle.GetComponent<Rigidbody>().position = spot;
+            Services.Get<StoryState>().Set(StoryFlags.EngineStarted); // the SUV drives only after the repair
+            vehicle.Enter(player.gameObject);
+            Assert.AreSame(vehicle, DrivableVehicle.Driven);
+            var manager = Services.Get<Game.Save.SaveManager>();
+            Game.Save.SaveData save = manager.Save();
+            Assert.IsTrue(save.InVehicle && save.HasVehicle);
+
+            manager.Load(save);
+            yield return null;
+            yield return null;
+            yield return new WaitForSeconds(0.3f);
+            vehicle = DrivableVehicle.Driven;
+            Assert.IsNotNull(vehicle, "back in the driver's seat");
+            StringAssert.StartsWith("SUV_BlackLuxury", vehicle.name);
+            Assert.Less(Vector2.Distance(new Vector2(vehicle.transform.position.x, vehicle.transform.position.z), new Vector2(spot.x, spot.z)), 1.5f);
+            Assert.Greater(vehicle.transform.position.y, spot.y - 2f, "no falling through the ground");
         }
     }
 }

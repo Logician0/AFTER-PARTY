@@ -29,6 +29,10 @@ namespace Game.Core
         /// <summary>A loud sound at a position with a radius in metres (gunshots). Zombies inside it are alerted.</summary>
         public static event Action<UnityEngine.Vector3, float> NoiseMade;
 
+        /// <summary>Short message for the player (soft boundaries, hints), shown a few seconds.</summary>
+        public static event Action<string> Notice;
+        public static void RaiseNotice(string text) => Notice?.Invoke(text);
+
         public static void RaiseStoryFlagSet(string flag) => StoryFlagSet?.Invoke(flag);
         public static void RaiseCutsceneStarted(string id) => CutsceneStarted?.Invoke(id);
         public static void RaiseCutsceneFinished(string id) => CutsceneFinished?.Invoke(id);
@@ -49,6 +53,7 @@ namespace Game.Core
             PlayerDied = null;
             PlayerRespawned = null;
             NoiseMade = null;
+            Notice = null;
         }
     }
 }

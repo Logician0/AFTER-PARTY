@@ -21,6 +21,11 @@ namespace Game.World
     public class WorldPlan
     {
         public const string k_Mansion = "Crown Mansion";
+        public const string k_Airfield = "Northern Airfield";
+        public const string k_Golf = "Golf Resort";
+        public const string k_Villas = "Millionaire Villas";
+        /// <summary>Runway centre line (world x from, x to, z) inside the airfield pad.</summary>
+        public const float k_RunwayX0 = 1060f, k_RunwayX1 = 1940f, k_RunwayZ = 2400f;
         public const int k_RiverCount = 3;
 
         public readonly IslandGenerator Generator;
@@ -47,7 +52,7 @@ namespace Game.World
             ("Industrial Complex", new Rect(3050f, 2050f, 750f, 500f), 3f, 40f, new Vector2(180f, 140f)),
             ("Power Plant", new Rect(2150f, 2250f, 700f, 350f), 3f, 45f, new Vector2(110f, 90f)),
             ("Rural Farm", new Rect(3250f, 1250f, 500f, 450f), 8f, 140f, new Vector2(160f, 140f)), // in the farmland
-            ("Survivor Settlement", new Rect(2250f, 1350f, 550f, 450f), 45f, 160f, new Vector2(90f, 90f)),
+            ("Survivor Settlement", new Rect(2250f, 1350f, 550f, 450f), 45f, 110f, new Vector2(90f, 90f)),
             ("Research Lab", new Rect(750f, 1950f, 650f, 500f), 5f, 65f, new Vector2(90f, 70f)),
             ("Bunker", new Rect(1250f, 1550f, 550f, 550f), 25f, 130f, new Vector2(24f, 20f)),
         };
@@ -64,6 +69,11 @@ namespace Game.World
                 Vector3 p = Generator.FindSite(area, minH, maxH, Mathf.Max(size.x, size.y) * 0.45f, q => TooClose(q, 220f));
                 Add(name, p, size, true);
             }
+            // Master spec districts (D-144): the airfield on the north coast plain, far from the mansion; golf and villas.
+            float runwayHeight = Mathf.Max(8f, Map.Sample((k_RunwayX0 + k_RunwayX1) * 0.5f, k_RunwayZ));
+            Add(k_Airfield, new Vector3((k_RunwayX0 + k_RunwayX1) * 0.5f, runwayHeight, k_RunwayZ + 30f), new Vector2(940f, 180f), true);
+            Add(k_Golf, Generator.FindSite(new Rect(1250f, 800f, 650f, 600f), 25f, 90f, 90f, q => TooClose(q, 260f)), new Vector2(240f, 170f), true);
+            Add(k_Villas, Generator.FindSite(new Rect(450f, 900f, 650f, 500f), 8f, 80f, 80f, q => TooClose(q, 240f)), new Vector2(240f, 150f), true);
             Vector3 mansion = MansionSite;
             Add("Helipad", Generator.FindSite(new Rect(mansion.x + 60f, mansion.z - 220f, 260f, 440f), 10f, 60f, 30f, q => TooClose(q, 110f)), new Vector2(50f, 50f), true);
             Add("Radio Tower", Generator.FindPeak(new Rect(2250f, 1450f, 1000f, 900f)), new Vector2(30f, 30f), false);
@@ -100,6 +110,43 @@ namespace Game.World
             // Keep every pad exactly level after roads blend near it.
             foreach (Location l in Locations) Map.Flatten(l.Pad, l.Position.y - 0.05f, 0.01f);
         }
+
+        float[] m_SeaDistance;
+        const float k_SeaStep = 20f;
+
+        /// <summary>Distance to open sea in metres (chamfer distance on a 20 m grid, built on first use).</summary>
+        public float SeaDistance(float x, float z)
+        {
+            int w = Mathf.CeilToInt(WorldGrid.k_SizeX / k_SeaStep), h = Mathf.CeilToInt(WorldGrid.k_SizeZ / k_SeaStep);
+            if (m_SeaDistance == null)
+            {
+                var d = new float[w * h];
+                for (int j = 0; j < h; j++)
+                for (int i = 0; i < w; i++)
+                    d[j * w + i] = Map.Sample((i + 0.5f) * k_SeaStep, (j + 0.5f) * k_SeaStep) < 0f ? 0f : float.MaxValue;
+                const float diag = 1.41421f;
+                for (int pass = 0; pass < 2; pass++)
+                for (int jj = 0; jj < h; jj++)
+                for (int ii = 0; ii < w; ii++)
+                {
+                    int i = pass == 0 ? ii : w - 1 - ii, j = pass == 0 ? jj : h - 1 - jj, s = pass == 0 ? -1 : 1;
+                    float best = d[j * w + i];
+                    if (best == 0f) continue;
+                    void Try(int a, int b, float cost)
+                    {
+                        if (a >= 0 && b >= 0 && a < w && b < h && d[b * w + a] + cost < best) best = d[b * w + a] + cost;
+                    }
+                    Try(i + s, j, 1f); Try(i, j + s, 1f); Try(i + s, j + s, diag); Try(i - s, j + s, diag);
+                    d[j * w + i] = best;
+                }
+                m_SeaDistance = d;
+            }
+            int ci = Mathf.Clamp((int)(x / k_SeaStep), 0, w - 1), cj = Mathf.Clamp((int)(z / k_SeaStep), 0, h - 1);
+            return m_SeaDistance[cj * w + ci] * k_SeaStep;
+        }
+
+        /// <summary>District of a world point (land only is meaningful).</summary>
+        public District DistrictAt(float x, float z) => DistrictMap.Classify(x, z, SeaDistance(x, z));
 
         /// <summary>The location whose pad (grown by margin metres) contains the point, if any.</summary>
         public bool TryGetPad(float x, float z, float margin, out Location location)

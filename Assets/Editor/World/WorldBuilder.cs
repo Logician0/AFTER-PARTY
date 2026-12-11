@@ -65,7 +65,8 @@ namespace Game.EditorTools.World
 
         /// <summary>Locations whose pad is paved; the rest keep grass or farm soil.</summary>
         static bool Paved(string location) => location != WorldPlan.k_Mansion && location != "Rural Farm" && location != "Survivor Settlement"
-                                              && location != "Radio Tower" && !location.StartsWith("Lighthouse");
+                                              && location != "Radio Tower" && !location.StartsWith("Lighthouse")
+                                              && location != WorldPlan.k_Golf && location != WorldPlan.k_Villas;
 
         [MenuItem("Game/World/Generate Island World")]
         public static void Build()
@@ -475,6 +476,7 @@ namespace Game.EditorTools.World
 
             var streamer = new GameObject("World Streamer").AddComponent<WorldStreamer>();
             streamer.Configure(mansion.Player.transform, landTiles, proxies);
+            IslandSystems.Build(plan, mansion.Player, siteRoot.position);
             CallPipeline("ApplyIslandLook"); // URP volume (tonemapping, bloom, colour) and camera post processing
 
             Directory.CreateDirectory(Path.GetDirectoryName(MansionSliceBuilder.k_IslandScenePath)!);

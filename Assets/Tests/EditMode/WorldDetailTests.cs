@@ -112,7 +112,7 @@ namespace Game.Tests
         {
             string[] names = { WorldPlan.k_Mansion, "Main Resort", "Yacht Marina", "Reef Bay", "Coastal Town", "Island Medical Center", "Shopping District",
                 "Industrial Complex", "Power Plant", "Rural Farm", "Survivor Settlement", "Research Lab", "Bunker", "Helipad", "Radio Tower",
-                "Lighthouse South East", "Lighthouse North West" };
+                "Lighthouse South East", "Lighthouse North West", WorldPlan.k_Airfield, WorldPlan.k_Golf, WorldPlan.k_Villas };
             Assert.AreEqual(names.Length, Plan.Locations.Count);
             foreach (string name in names)
             {

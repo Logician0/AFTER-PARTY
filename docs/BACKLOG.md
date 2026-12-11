@@ -46,3 +46,6 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-038 | 2026-12-11 | The crawler under the sports car is a normal infected standing; crawler, runner and other infected types (spec section 5) need their own behaviour. |
 | B-039 | 2026-12-11 | Placeholder driving (DrivableVehicle) is arcade only: no wheels, damage, fuel or third person camera. Replace with the vehicle system in milestone 4. |
 | B-040 | 2026-12-11 | Cutscene subtitles (.srt), pause and replay menu for scenes (spec milestone 7) are not built; captions only. |
+| B-041 | 2026-12-11 | Island districts are blockouts: casino, nightclubs, cinema and hotel of the Entertainment District, equestrian centre, Victor's cliff mansion, beach resort pier and research complex buildings still to model (spec section 5). |
+| B-042 | 2026-12-11 | Map has no route line or objective pin yet; fog of war and signage on roads pending. Weather has no thunder audio or wet surfaces. |
+| B-043 | 2026-12-11 | District boxes give Forest Reserve 2.96 km² and Beach Resort 0.26 km² against spec 1.40 and 0.70; rebalance the boxes (DistrictMap) toward section 5 targets. |

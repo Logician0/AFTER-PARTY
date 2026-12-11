@@ -55,6 +55,9 @@ namespace Game.Vehicles
             if (Driven == this) Driven = null;
         }
 
+        /// <summary>Kills the vehicle's speed (pushed back by a boundary, restored from a save).</summary>
+        public void StopNow() => m_Speed = 0f;
+
         /// <summary>Seats the player and hands the controls to the vehicle.</summary>
         public void Enter(GameObject player)
         {

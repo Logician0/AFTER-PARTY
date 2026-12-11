@@ -82,9 +82,16 @@ namespace Game.Save
             {
                 data.Position = m_Player.transform.position;
                 data.Yaw = m_Player.transform.eulerAngles.y;
-                DrivableVehicle vehicle = DrivableVehicle.Driven;
-                data.InVehicle = vehicle != null;
-                if (vehicle != null) data.Position = vehicle.transform.position;
+                data.InVehicle = DrivableVehicle.Driven != null;
+                DrivableVehicle vehicle = DrivableVehicle.Driven ?? m_LastVehicle;
+                if (vehicle != null)
+                {
+                    data.HasVehicle = true;
+                    data.VehicleName = vehicle.name;
+                    data.VehiclePosition = vehicle.transform.position;
+                    data.VehicleYaw = vehicle.transform.eulerAngles.y;
+                    if (data.InVehicle) data.Position = vehicle.transform.position + vehicle.transform.right * -2f;
+                }
                 if (m_Player.TryGetComponent(out PlayerWeapons weapons))
                 {
                     foreach (WeaponDefinition w in weapons.Owned) if (w != null && !string.IsNullOrEmpty(w.Id)) data.Weapons.Add(w.Id);
@@ -101,6 +108,20 @@ namespace Game.Save
         }
 
         /// <summary>Reloads the scene and applies the given save (default: the slot on disk, else the last save).</summary>
+        DrivableVehicle m_LastVehicle;
+
+        void LateUpdate()
+        {
+            if (DrivableVehicle.Driven != null) m_LastVehicle = DrivableVehicle.Driven; // the car left behind is saved too
+        }
+
+        static DrivableVehicle FindVehicle(string name)
+        {
+            foreach (DrivableVehicle v in FindObjectsByType<DrivableVehicle>())
+                if (v.name == name) return v;
+            return null;
+        }
+
         public void Load(SaveData data = null)
         {
             data ??= (WriteToDisk ? SaveFiles.Read() : null) ?? LastSave;
@@ -116,6 +137,21 @@ namespace Game.Save
             if (controller != null) controller.enabled = false;
             m_Player.transform.SetPositionAndRotation(data.Position + Vector3.up * 0.05f, Quaternion.Euler(0f, data.Yaw, 0f));
             if (controller != null) controller.enabled = true;
+
+            if (data.HasVehicle && FindVehicle(data.VehicleName) is { } vehicle)
+            {
+                vehicle.StopNow();
+                Vector3 position = data.VehiclePosition + Vector3.up * 0.1f;
+                Quaternion rotation = Quaternion.Euler(0f, data.VehicleYaw, 0f);
+                vehicle.transform.SetPositionAndRotation(position, rotation);
+                if (vehicle.TryGetComponent(out Rigidbody body))
+                {
+                    body.position = position; // an interpolated body would put the transform back
+                    body.rotation = rotation;
+                    body.linearVelocity = Vector3.zero;
+                }
+                if (data.InVehicle) vehicle.Enter(m_Player.gameObject);
+            }
 
             if (m_Player.TryGetComponent(out PlayerWeapons weapons))
             {

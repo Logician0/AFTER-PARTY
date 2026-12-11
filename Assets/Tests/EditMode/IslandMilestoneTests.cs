@@ -1,0 +1,109 @@
+using System.Linq;
+using Game.Save;
+using Game.Sky;
+using Game.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Game.Tests
+{
+    /// <summary>Master spec milestone 4 (island): districts, gates, day and night, weather, vehicle saves.</summary>
+    public class IslandMilestoneTests
+    {
+        static WorldPlan s_Plan;
+        static WorldPlan Plan => s_Plan ??= new WorldPlan(20261210, 64);
+
+        [Test]
+        public void TenDistrictsCoverAboutEightSquareKilometres()
+        {
+            var areas = DistrictMap.Areas((x, z) => Plan.Map.Sample(x, z) >= 0f, Plan.SeaDistance, WorldGrid.k_SizeX, WorldGrid.k_SizeZ);
+            float total = areas.Values.Sum() / 1e6f;
+            Assert.That(total, Is.InRange(7.2f, 9.5f), "island land area km²");
+            Assert.That(total, Is.GreaterThanOrEqualTo(4f), "never below the 4 km² floor");
+            foreach (var pair in areas)
+                Assert.That(pair.Value / 1e6f, Is.GreaterThan(0.2f), $"{pair.Key} has land");
+        }
+
+        [Test]
+        public void AirfieldIsFarNorthOfTheMansion()
+        {
+            Location mansion = Plan.Locations.First(l => l.Name == WorldPlan.k_Mansion);
+            Location airfield = Plan.Locations.First(l => l.Name == WorldPlan.k_Airfield);
+            Assert.That(Vector3.Distance(mansion.Position, airfield.Position), Is.GreaterThan(800f));
+            Assert.That(airfield.Position.z, Is.GreaterThan(mansion.Position.z + 500f));
+            Assert.AreEqual(District.NorthernAirfield, Plan.DistrictAt(airfield.Position.x, airfield.Position.z));
+            Assert.AreEqual(District.GrandMansion, Plan.DistrictAt(mansion.Position.x, mansion.Position.z));
+        }
+
+        [Test]
+        public void EveryLocationIsOnLandAndReachedByARoad()
+        {
+            foreach (Location l in Plan.Locations.Where(l => l.OnRoads))
+            {
+                Assert.That(Plan.Map.Sample(l.Position.x, l.Position.z), Is.GreaterThan(0f), l.Name);
+                bool reached = Plan.Roads.Any(r => r.Any(p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(l.Position.x, l.Position.z)) < Mathf.Max(l.Size.x, l.Size.y)));
+                Assert.IsTrue(reached, $"{l.Name} has a road");
+            }
+        }
+
+        [Test]
+        public void NorthernRoadIsGated()
+        {
+            Rect zone = DistrictMap.NorthernZone;
+            bool crosses = Plan.Roads.Any(r => r.Any(p => zone.Contains(new Vector2(p.x, p.z))) && r.Any(p => !zone.Contains(new Vector2(p.x, p.z))));
+            Assert.IsTrue(crosses, "a road enters the northern zone (where the checkpoint stands)");
+        }
+
+        [Test]
+        public void PlayAreaGates()
+        {
+            var rules = new PlayAreaRules
+            {
+                Estate = Rect.MinMaxRect(0f, 0f, 100f, 100f), HasEstate = true,
+                NorthernZone = Rect.MinMaxRect(0f, 500f, 1000f, 1000f), HasNorthernZone = true,
+                Ocean = Rect.MinMaxRect(-50f, -50f, 2000f, 2000f),
+            };
+            Assert.AreEqual(PlayAreaBlock.None, rules.Check(new Vector3(50f, 0f, 50f), false, false));
+            Assert.AreEqual(PlayAreaBlock.Estate, rules.Check(new Vector3(200f, 0f, 50f), false, false));
+            Assert.AreEqual(PlayAreaBlock.None, rules.Check(new Vector3(200f, 0f, 50f), true, false));
+            Assert.AreEqual(PlayAreaBlock.NorthernCheckpoint, rules.Check(new Vector3(200f, 0f, 600f), true, false));
+            Assert.AreEqual(PlayAreaBlock.None, rules.Check(new Vector3(200f, 0f, 600f), true, true));
+            Assert.AreEqual(PlayAreaBlock.Ocean, rules.Check(new Vector3(3000f, 0f, 50f), true, true));
+            foreach (PlayAreaBlock b in new[] { PlayAreaBlock.Estate, PlayAreaBlock.NorthernCheckpoint, PlayAreaBlock.Ocean })
+                StringAssert.DoesNotContain(" - ", PlayAreaRules.Message(b));
+        }
+
+        [Test]
+        public void DayAndNight()
+        {
+            Assert.That(DayNightMath.Daylight(12f), Is.EqualTo(1f).Within(0.01f));
+            Assert.That(DayNightMath.Daylight(0f), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(DayNightMath.Daylight(8f), Is.GreaterThan(0.5f), "the story starts in daylight");
+            Assert.That(DayNightMath.SunElevation(6f), Is.EqualTo(0f).Within(0.01f));
+            Assert.AreEqual(1f, DayNightMath.Wrap(25f), 1e-4f);
+        }
+
+        [Test]
+        public void WeatherIsDeterministicAndVaried()
+        {
+            var seen = new System.Collections.Generic.HashSet<Weather>();
+            for (int b = 0; b < 200; b++)
+            {
+                Assert.AreEqual(WeatherSchedule.At(7, b), WeatherSchedule.At(7, b));
+                seen.Add(WeatherSchedule.At(7, b));
+            }
+            Assert.AreEqual(Weather.Clear, WeatherSchedule.At(7, 0));
+            Assert.That(seen.Count, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void SaveKeepsTheVehicle()
+        {
+            var data = new SaveData { HasVehicle = true, InVehicle = true, VehiclePosition = new Vector3(1200f, 30f, 900f), VehicleYaw = 75f };
+            SaveData back = SaveData.FromJson(data.ToJson());
+            Assert.IsTrue(back.HasVehicle && back.InVehicle);
+            Assert.AreEqual(data.VehiclePosition, back.VehiclePosition);
+            Assert.AreEqual(75f, back.VehicleYaw);
+        }
+    }
+}

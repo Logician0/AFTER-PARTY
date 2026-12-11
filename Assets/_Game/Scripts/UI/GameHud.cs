@@ -68,11 +68,28 @@ namespace Game.UI
             m_Banner = UiFactory.CreateText(m_Root.transform, "Banner", 48, TextAnchor.MiddleCenter);
             UiFactory.Stretch(m_Banner.rectTransform);
             m_Banner.text = "";
+            m_Notice = UiFactory.CreateText(m_Root.transform, "Notice", 26, TextAnchor.UpperCenter);
+            UiFactory.Stretch(m_Notice.rectTransform);
+            m_Notice.rectTransform.offsetMax = new Vector2(0f, -150f);
+            m_Notice.text = "";
+        }
+
+        Text m_Notice;
+        float m_NoticeTimer;
+
+        /// <summary>Text of the current notice (tests).</summary>
+        public string NoticeText => m_Notice != null ? m_Notice.text : "";
+
+        void OnNotice(string text)
+        {
+            m_Notice.text = text ?? "";
+            m_NoticeTimer = 4f;
         }
 
         void OnEnable()
         {
             GameEvents.InteractionPromptChanged += OnPrompt;
+            GameEvents.Notice += OnNotice;
             GameEvents.ObjectiveChanged += OnObjective;
             GameEvents.CutsceneStarted += OnCutsceneStarted;
             GameEvents.CutsceneFinished += OnCutsceneFinished;
@@ -92,6 +109,7 @@ namespace Game.UI
         void OnDisable()
         {
             GameEvents.InteractionPromptChanged -= OnPrompt;
+            GameEvents.Notice -= OnNotice;
             GameEvents.ObjectiveChanged -= OnObjective;
             GameEvents.CutsceneStarted -= OnCutsceneStarted;
             GameEvents.CutsceneFinished -= OnCutsceneFinished;
@@ -134,7 +152,11 @@ namespace Game.UI
         void OnPlayerDamaged(DamageInfo damage) => m_DamageFlash.color = new Color(0.6f, 0f, 0f, 0.35f);
         void OnPlayerDied() => m_Banner.text = "You died";
         void OnPlayerRespawned() => m_Banner.text = "";
-        void OnCutsceneStarted(string id) => m_Root.SetActive(false);
+        // Radio style scenes keep the HUD (master spec 7).
+        void OnCutsceneStarted(string id)
+        {
+            if (!Services.TryGet(out Game.Cutscenes.CutscenePlayer player) || player.IsBlocking) m_Root.SetActive(false);
+        }
         void OnCutsceneFinished(string id) => m_Root.SetActive(true);
 
         void Update()
@@ -151,6 +173,7 @@ namespace Game.UI
             Color flash = m_DamageFlash.color;
             flash.a = Mathf.MoveTowards(flash.a, 0f, Time.unscaledDeltaTime * 0.8f);
             m_DamageFlash.color = flash;
+            if (m_NoticeTimer > 0f && (m_NoticeTimer -= Time.unscaledDeltaTime) <= 0f) m_Notice.text = "";
         }
     }
 }

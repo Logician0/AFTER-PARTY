@@ -12,7 +12,7 @@ namespace Game.EditorTools.World
     /// entered: floors, stairs and furniture by RoomKind (Furniture, D-127). Crown Mansion keeps its own builder.
     /// Local frame per location: origin at the pad centre on the pad, x east, z north.
     /// </summary>
-    public static class LocationBuilder
+    public static partial class LocationBuilder
     {
         const string k_MeshFolder = "Assets/_Game/Data/World/Buildings";
         const string k_PalmPrefab = "Assets/_Game/Art/World/Generated/P_Tree_palm_{0}.prefab"; // D-139 imported palms
@@ -56,12 +56,16 @@ namespace Game.EditorTools.World
                     case "Bunker": Bunker(); break;
                     case "Helipad": HelipadSite(); break;
                     case "Radio Tower": RadioTower(); break;
+                    case WorldPlan.k_Airfield: Airfield(); break;
+                    case WorldPlan.k_Golf: GolfResort(); break;
+                    case WorldPlan.k_Villas: Villas(); break;
                     default:
                         if (l.Name.StartsWith("Lighthouse")) Lighthouse();
                         break;
                 }
                 total += s_Count;
             }
+            total += Checkpoints(root);
             return total;
         }
 

@@ -35,6 +35,10 @@ namespace Game.Save
         public Vector3 Position;
         public float Yaw;
         public bool InVehicle;
+        public bool HasVehicle;
+        public string VehicleName;
+        public Vector3 VehiclePosition;
+        public float VehicleYaw;
 
         /// <summary>Copies story flags and bag contents (pure, tested).</summary>
         public static SaveData Capture(StoryState state, ItemBag bag)

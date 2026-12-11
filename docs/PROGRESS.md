@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** master spec milestones 1 to 3 (mansion M01 to M05, D-143) done on grey box. Next: milestone 4, the island districts from docs/ISLAND_LOCATIONS.md.
+**Current milestone:** master spec milestone 4 (island districts, gates, day and night, weather, map, vehicle saves; D-144) done as blockouts. Next: every place of docs/ISLAND_LOCATIONS.md as a district blockout (D-145), then milestone 5.
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -115,6 +115,13 @@
 * Grass rebuilt as instanced blade geometry with the Game/Grass shader after AAA references (D-141); scanned tufts as accents.
 * Tests: EditMode 72/72, PlayMode 22/22. Commits a0f701a, 7c31ec2.
 * Next: measure blade grass frame time (BACKLOG), lay out districts from docs/ISLAND_LOCATIONS.md.
+
+## 2026-12-11 (late): master spec milestone 4, the island (D-144)
+* Ten districts (`DistrictMap`) on the 8.15 km² island; measured land per district: Grand Mansion 0.42, Millionaire Villas 0.49, Entertainment 0.68, Golf 0.77, Yacht Marina 0.38, Service 1.17, Forest Reserve 2.96, Beach Resort 0.26, Coastal Roads and Cliffs 0.65, Northern Airfield 0.38 km² (boxes to rebalance toward the spec targets, B-043).
+* New sites: Northern Airfield (880 m runway, apron, hangars, tower, terminal, armoury, fuel, helipad, bunker), Golf Resort, Millionaire Villas; quarantine checkpoints where roads enter the north.
+* Play area guard: estate until the exit, north closed until `checkpointReady`, soft ocean line with radio notice. Day and night from 08:00, seeded weather with rain, M map with district tints and pins. Saves keep the SUV pose and the driver's seat.
+* Survivor Settlement moved to lower ground so every road stays under a 30% grade.
+* Tests: EditMode 88/88, PlayMode 29/29 (new: districts and land area, airfield far north, roads reach every site, gates, day and night, weather, vehicle save; Island scene boundaries, systems and save in the SUV).
 
 ## 2026-12-11 (night): master spec milestones 1 to 3, mansion M01 to M05 (D-143)
 * Engine: Unity 6000.7.0f1, URP. Master spec saved as `docs/AFTER_THE_PARTY_MASTER_SPEC.md` (Owner file).

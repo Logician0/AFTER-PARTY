@@ -27,11 +27,33 @@ namespace Game.EditorTools.World
         {
             var timer = System.Diagnostics.Stopwatch.StartNew();
             var plan = new WorldPlan(WorldBuilder.k_Seed, WorldBuilder.k_HeightSamplesPerTile);
-            const int scale = 5; // metres per pixel
+            Texture2D texture = Render(plan, 5, false, out float maxHeight);
+            Directory.CreateDirectory(Path.GetDirectoryName(k_Path)!);
+            File.WriteAllBytes(k_Path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            foreach (Location l in plan.Locations)
+                Debug.Log($"[IslandPreview] {l.Name}: ({l.Position.x:F0}, {l.Position.z:F0}) height {l.Position.y:F1} m, biome {plan.Generator.BiomeAt(l.Position.x, l.Position.z, l.Position.y + 0.05f)}, district {DistrictMap.DisplayName(plan.DistrictAt(l.Position.x, l.Position.z))}");
+            foreach (var pair in DistrictMap.Areas((x, z) => plan.Map.Sample(x, z) >= 0f, plan.SeaDistance, WorldGrid.k_SizeX, WorldGrid.k_SizeZ))
+                Debug.Log($"[IslandPreview] district {DistrictMap.DisplayName(pair.Key)}: {pair.Value / 1e6f:F2} km² (spec {DistrictMap.k_TargetKm2[pair.Key]:F2})");
+            Debug.Log($"[IslandPreview] seed {WorldBuilder.k_Seed}: land {plan.Generator.LandArea(10f) / 1e6f:F2} km², max height {maxHeight:F0} m, " +
+                      $"{plan.Rivers.Count} rivers ({RiverLengths(plan)}), {plan.Roads.Count} roads {plan.RoadLength() / 1000f:F1} km, {timer.Elapsed.TotalSeconds:F0} s -> {k_Path}");
+        }
+
+        /// <summary>District tint colours for the in game map.</summary>
+        static readonly Color[] k_DistrictColors =
+        {
+            new Color(0.9f, 0.25f, 0.25f), new Color(0.95f, 0.7f, 0.85f), new Color(0.75f, 0.35f, 0.95f), new Color(0.45f, 0.9f, 0.35f),
+            new Color(0.3f, 0.75f, 1f), new Color(0.85f, 0.65f, 0.3f), new Color(0.1f, 0.5f, 0.2f), new Color(1f, 0.9f, 0.5f),
+            new Color(0.6f, 0.6f, 0.65f), new Color(0.95f, 0.95f, 0.95f),
+        };
+
+        /// <summary>Top down colour map of the island; districts tints the land by district (in game map).</summary>
+        public static Texture2D Render(WorldPlan plan, int scale, bool districts, out float maxHeight)
+        {
             int w = (int)(WorldGrid.k_SizeX / scale), h = (int)(WorldGrid.k_SizeZ / scale);
             var texture = new Texture2D(w, h, TextureFormat.RGB24, false);
             var pixels = new Color[w * h];
-            float maxHeight = 0f;
+            maxHeight = 0f;
             for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++)
             {
@@ -43,7 +65,8 @@ namespace Game.EditorTools.World
                 else c = Color.Lerp(new Color(0.35f, 0.85f, 0.82f), new Color(0.04f, 0.2f, 0.38f), Mathf.InverseLerp(0f, 22f, -height));
                 c = Color.Lerp(c, new Color(0.15f, 0.35f, 0.65f), plan.WetMask.Sample(x, z));
                 c = Color.Lerp(c, new Color(0.45f, 0.33f, 0.20f), plan.RoadMask.Sample(x, z));
-                if (i % 100 == 0 || j % 100 == 0) c = Color.Lerp(c, Color.black, 0.35f); // 500 m tile lines
+                if (districts && height >= 0f) c = Color.Lerp(c, k_DistrictColors[(int)plan.DistrictAt(x, z)], 0.28f);
+                else if (!districts && (i % 100 == 0 || j % 100 == 0)) c = Color.Lerp(c, Color.black, 0.35f); // 500 m tile lines
                 pixels[j * w + i] = c;
             }
             void Dot(Vector3 p, Color color)
@@ -55,15 +78,11 @@ namespace Game.EditorTools.World
                     if (i >= 0 && j >= 0 && i < w && j < h && di * di + dj * dj <= 16) pixels[j * w + i] = color;
                 }
             }
-            foreach (Location l in plan.Locations) Dot(l.Position, l.Name == WorldPlan.k_Mansion ? Color.red : new Color(1f, 0.85f, 0.1f));
+            if (!districts)
+                foreach (Location l in plan.Locations) Dot(l.Position, l.Name == WorldPlan.k_Mansion ? Color.red : new Color(1f, 0.85f, 0.1f));
             texture.SetPixels(pixels);
-            Directory.CreateDirectory(Path.GetDirectoryName(k_Path)!);
-            File.WriteAllBytes(k_Path, texture.EncodeToPNG());
-            Object.DestroyImmediate(texture);
-            foreach (Location l in plan.Locations)
-                Debug.Log($"[IslandPreview] {l.Name}: ({l.Position.x:F0}, {l.Position.z:F0}) height {l.Position.y:F1} m, biome {plan.Generator.BiomeAt(l.Position.x, l.Position.z, l.Position.y + 0.05f)}");
-            Debug.Log($"[IslandPreview] seed {WorldBuilder.k_Seed}: land {plan.Generator.LandArea(10f) / 1e6f:F2} km², max height {maxHeight:F0} m, " +
-                      $"{plan.Rivers.Count} rivers ({RiverLengths(plan)}), {plan.Roads.Count} roads {plan.RoadLength() / 1000f:F1} km, {timer.Elapsed.TotalSeconds:F0} s -> {k_Path}");
+            texture.Apply();
+            return texture;
         }
 
         static string RiverLengths(WorldPlan plan)

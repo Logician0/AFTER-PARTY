@@ -43,6 +43,7 @@ namespace Game.Story
         public const string ConfessionMaya = "confessionMaya";
         public const string MarcusBiteKnown = "marcusBiteKnown";
         public const string TreatmentGiven = "treatmentGiven";
+        public const string CheckpointReady = "checkpointReady";     // M10: the northern checkpoint opens
 
         /// <summary>Flag set when a one time pickup has been taken (stops duplicates after a reload).</summary>
         public static string Taken(string pickupId) => "taken:" + pickupId;

@@ -39,3 +39,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-11 Clothed characters (D-135)
 * 13 character FBX files 18 MB in all, 27k to 39k triangles each (body hidden under clothes is deleted). Textures 91 MB on disk (living and zombie sets, 2k max, JPEG where no alpha).
 * Island crowds stay asleep beyond 170 m; LODs pending (B-025). Frame time not measured on hardware yet (Owner playtest).
+
+## 2026-12-11 Island milestone 4 (D-144)
+* World build 110 s; 174 location buildings, 16 roads 10.2 km, 83,151 trees and rocks. Building meshes 85 MB, terrain data 95 MB, map texture 164 KB.
+* Rain is one particle system (max 6,000 particles) following the camera. Frame time not measured on hardware yet (Owner playtest).
