@@ -198,5 +198,15 @@ namespace Game.Tests
             Assert.Less(Vector2.Distance(new Vector2(vehicle.transform.position.x, vehicle.transform.position.z), new Vector2(spot.x, spot.z)), 1.5f);
             Assert.Greater(vehicle.transform.position.y, spot.y - 2f, "no falling through the ground");
         }
+
+        [UnityTest]
+        public IEnumerator EveryListedPlaceStandsOnTheIsland()
+        {
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            string path = System.IO.Path.Combine(Application.dataPath, "..", LocationCatalogue.k_Path);
+            var ids = LocationCatalogue.Parse(System.IO.File.ReadAllText(path)).Select(e => e.Id).ToList();
+            var markers = Object.FindObjectsByType<PlaceMarker>();
+            CollectionAssert.AreEquivalent(ids, markers.Select(m => m.Id).ToList(), "one marker per place of the Owner's list");
+        }
     }
 }

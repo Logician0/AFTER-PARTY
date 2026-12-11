@@ -453,6 +453,7 @@ namespace Game.EditorTools.World
             BuildRivers(plan, ripples);
             int buildings = LocationBuilder.Build(plan);
             Debug.Log($"[WorldBuilder] {buildings} location buildings");
+            buildings += LocationBuilder.BuildCatalogue(plan); // every place of the Owner's list (D-145)
             VehicleAssets.Place(plan);
             List<GameObject> proxies = BuildFarProxies(plan, landTiles);
 

@@ -105,5 +105,29 @@ namespace Game.Tests
             Assert.AreEqual(data.VehiclePosition, back.VehiclePosition);
             Assert.AreEqual(75f, back.VehicleYaw);
         }
+
+        [Test]
+        public void EveryPlaceOfTheOwnerListIsPlaced()
+        {
+            string path = System.IO.Path.Combine(Application.dataPath, "..", LocationCatalogue.k_Path);
+            var entries = LocationCatalogue.Parse(System.IO.File.ReadAllText(path));
+            Assert.That(entries.Count, Is.GreaterThan(400), "the Owner list parses");
+            var placed = CataloguePlanner.Place(Plan, entries);
+            var missing = entries.Select(e => e.Id).Except(placed.Where(p => p.Entry.Type != Archetype.Interior || p.Parent >= 0).Select(p => p.Entry.Id)).ToList();
+            Assert.IsEmpty(missing, "places without a spot: " + string.Join(", ", missing));
+            var built = placed.Where(p => p.Entry.Type != Archetype.Interior).ToList();
+            foreach (PlacedEntry p in built)
+                if (p.Entry.Type != Archetype.Waterfront)
+                    Assert.That(Plan.Map.Sample(p.Position.x, p.Position.z), Is.GreaterThan(0.5f), p.Entry.Id + " on land");
+            int own = built.Count(p => p.InOwnDistrict);
+            Assert.That(own, Is.GreaterThanOrEqualTo(built.Count * 95 / 100), "nearly all places stand in their own district");
+            for (int i = 0; i < built.Count; i++)
+            for (int j = i + 1; j < built.Count; j++)
+            {
+                float r = (built[i].Footprint.magnitude + built[j].Footprint.magnitude) * 0.5f;
+                Vector2 a = new Vector2(built[i].Position.x, built[i].Position.z), b = new Vector2(built[j].Position.x, built[j].Position.z);
+                if (Vector2.Distance(a, b) < r) Assert.Fail($"{built[i].Entry.Id} and {built[j].Entry.Id} overlap");
+            }
+        }
     }
 }

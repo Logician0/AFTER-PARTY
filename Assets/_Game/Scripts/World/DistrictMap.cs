@@ -31,14 +31,14 @@ namespace Game.World
         /// <summary>Boxes in priority order (first match wins). Metres, world x and z.</summary>
         static readonly (District district, Rect box)[] k_Boxes =
         {
-            (District.NorthernAirfield, Rect.MinMaxRect(950f, 2250f, 2100f, 2750f)),
-            (District.GrandMansion, Rect.MinMaxRect(300f, 1450f, 1050f, 2050f)),
-            (District.MillionaireVillas, Rect.MinMaxRect(300f, 850f, 1150f, 1450f)),
-            (District.YachtMarina, Rect.MinMaxRect(2100f, 250f, 3100f, 720f)),
-            (District.BeachResort, Rect.MinMaxRect(900f, 250f, 2100f, 650f)),
-            (District.GolfResort, Rect.MinMaxRect(1150f, 650f, 2000f, 1550f)),
-            (District.EntertainmentDistrict, Rect.MinMaxRect(2000f, 720f, 3100f, 1350f)),
-            (District.ServiceDistrict, Rect.MinMaxRect(3300f, 1150f, 4400f, 2450f)),
+            (District.NorthernAirfield, Rect.MinMaxRect(850f, 2150f, 2100f, 2750f)),
+            (District.GrandMansion, Rect.MinMaxRect(200f, 1400f, 1200f, 2150f)),
+            (District.MillionaireVillas, Rect.MinMaxRect(200f, 800f, 1250f, 1400f)),
+            (District.YachtMarina, Rect.MinMaxRect(2100f, 200f, 3300f, 760f)),
+            (District.BeachResort, Rect.MinMaxRect(700f, 200f, 2100f, 800f)),
+            (District.GolfResort, Rect.MinMaxRect(1250f, 800f, 2100f, 1750f)),
+            (District.EntertainmentDistrict, Rect.MinMaxRect(2100f, 760f, 3100f, 1400f)),
+            (District.ServiceDistrict, Rect.MinMaxRect(3550f, 1450f, 4400f, 2400f)),
         };
 
         /// <summary>The restricted northern zone behind the checkpoint (same as the airfield box).</summary>

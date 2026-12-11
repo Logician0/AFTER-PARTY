@@ -109,6 +109,10 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-11 (late 2): all 483 places of the Owner list (D-145)
+* 483 of 483 places built as district blockouts (799 meshes), each tagged with its list id. Districts now: Mansion 0.63, Villas 0.56, Entertainment 0.64, Golf 0.81, Marina 0.50, Service 0.64, Forest 2.84, Beach 0.46, Coastal 0.58, Airfield 0.52 km².
+* Tests: EditMode 89/89, PlayMode 30/30.
+
 ## 2026-12-11 (late): grass, trees, sea
 * Trees, palms and understory plants from CC-BY Sketchfab models (D-139); dense grass at tree bases.
 * Moving sea (Game/Water shader) and underwater view (UnderwaterView) (D-140).
