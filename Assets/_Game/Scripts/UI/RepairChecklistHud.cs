@@ -67,10 +67,10 @@ namespace Game.UI
         {
             RepairProgress progress = vehicle.Progress;
             var sb = new StringBuilder();
-            sb.Append($"{vehicle.Job.VehicleName} parts  {progress.Fitted} / {progress.Required}\n");
+            sb.Append($"{vehicle.Job.VehicleName} parts  {progress.Collected(bag)} / {progress.Required}\n");
             foreach (RepairPart part in vehicle.Job.Parts)
             {
-                string mark = progress.IsFitted(part.Id) ? "[fitted]" : bag != null && bag.Has(part.Id) ? "[carried]" : "[  ]";
+                string mark = progress.IsFitted(part.Id) ? "[fitted]" : bag != null && bag.Has(part.Id) ? "[found]" : "[  ]";
                 sb.Append($"{mark}  {part.DisplayName}");
                 if (!progress.IsFitted(part.Id) && !string.IsNullOrEmpty(part.LocationHint)) sb.Append($"   ({part.LocationHint})");
                 sb.Append('\n');

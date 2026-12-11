@@ -8,12 +8,22 @@ namespace Game.Interaction
         [SerializeField] float m_OpenAngle = 100f;
         [SerializeField] float m_Speed = 240f;
         [SerializeField] bool m_Locked;
+        [Tooltip("Story flag that unlocks this door. Empty for none.")]
+        [SerializeField] string m_UnlockFlag = "";
 
         bool m_Open;
         float m_ClosedYaw;
         float m_CurrentOffset;
 
-        public string Prompt => m_Locked ? "Locked" : m_Open ? "Close" : "Open";
+        public string Prompt => IsLocked ? "Locked" : m_Open ? "Close" : "Open";
+        bool IsLocked => m_Locked && !(m_UnlockFlag.Length > 0 && Game.Core.Services.Get<Game.Story.StoryState>()?.Has(m_UnlockFlag) == true);
+
+        /// <summary>Locks the door until a story flag is set (builders and tests).</summary>
+        public void LockUntil(string unlockFlag)
+        {
+            m_Locked = true;
+            m_UnlockFlag = unlockFlag ?? "";
+        }
         public float HoldSeconds => 0f;
         public bool IsOpen => m_Open;
 
@@ -25,11 +35,11 @@ namespace Game.Interaction
 
         void Awake() => m_ClosedYaw = transform.localEulerAngles.y;
 
-        public bool CanInteract(GameObject interactor) => !m_Locked;
+        public bool CanInteract(GameObject interactor) => !IsLocked;
 
         public void Interact(GameObject interactor)
         {
-            if (m_Locked) return;
+            if (IsLocked) return;
             m_Open = !m_Open;
         }
 

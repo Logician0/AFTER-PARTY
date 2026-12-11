@@ -41,3 +41,8 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-033 | 2026-12-11 | Done (D-140): grass sprites rendered from Poly Haven scans. |
 | B-034 | 2026-12-11 | Mangroves are still the procedural trees from D-123; replace with a real mangrove model when a free one is found. |
 | B-035 | 2026-12-11 | Measure frame time of the blade grass (D-141) in a play session and log it in PERF_LOG; lower k_BladePatchShare or the detail distance if it is over budget. Distant grassland hills still look paler than the near grass. |
+| B-036 | 2026-12-11 | M04 shooting, reload and heal training beat (spec M04) is not built yet; the handgun is usable at once. |
+| B-037 | 2026-12-11 | Save does not store the SUV's position or damage; after a load past CS_016 the SUV is back in the garage. Spec: restore a repaired SUV and reusable gate if the SUV is destroyed before the exit. |
+| B-038 | 2026-12-11 | The crawler under the sports car is a normal infected standing; crawler, runner and other infected types (spec section 5) need their own behaviour. |
+| B-039 | 2026-12-11 | Placeholder driving (DrivableVehicle) is arcade only: no wheels, damage, fuel or third person camera. Replace with the vehicle system in milestone 4. |
+| B-040 | 2026-12-11 | Cutscene subtitles (.srt), pause and replay menu for scenes (spec milestone 7) are not built; captions only. |

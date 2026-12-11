@@ -13,51 +13,51 @@ MonoBehaviour:
   m_Name: SO_CctvArchive_Mansion
   m_EditorClassIdentifier: Game.Runtime::Game.Cctv.CctvArchive
   m_Recordings:
-  - Id: CCTV_01_cam5_2250
+  - Id: CCTV_01_cam2_0140
+    CameraId: CAM 2
+    Timestamp: 01:40
+    Caption: '[PLACEHOLDER]
+
+      Pool deck. Marcus asleep by the table. Adrian''s jacket hangs on the empty chair.'
+    ClueId: 
+    ClueText: 
+  - Id: CCTV_01_cam2_0152
+    CameraId: CAM 2
+    Timestamp: 01:52
+    Caption: '[PLACEHOLDER]
+
+      Elena takes the abandoned jacket and puts it on.'
+    ClueId: elena_jacket
+    ClueText: Elena put on the jacket at 01:52
+  - Id: CCTV_01_cam5_0158
     CameraId: CAM 5
-    Timestamp: 22:50
+    Timestamp: 01:58
     Caption: '[PLACEHOLDER]
 
-      Guests arrive at the front door. Nothing unusual.'
-    ClueId: 
-    ClueText: 
-  - Id: CCTV_01_cam3_2305
+      A friend pushes Elena into the pool and jumps in after her. Something breaks in the pocket.'
+    ClueId: vial_breaks
+    ClueText: the vial broke in the pool at 01:58
+  - Id: CCTV_01_cam3_0215
     CameraId: CAM 3
-    Timestamp: 23:05
+    Timestamp: 02:15
     Caption: '[PLACEHOLDER]
 
-      Catering staff prepare drinks. Nothing unusual.'
+      Kitchen staff clean up. Nothing unusual.'
     ClueId: 
     ClueText: 
-  - Id: CCTV_01_cam2_2312
-    CameraId: CAM 2
-    Timestamp: 23:12
-    Caption: '[PLACEHOLDER]
-
-      A guest collapses near the bar. Others crowd around.'
-    ClueId: guest_collapse
-    ClueText: a guest collapsed at 23:12
-  - Id: CCTV_01_cam4_2320
-    CameraId: CAM 4
-    Timestamp: 23:20
-    Caption: '[PLACEHOLDER]
-
-      Someone forces the garage side door and carries a case inside.'
-    ClueId: garage_intruder
-    ClueText: an intruder entered the garage at 23:20
-  - Id: CCTV_01_cam1_2331
+  - Id: CCTV_01_cam1_0231
     CameraId: CAM 1
-    Timestamp: 23:31
+    Timestamp: 02:31
     Caption: '[PLACEHOLDER]
 
-      The collapsed guest gets up and attacks a guest in the foyer.'
-    ClueId: guest_turns
-    ClueText: the collapsed guest attacked someone at 23:31
-  - Id: CCTV_01_cam2_2334
-    CameraId: CAM 2
-    Timestamp: 23:34
+      Guests from the pool collapse, then attack the people helping them.'
+    ClueId: guests_turn
+    ClueText: the swimmers turned on the guests at 02:31
+  - Id: CCTV_01_cam4_0240
+    CameraId: CAM 4
+    Timestamp: 02:40
     Caption: '[PLACEHOLDER]
 
-      Panic. Guests run for the kitchen.'
+      Garage. Chaos spreads; cars are abandoned with doors open.'
     ClueId: 
     ClueText: 

@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 6b done (island detail: rivers, roads, vegetation). Next: outdoor zombies and the first POIs.
+**Current milestone:** master spec milestones 1 to 3 (mansion M01 to M05, D-143) done on grey box. Next: milestone 4, the island districts from docs/ISLAND_LOCATIONS.md.
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -115,3 +115,13 @@
 * Grass rebuilt as instanced blade geometry with the Game/Grass shader after AAA references (D-141); scanned tufts as accents.
 * Tests: EditMode 72/72, PlayMode 22/22. Commits a0f701a, 7c31ec2.
 * Next: measure blade grass frame time (BACKLOG), lay out districts from docs/ISLAND_LOCATIONS.md.
+
+## 2026-12-11 (night): master spec milestones 1 to 3, mansion M01 to M05 (D-143)
+* Engine: Unity 6000.7.0f1, URP. Master spec saved as `docs/AFTER_THE_PARTY_MASTER_SPEC.md` (Owner file).
+* Cutscenes: 57 entry manifest (36 video, 21 real-time) with the spec's file paths; with no video every scene plays as caption cards with the spec's text, skip (hold Esc) and fallback commit the same flags; radio scenes leave controls free. Videos dropped into `Assets/StreamingAssets/Cutscenes/<path>` play automatically.
+* Playable chain with no videos: CS_001 to CS_007, bedroom (jacket gone, blood, locked door, flashlight on F), first infected CS_008 (fight or run), security room, CCTV clues then CS_009 and CS_010, guard CS_011, radio, access card and cabinet key, weapons cabinet CS_012 (no gun before it), helipad wreck CS_013, SUV CS_014, ten parts SUV01 to SUV10 across a new service wing, yard shed and garage (cage key, breaker puzzle, desk code, dormant infected), Marcus phone CS_015, repair only at 10 of 10, engine CS_016 and horde, gate, drive out, CS_017 on the exit line, then CS_018.
+* Save: F5 save, F9 load, automatic checkpoint saves; loads never duplicate pickups or replay the opening.
+* Tests: EditMode 80/80 (manifest validator, save round trip, breaker puzzle, repair blocked at 9 of 10), PlayMode 26/26 (whole M01 to M05 chain without videos, fallback and skip reach the same state, radio scene does not pause, save and load without duplicates). Compile: 0 errors.
+* Size: Mac player 318 MB; project folder 13 GB (Assets 949 MB, SourceArt 3.2 GB, git LFS 3.8 GB, Library cache 4.6 GB).
+* Not verified: not hand played (driving feel, horde difficulty, room layout). Placeholders: all cutscene videos, character models for the story cast, crawler behaviour, training beat (BACKLOG B-036 to B-040).
+* Next: milestone 4 (island districts and roads, gated north airfield), then story M06 to M15.

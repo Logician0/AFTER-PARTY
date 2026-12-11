@@ -40,6 +40,15 @@ namespace Game.Interaction
             m_SingleUse = singleUse;
         }
 
+        /// <summary>A single use interaction whose flags are already set (after a load) stays used.</summary>
+        void Start()
+        {
+            StoryState state = Services.Get<StoryState>();
+            if (!m_SingleUse || state == null || m_SetFlags.Length == 0) return;
+            foreach (string flag in m_SetFlags) if (!state.Has(flag)) return;
+            m_Used = true;
+        }
+
         public bool CanInteract(GameObject interactor)
         {
             if (m_SingleUse && m_Used) return false;

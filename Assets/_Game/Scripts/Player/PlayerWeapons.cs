@@ -47,6 +47,10 @@ namespace Game.Player
         public int Magazine => Current != null && m_Magazines.TryGetValue(Current, out int rounds) ? rounds : 0;
         public int Reserve(string ammoId) => !string.IsNullOrEmpty(ammoId) && m_Reserve.TryGetValue(ammoId, out int n) ? n : 0;
         public bool Has(WeaponDefinition weapon) => m_Weapons.Contains(weapon);
+        /// <summary>Weapons held, fists first (saving).</summary>
+        public IReadOnlyList<WeaponDefinition> Owned => m_Weapons;
+        /// <summary>Reserve ammo by ammo id (saving).</summary>
+        public IReadOnlyDictionary<string, int> Reserves => m_Reserve;
 
         public void Configure(WeaponDefinition fists) => m_Fists = fists;
 

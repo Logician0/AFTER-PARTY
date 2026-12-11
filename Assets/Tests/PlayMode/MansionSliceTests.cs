@@ -1,8 +1,10 @@
 using System.Collections;
+using System.Linq;
 using Game.Core;
 using Game.Cutscenes;
 using Game.Cctv;
 using Game.Interaction;
+using Game.Inventory;
 using Game.Player;
 using Game.Story;
 using NUnit.Framework;
@@ -12,7 +14,7 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests
 {
-    /// <summary>End to end check of the generated mansion slice: opening chain, jacket, CCTV (placeholder story).</summary>
+    /// <summary>End to end check of the generated mansion slice: master spec missions M01 to M05 with no videos (D-143).</summary>
     public class MansionSliceTests
     {
         static int s_SceneCounter;
@@ -42,103 +44,210 @@ namespace Game.Tests
             }
         }
 
+        static T Find<T>(string name) where T : Component
+        {
+            GameObject go = GameObject.Find(name);
+            Assert.IsNotNull(go, name + " exists");
+            return go.GetComponent<T>();
+        }
+
+        static IEnumerator Teleport(FirstPersonController player, Vector3 position)
+        {
+            var cc = player.GetComponent<CharacterController>();
+            cc.enabled = false;
+            player.transform.position = position;
+            cc.enabled = true;
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
+        }
+
+        static IEnumerator WaitFor(System.Func<bool> done, float seconds = 5f)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (!done() && Time.realtimeSinceStartup < end) yield return null;
+        }
+
         [UnityTest]
         public IEnumerator StoryChainPlaysThrough()
         {
+            Game.Save.SaveManager.WriteToDisk = false;
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
             yield return null;
 
             var cutscenes = Services.Get<CutscenePlayer>();
             var state = Services.Get<StoryState>();
-            Assert.IsNotNull(cutscenes, "CutscenePlayer registered");
-            Assert.IsNotNull(state, "StoryState registered");
             Assert.IsTrue(cutscenes.IsPlaying, "opening plays on start");
-            Assert.AreEqual(CutsceneIds.k_Laboratory, cutscenes.CurrentId);
-
+            Assert.AreEqual("CS_001", cutscenes.CurrentId);
             var controller = Object.FindAnyObjectByType<FirstPersonController>();
+            GameObject player = controller.gameObject;
+            player.GetComponent<Game.Combat.Health>().Configure(100000f); // the chain is checked, not the fights
             Assert.IsTrue(controller.InputLocked, "player locked during cutscene");
 
-            yield return SkipCutscenesUntil(cutscenes, () => state.Has("opening_done"));
-            Assert.IsTrue(state.Has("opening_done"));
-            Assert.IsTrue(state.Has(StoryState.SeenFlag(CutsceneIds.k_Party)));
-            Assert.IsFalse(controller.InputLocked, "player free after opening");
+            // M01: CS_001 to CS_007 in order with no video files.
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.OpeningDone));
+            for (int i = 1; i <= 7; i++) Assert.IsTrue(state.Has(StoryState.SeenFlag($"CS_{i:000}")), $"CS_{i:000} seen");
+            Assert.IsTrue(state.Has(StoryFlags.BedroomReady));
+            Assert.IsFalse(controller.InputLocked, "player free in the bedroom");
+            var pistol = Find<WeaponPickup>("Pickup_Pistol (weapons cabinet)");
+            Assert.IsFalse(pistol.CanInteract(player), "no gun before the cabinet");
 
-            var monitor = GameObject.Find("Story_CctvMonitor").GetComponent<CctvConsole>();
-            var jacket = GameObject.Find("Story_ForgottenJacket").GetComponent<InteractableEvent>();
-            Assert.IsFalse(monitor.CanInteract(controller.gameObject), "CCTV locked until the jacket is found");
+            // M02: jacket, blood, door, flashlight.
+            var bedroomDoor = Object.FindObjectsByType<Door>().First(d => d.name == "Door (Wall_West)");
+            Assert.IsFalse(bedroomDoor.CanInteract(player), "bedroom door locked from inside");
+            Find<InteractableEvent>("Story_EmptyChair").Interact(player);
+            Find<InteractableEvent>("Story_BloodUnderDoor").Interact(player);
+            Find<InteractableEvent>("Story_DoorLock").Interact(player);
+            Assert.IsTrue(bedroomDoor.CanInteract(player), "unlocked");
+            Find<InteractableEvent>("Story_Flashlight").Interact(player);
+            Assert.IsTrue(state.Has(StoryFlags.FlashlightTaken));
+            Assert.IsTrue(player.GetComponent<PlayerFlashlight>().IsOn);
 
-            jacket.Interact(controller.gameObject);
-            Assert.AreEqual(CutsceneIds.k_ForgottenJacket, cutscenes.CurrentId);
-            yield return SkipCutscenesUntil(cutscenes, () => state.Has("mansion_jacket_found"));
-            Assert.IsFalse(jacket.CanInteract(controller.gameObject), "jacket is single use");
-
-            Assert.IsTrue(monitor.CanInteract(controller.gameObject));
-            monitor.Interact(controller.gameObject);
-            Assert.IsTrue(monitor.IsOpen);
-            Assert.IsTrue(controller.InputLocked, "player sits at the console");
-            Assert.AreEqual(3, monitor.Investigation.Required);
+            // CS_008 in the foyer, then the first infected is playable.
+            yield return Teleport(controller, new Vector3(2.5f, 0.15f, 6f));
+            yield return WaitFor(() => cutscenes.CurrentId == "CS_008" || state.Has(StoryFlags.FirstEncounterStarted));
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.FirstEncounterStarted));
             yield return null;
+            Assert.IsTrue(GameObject.Find("Zombie_FirstInfected") != null, "first infected active");
 
-            // Walk every camera and mark every recording; non evidence clips must not count.
+            yield return Teleport(controller, new Vector3(14f, 0.15f, 15f));
+            yield return WaitFor(() => state.Has(StoryFlags.SecurityRoomReached));
+            Assert.IsTrue(state.Has(StoryFlags.SecurityRoomReached));
+
+            // M03: CCTV, CS_009 and CS_010.
+            var monitor = Find<CctvConsole>("Story_CctvMonitor");
+            Assert.IsTrue(monitor.CanInteract(player));
+            monitor.Interact(player);
+            yield return null;
             for (int cam = 0; cam < 5 && !monitor.IsComplete; cam++)
             {
-                for (int rec = 0; rec < 5 && !monitor.IsComplete; rec++)
+                for (int rec = 0; rec < 6 && !monitor.IsComplete; rec++)
                 {
                     monitor.StepRecording(1);
                     if (monitor.CurrentRecording == null) break;
-                    StringAssert.Contains("PLACEHOLDER", monitor.Screen.CaptionText);
                     monitor.MarkEvidence();
                 }
                 if (!monitor.IsComplete) monitor.StepCamera(1);
                 yield return null;
             }
-            Assert.IsTrue(monitor.IsComplete, "all three clues found");
-            Assert.IsFalse(monitor.IsOpen, "console closes for the outbreak cutscene");
-            Assert.IsTrue(state.Has(CctvInvestigation.ClueFlag("guest_turns")));
-            yield return SkipCutscenesUntil(cutscenes, () => state.Has("mansion_cctv_reviewed"));
-            Assert.IsTrue(state.Has(StoryState.SeenFlag(CutsceneIds.k_CctvOutbreak)));
+            Assert.IsTrue(monitor.IsComplete, "three clues found");
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.TitleShown));
+            Assert.IsTrue(state.Has(StoryFlags.CctvSeen));
             Assert.AreEqual(1f, Time.timeScale);
 
+            // M04: guard, items, cabinet, handgun, helicopter.
+            Find<InteractableEvent>("Story_GuardTalk").Interact(player);
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.GuardSpoken));
+            Assert.IsFalse(Find<InteractableEvent>("Story_WeaponsCabinet").CanInteract(player), "cabinet needs the key");
+            foreach (string item in new[] { "Story_Radio", "Story_AccessCard", "Story_CabinetKey" }) Find<ItemPickup>(item).Interact(player);
+            Assert.IsTrue(state.Has(StoryFlags.RadioTaken) && state.Has(StoryFlags.AccessCardTaken) && state.Has(StoryFlags.CabinetKeyTaken));
+            Find<InteractableEvent>("Story_WeaponsCabinet").Interact(player);
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.WeaponUnlocked));
             yield return null;
-            var zombies = Object.FindObjectsByType<Game.AI.ZombieBrain>();
-            Assert.AreEqual(4, zombies.Length, "outbreak activates the zombies");
-            foreach (var zombie in zombies)
-                Assert.IsTrue(zombie.GetComponent<UnityEngine.AI.NavMeshAgent>().isOnNavMesh, $"{zombie.name} is on the baked NavMesh");
-
-            yield return null;
-            var weapons = controller.GetComponent<PlayerWeapons>();
-            Assert.AreEqual("fists", weapons.Current.Id);
-            var pistol = GameObject.Find("Pickup_Pistol (after CCTV)").GetComponent<WeaponPickup>();
-            Assert.IsFalse(state.Has("mansion_escaped"));
-            pistol.Interact(controller.gameObject);
-            Assert.AreEqual("pistol", weapons.Current.Id, "pistol is equipped on pickup");
-            Assert.AreEqual(12, weapons.Magazine);
-            Assert.AreEqual(12, weapons.Reserve("ammo_9mm"));
+            var weapons = player.GetComponent<PlayerWeapons>();
+            pistol.Interact(player);
+            Assert.AreEqual("pistol", weapons.Current.Id);
             Assert.IsTrue(state.Has("mansion_pistol_taken"));
+            Find<InteractableEvent>("Story_DamagedHelicopter").Interact(player);
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.AirfieldKnown));
 
-            // Vehicle repair: collect all ten parts, fit them, start the car.
+            // M05: inspect, ten parts, repair blocked at 9 of 10.
             var vehicle = Object.FindAnyObjectByType<Game.Vehicles.VehicleRepair>();
-            var bag = controller.GetComponent<Game.Inventory.PlayerItems>().Bag;
-            Assert.AreEqual(10, vehicle.Progress.Required);
-            Assert.IsTrue(vehicle.IsActive, "mission opens once the pistol is taken");
-            Assert.IsFalse(vehicle.CanInteract(controller.gameObject), "nothing to fit yet");
-
-            var parts = Object.FindObjectsByType<Game.Inventory.ItemPickup>();
-            Assert.AreEqual(10, parts.Length);
-            parts[0].Interact(controller.gameObject);
-            Assert.AreEqual(1.5f, vehicle.HoldSeconds, "fitting is a hold");
-            vehicle.Interact(controller.gameObject);
-            Assert.AreEqual(1, vehicle.Progress.Fitted);
-            StringAssert.Contains("[fitted]", Game.UI.RepairChecklistHud.Build(vehicle, bag));
-            for (int i = 1; i < parts.Length; i++) parts[i].Interact(controller.gameObject);
-            vehicle.Interact(controller.gameObject);
-            Assert.IsTrue(state.Has("mansion_vehicle_repaired"));
-            Assert.AreEqual("Start the engine", vehicle.Prompt);
-            vehicle.Interact(controller.gameObject);
-            Assert.IsTrue(state.Has("mansion_vehicle_started"));
-            Assert.IsFalse(vehicle.IsActive);
+            var bag = player.GetComponent<Game.Inventory.PlayerItems>().Bag;
+            Assert.IsFalse(vehicle.IsActive, "repair waits for the inspection");
+            Find<InteractableEvent>("Story_InspectSuv").Interact(player);
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.SuvInspected));
             yield return null;
-            Assert.AreEqual(0, Object.FindObjectsByType<Game.Inventory.ItemPickup>().Length, "parts consumed");
+            Assert.AreEqual(10, vehicle.Progress.Required);
+            var parts = Object.FindObjectsByType<ItemPickup>().Where(p => p.ItemId.StartsWith("suv")).ToList();
+            Assert.AreEqual(10, parts.Count, "exactly ten parts");
+            Assert.AreEqual(10, parts.Select(p => p.ItemId).Distinct().Count());
+
+            var cageDoor = Object.FindObjectsByType<Door>().First(d => Mathf.Abs(d.transform.position.x - 15f) < 0.2f && d.transform.position.z > 24f);
+            Assert.IsFalse(cageDoor.CanInteract(player), "cage locked");
+            Find<ItemPickup>("Item_CageKey").Interact(player);
+            Assert.IsTrue(cageDoor.CanInteract(player), "cage key opens it");
+
+            var fuse = parts.First(p => p.ItemId == "suv08_fuse");
+            var module = parts.First(p => p.ItemId == "suv10_ignition_module");
+            fuse.Interact(player);
+            module.Interact(player);
+            Assert.IsFalse(bag.Has("suv08_fuse") || bag.Has("suv10_ignition_module"), "locked parts stay put");
+            Find<InteractableEvent>("Story_DeskCodeNote").Interact(player); // the code opens the desk
+            foreach (ItemPickup part in parts.Where(p => p != fuse)) if (part != null) part.Interact(player);
+            yield return null;
+            Assert.AreEqual(9, vehicle.Progress.Collected(bag));
+            Assert.IsFalse(vehicle.CanInteract(player), "cannot repair at 9 of 10");
+
+            var panel = Object.FindAnyObjectByType<Game.Puzzles.CircuitPanel>();
+            var breakers = Object.FindObjectsByType<Game.Puzzles.CircuitBreaker>().OrderBy(b => b.name).ToList();
+            for (int i = 0; i < breakers.Count; i++)
+                if (panel.Label.Split(' ')[i] == "ON") breakers[i].Interact(player);
+            Assert.IsTrue(panel.Puzzle.IsSolved);
+            fuse.Interact(player);
+            yield return null;
+            Assert.AreEqual(10, vehicle.Progress.Collected(bag));
+            StringAssert.Contains("10 / 10", Game.UI.RepairChecklistHud.Build(vehicle, bag));
+
+            Find<InteractableEvent>("Story_MarcusPhone").Interact(player);
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.MarcusPhoneFound));
+            Assert.AreEqual(0, bag.Count("marcus_phone"), "the phone is not an eleventh part");
+
+            Assert.IsTrue(vehicle.CanInteract(player));
+            vehicle.Interact(player);
+            Assert.IsTrue(state.Has(StoryFlags.SuvRepaired));
+            Assert.AreEqual("Start the engine", vehicle.Prompt);
+            vehicle.Interact(player);
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.EngineStarted));
+            yield return null;
+            Assert.IsNotNull(GameObject.Find("Zombie_Horde_1"), "the engine draws the horde");
+
+            // Gate, drive, exit line (CS_017 only on crossing).
+            Find<InteractableEvent>("Story_GateControl").Interact(player);
+            yield return null;
+            Assert.IsNull(GameObject.Find("Estate_GarageGate"), "gate open");
+            Assert.AreEqual("Drive", vehicle.Prompt);
+            vehicle.Interact(player);
+            var drive = vehicle.GetComponent<Game.Vehicles.DrivableVehicle>();
+            Assert.IsTrue(drive.IsDriven);
+            Assert.IsFalse(state.Has(StoryFlags.EstateExitCrossed));
+            drive.UseOverride = true;
+            drive.ThrottleOverride = 1f;
+            yield return WaitFor(() => cutscenes.CurrentId == "CS_017" || state.Has(StoryFlags.EstateExitCrossed), 15f);
+            drive.ThrottleOverride = 0f;
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.EstateExitCrossed) && !cutscenes.IsPlaying);
+            Assert.IsTrue(state.Has(StoryFlags.EstateExitCrossed), "crossed the estate exit");
+            Assert.IsTrue(state.Has(StoryFlags.IslandUnlocked));
+            Assert.IsTrue(state.Has(StoryState.SeenFlag("CS_018")), "CS_018 follows the exit");
+            Assert.Greater(drive.GetComponent<Collider>().bounds.max.x, 47.5f, "the SUV nose crossed the exit line");
+        }
+
+        [UnityTest]
+        public IEnumerator SaveAndLoadDoNotDuplicatePickups()
+        {
+            Game.Save.SaveManager.WriteToDisk = false;
+            yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
+            yield return null;
+            var cutscenes = Services.Get<CutscenePlayer>();
+            var state = Services.Get<StoryState>();
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.OpeningDone));
+            GameObject player = Object.FindAnyObjectByType<FirstPersonController>().gameObject;
+            state.Set(StoryFlags.SuvInspected); // checkpoint save happens here
+            var manager = Services.Get<Game.Save.SaveManager>();
+            Assert.IsNotNull(manager.LastSave, "checkpoint flag saved automatically");
+            Object.FindObjectsByType<ItemPickup>().First(p => p.ItemId == "suv02_battery").Interact(player);
+            Game.Save.SaveData save = manager.Save();
+
+            manager.Load(save);
+            yield return null;
+            yield return null;
+            cutscenes = Services.Get<CutscenePlayer>();
+            state = Services.Get<StoryState>();
+            Assert.IsFalse(cutscenes.IsPlaying, "the opening does not replay after a load");
+            Assert.IsTrue(state.Has(StoryFlags.SuvInspected));
+            player = Object.FindAnyObjectByType<FirstPersonController>().gameObject;
+            Assert.AreEqual(1, player.GetComponent<Game.Inventory.PlayerItems>().Bag.Count("suv02_battery"));
+            Assert.IsFalse(Object.FindObjectsByType<ItemPickup>().Any(p => p.ItemId == "suv02_battery"), "no duplicate pickup");
+            Assert.AreEqual(9, Object.FindObjectsByType<ItemPickup>().Count(p => p.ItemId.StartsWith("suv")));
         }
 
         [UnityTest]
@@ -146,8 +255,8 @@ namespace Game.Tests
         {
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
             var doors = Object.FindObjectsByType<Door>();
-            Assert.AreEqual(4, doors.Length, "front, kitchen, garage and bedroom doors");
-            Door door = doors[0];
+            Assert.AreEqual(11, doors.Length, "mansion, bedroom, service wing and yard doors");
+            Door door = doors.First(d => d.CanInteract(null));
             float before = door.transform.eulerAngles.y;
             Services.Get<CutscenePlayer>().Skip();
             door.Interact(null);

@@ -32,6 +32,12 @@ namespace Game.Vehicles
 
         public bool IsFitted(string partId) => m_Fitted.Contains(partId);
 
+        /// <summary>Parts fitted or carried (the 0 to 10 count shown at the vehicle).</summary>
+        public int Collected(ItemBag bag) => m_Required.Count(id => m_Fitted.Contains(id) || (bag != null && bag.Has(id)));
+
+        /// <summary>True only when every missing part is carried: the repair is one transaction, never at 9 of 10.</summary>
+        public bool ReadyToRepair(ItemBag bag) => !IsComplete && m_Required.Count > 0 && Collected(bag) == m_Required.Count;
+
         /// <summary>Parts in the bag that the vehicle still needs.</summary>
         public int Fittable(ItemBag bag) => bag == null ? 0 : m_Required.Count(id => !m_Fitted.Contains(id) && bag.Has(id));
 

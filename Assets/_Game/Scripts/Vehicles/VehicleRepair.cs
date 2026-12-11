@@ -7,8 +7,9 @@ using UnityEngine;
 namespace Game.Vehicles
 {
     /// <summary>
-    /// A broken vehicle (Milestone 5). Hold interact to fit the parts you carry; once all parts are fitted,
-    /// interact again to start the engine. Flags drive the story. Driving comes with the island (Phase 13).
+    /// The broken SUV of mission M05 (master spec section 6). Shows 0 to 10 collected parts; only with all ten
+    /// carried does "Repair" appear, and one hold fits them all. Then "Start the engine" plays the start scene
+    /// (CS_016) and sets the started flags; after that the vehicle can be driven (DrivableVehicle).
     /// </summary>
     public class VehicleRepair : MonoBehaviour, IInteractable
     {
@@ -16,23 +17,34 @@ namespace Game.Vehicles
         [SerializeField] string[] m_RequiredFlags = new string[0];
         [SerializeField] string[] m_RepairedFlags = new string[0];
         [SerializeField] string[] m_StartedFlags = new string[0];
+        [SerializeField] string m_StartCutscene = "";
         [SerializeField, Min(0f)] float m_FitSeconds = 1.5f;
 
         RepairProgress m_Progress;
+        bool m_Starting;
 
         public RepairJob Job => m_Job;
         public RepairProgress Progress => m_Progress ??= new RepairProgress(m_Job != null ? m_Job.Parts : new RepairPart[0], Services.Get<StoryState>());
-        public bool EngineStarted { get; private set; }
+
+        public bool EngineStarted
+        {
+            get
+            {
+                StoryState state = Services.Get<StoryState>();
+                return m_StartedFlags.Length > 0 && state != null && System.Array.TrueForAll(m_StartedFlags, state.Has);
+            }
+        }
 
         /// <summary>True while the mission is available and unfinished (the checklist shows).</summary>
         public bool IsActive => m_Job != null && !EngineStarted && StoryConditions.Met(Services.Get<StoryState>(), m_RequiredFlags, null);
 
-        public void Configure(RepairJob job, string[] requiredFlags, string[] repairedFlags, string[] startedFlags)
+        public void Configure(RepairJob job, string[] requiredFlags, string[] repairedFlags, string[] startedFlags, string startCutscene = "")
         {
             m_Job = job;
             m_RequiredFlags = requiredFlags ?? new string[0];
             m_RepairedFlags = repairedFlags ?? new string[0];
             m_StartedFlags = startedFlags ?? new string[0];
+            m_StartCutscene = startCutscene ?? "";
             m_Progress = null;
         }
 
@@ -40,44 +52,45 @@ namespace Game.Vehicles
         {
             get
             {
+                if (EngineStarted) return "Drive";
                 if (Progress.IsComplete) return "Start the engine";
-                return $"Fit parts ({Progress.Fitted} / {Progress.Required} fitted)";
+                return $"Repair the {(m_Job != null ? m_Job.VehicleName : "vehicle")}";
             }
         }
 
-        public float HoldSeconds => Progress.IsComplete ? 0f : m_FitSeconds;
+        public float HoldSeconds => !Progress.IsComplete && !EngineStarted ? m_FitSeconds : 0f;
 
         public bool CanInteract(GameObject interactor)
         {
-            if (!IsActive) return false;
-            if (Progress.IsComplete) return true;
-            return Progress.Fittable(Bag(interactor)) > 0;
+            if (EngineStarted) return TryGetComponent(out DrivableVehicle drive) && drive.CanEnter;
+            if (!IsActive || m_Starting) return false;
+            return Progress.IsComplete || Progress.ReadyToRepair(Bag(interactor));
         }
 
         public void Interact(GameObject interactor)
         {
             if (!CanInteract(interactor)) return;
+            if (EngineStarted)
+            {
+                GetComponent<DrivableVehicle>().Enter(interactor);
+                return;
+            }
             StoryState state = Services.Get<StoryState>();
             if (Progress.IsComplete)
             {
-                EngineStarted = true;
-                SetFlags(state, m_StartedFlags);
+                m_Starting = true;
+                StoryActions.PlayThenSetFlags(m_StartCutscene, m_StartedFlags, () => m_Starting = false);
                 return;
             }
             Progress.FitFrom(Bag(interactor));
-            if (Progress.IsComplete) SetFlags(state, m_RepairedFlags);
+            if (Progress.IsComplete && state != null)
+                foreach (string flag in m_RepairedFlags) state.Set(flag);
         }
 
         static ItemBag Bag(GameObject interactor)
         {
             var items = interactor != null ? interactor.GetComponent<PlayerItems>() : null;
             return items != null ? items.Bag : null;
-        }
-
-        static void SetFlags(StoryState state, string[] flags)
-        {
-            if (state == null) return;
-            foreach (string flag in flags) state.Set(flag);
         }
     }
 }

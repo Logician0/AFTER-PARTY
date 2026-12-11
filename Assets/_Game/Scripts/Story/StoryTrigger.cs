@@ -29,7 +29,12 @@ namespace Game.Story
 
         void Reset() => GetComponent<Collider>().isTrigger = true;
 
-        void OnTriggerEnter(Collider other)
+        void OnTriggerEnter(Collider other) => TryFire(other);
+
+        // Conditions can become true while the player stands inside (picking something up in the volume).
+        void OnTriggerStay(Collider other) => TryFire(other);
+
+        void TryFire(Collider other)
         {
             if (m_Once && m_Fired) return;
             if (!other.CompareTag("Player")) return;

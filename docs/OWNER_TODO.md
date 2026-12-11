@@ -9,6 +9,11 @@
 ## Island review
 - [ ] Look at `docs/screenshots/island_preview.png` (top down map) and the `island_*.png` shots. Tell the Builder what to change in the shape (bays, mountains, where the mansion sits). A biome mask image can replace the generated layout.
 
+## Cutscenes and art for the master spec (no rush, the game plays without them)
+- [ ] Drop finished videos into `Assets/StreamingAssets/Cutscenes/` with the exact paths from the spec, e.g. `Act_01_The_Last_Party/CS_001_The_Experiment.mp4`. 36 video slots; each plays automatically and the caption card is used until then.
+- [ ] Character reference sheets (Adrian, Marcus, Elena, Isabelle, Victor, Maya, Lucas, Captain Daniel, Kellerman and the roster).
+- [ ] Playtest the mansion slice M01 to M05 and say what feels wrong (layout of the service wing, where the ten parts are, the driving).
+
 ## Later
 - [ ] Put the updated design document (8 km², first person, mansion story) in the project folder.
 - [ ] Name the game and choose a UI accent colour.

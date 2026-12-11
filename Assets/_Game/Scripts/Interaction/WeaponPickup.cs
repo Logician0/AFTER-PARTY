@@ -33,6 +33,13 @@ namespace Game.Interaction
             m_SetFlags = setFlags ?? new string[0];
         }
 
+        string TakenFlag => StoryFlags.Taken("pickup:" + gameObject.name);
+
+        void Start()
+        {
+            if (Services.Get<StoryState>()?.Has(TakenFlag) == true) Destroy(gameObject);
+        }
+
         public bool CanInteract(GameObject interactor)
         {
             if (!StoryConditions.Met(Services.Get<StoryState>(), m_RequiredFlags, null)) return false;
@@ -51,7 +58,10 @@ namespace Game.Interaction
 
             StoryState state = Services.Get<StoryState>();
             if (state != null)
+            {
+                state.Set(TakenFlag);
                 foreach (string flag in m_SetFlags) state.Set(flag);
+            }
             Destroy(gameObject);
         }
     }

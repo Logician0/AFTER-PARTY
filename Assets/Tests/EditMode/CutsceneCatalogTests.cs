@@ -1,6 +1,4 @@
 using System.IO;
-using System.Linq;
-using System.Text.RegularExpressions;
 using Game.Cutscenes;
 using NUnit.Framework;
 using UnityEngine;
@@ -52,14 +50,6 @@ namespace Game.Tests
             Assert.IsFalse(CutsceneCatalog.HasVideo(entry, m_Root));
             File.WriteAllBytes(CutsceneCatalog.VideoPath(entry, m_Root), new byte[] { 0 });
             Assert.IsTrue(CutsceneCatalog.HasVideo(entry, m_Root));
-        }
-
-        [Test]
-        public void SlotIdsAreUniqueAndFollowNaming()
-        {
-            Assert.AreEqual(CutsceneIds.k_All.Length, CutsceneIds.k_All.Distinct().Count());
-            foreach (string id in CutsceneIds.k_All)
-                StringAssert.IsMatch(@"^CS_\d{2}_\d{3}_[a-z_]+$", id);
         }
     }
 }

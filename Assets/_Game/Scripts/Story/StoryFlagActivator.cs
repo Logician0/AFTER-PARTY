@@ -8,11 +8,20 @@ namespace Game.Story
     {
         [SerializeField] string m_Flag = "";
         [SerializeField] GameObject[] m_Targets = new GameObject[0];
+        [Tooltip("When set, the targets are switched off instead (an opened gate).")]
+        [SerializeField] bool m_Deactivate;
 
         public void Configure(string flag, params GameObject[] targets)
         {
             m_Flag = flag;
             m_Targets = targets;
+        }
+
+        /// <summary>Switches the targets off when the flag is set.</summary>
+        public void ConfigureDeactivate(string flag, params GameObject[] targets)
+        {
+            Configure(flag, targets);
+            m_Deactivate = true;
         }
 
         void OnEnable() => GameEvents.StoryFlagSet += OnFlagSet;
@@ -31,7 +40,7 @@ namespace Game.Story
         void Activate()
         {
             foreach (GameObject target in m_Targets)
-                if (target != null) target.SetActive(true);
+                if (target != null) target.SetActive(!m_Deactivate);
         }
     }
 }

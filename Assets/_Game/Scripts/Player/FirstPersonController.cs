@@ -77,10 +77,20 @@ namespace Game.Player
 
         void OnDestroy() => m_Input?.Dispose();
 
-        void OnCutsceneStarted(string id) => InputLocked = true;
+        bool m_LockedByCutscene;
+
+        // Radio style scenes (non blocking) leave movement and vehicle controls alone (master spec 7).
+        void OnCutsceneStarted(string id)
+        {
+            if (Services.TryGet(out Game.Cutscenes.CutscenePlayer player) && !player.IsBlocking) return;
+            m_LockedByCutscene = true;
+            InputLocked = true;
+        }
 
         void OnCutsceneFinished(string id)
         {
+            if (!m_LockedByCutscene) return;
+            m_LockedByCutscene = false;
             InputLocked = false;
             LockCursor(true);
         }

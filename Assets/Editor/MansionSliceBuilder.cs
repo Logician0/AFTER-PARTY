@@ -23,12 +23,11 @@ using UnityEngine.SceneManagement;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Generates the Milestone 1 grey-box mansion slice: data assets (cutscene catalog, placeholder characters),
-    /// the MansionSlice scene, and a Boot scene that loads it. Rerunnable; it overwrites the scene.
-    /// Layout and story order are PLACEHOLDER until the Owner's design document is converted (DECISIONS D-109).
-    /// Batch: tools/unity.sh mansion
+    /// Generates the grey-box mansion slice: data assets, the MansionSlice scene, and a Boot scene that loads it.
+    /// Rerunnable; it overwrites the scene. Story order follows the master spec missions M01 to M05 (D-143);
+    /// mission content is in MansionMissions.cs. Batch: tools/unity.sh mansion
     /// </summary>
-    public static class MansionSliceBuilder
+    public static partial class MansionSliceBuilder
     {
         public const string k_ScenePath = "Assets/_Game/Scenes/Test/MansionSlice.unity";
         public const string k_IslandScenePath = "Assets/_Game/Scenes/World/Island.unity";
@@ -38,11 +37,10 @@ namespace Game.EditorTools
         const string k_CharacterFolder = "Assets/_Game/Data/Characters";
         const string k_MaterialFolder = "Assets/_Game/Art/Materials/Greybox";
 
-        public const string k_FlagOpeningDone = "opening_done";
-        public const string k_FlagJacketFound = "mansion_jacket_found";
-        public const string k_FlagCctvReviewed = "mansion_cctv_reviewed";
-        public const string k_FlagVehicleRepaired = "mansion_vehicle_repaired";
-        public const string k_FlagVehicleStarted = "mansion_vehicle_started";
+        public const string k_FlagOpeningDone = StoryFlags.OpeningDone;
+        public const string k_FlagCctvReviewed = StoryFlags.CctvSeen;
+        public const string k_FlagVehicleRepaired = StoryFlags.SuvRepaired;
+        public const string k_FlagVehicleStarted = StoryFlags.EngineStarted;
         public const string k_RepairJobPath = "Assets/_Game/Data/Vehicles/SO_RepairJob_MansionCar.asset";
         public const string k_FlagPistolTaken = "mansion_pistol_taken";
         public const string k_Ammo9mm = "ammo_9mm";
@@ -90,6 +88,7 @@ namespace Game.EditorTools
             public CutsceneCatalog Catalog;
             public FirstPersonController Player;
             public GameObject Zombies;
+            public Dictionary<string, WeaponDefinition> Weapons;
             /// <summary>Root objects created for the site (everything except systems and lighting).</summary>
             public List<GameObject> Roots = new List<GameObject>();
         }
@@ -105,6 +104,7 @@ namespace Game.EditorTools
             var site = new Site { Catalog = CreateCatalog() };
             Dictionary<string, CharacterDefinition> characters = CreateCharacters();
             Dictionary<string, WeaponDefinition> weapons = CreateWeapons();
+            site.Weapons = weapons;
             CctvArchive archive = CreateCctvArchive();
             AssetDatabase.SaveAssets();
 
@@ -115,40 +115,25 @@ namespace Game.EditorTools
             BuildRoomsAndProps(mansion, archive);
             site.Player = BuildPlayer(characters["player_scientist"], weapons["fists"]);
             BuildWeaponPickups(weapons);
-            BuildPeople(characters);
             site.Zombies = BuildZombies();
-            BuildRepairParts(CreateRepairJob());
+            BuildMissions(mansion);
             site.Roots = SceneManager.GetActiveScene().GetRootGameObjects().Where(go => !before.Contains(go)).ToList();
             return site;
         }
 
         // ── Data assets ────────────────────────────────────────────────────────────
 
+        /// <summary>The catalog only holds extra slots outside the master spec manifest (none today).</summary>
         static CutsceneCatalog CreateCatalog()
         {
             var catalog = LoadOrCreate<CutsceneCatalog>(k_CatalogPath);
-            var titles = new Dictionary<string, string>
-            {
-                { CutsceneIds.k_Laboratory, "Laboratory sequence" },
-                { CutsceneIds.k_Helicopter, "Helicopter journey" },
-                { CutsceneIds.k_IslandArrival, "Island arrival" },
-                { CutsceneIds.k_Party, "The party" },
-                { CutsceneIds.k_ForgottenJacket, "The forgotten jacket" },
-                { CutsceneIds.k_CctvOutbreak, "CCTV outbreak footage" },
-            };
-            catalog.SetEntries(CutsceneIds.k_All.Select(id => new CutsceneEntry
-            {
-                Id = id,
-                Title = titles[id],
-                PlaceholderSeconds = 3f,
-                PlaceholderCaption = $"Owner video pending. Drop {id}.mp4 into Assets/StreamingAssets/Cutscenes/.",
-            }));
+            catalog.SetEntries(new CutsceneEntry[0]);
             EditorUtility.SetDirty(catalog);
             return catalog;
         }
 
         /// <summary>
-        /// PLACEHOLDER footage (DECISIONS D-116): three clips hold evidence, two do not. Owner videos named
+        /// Footage from the master spec's CCTV beats (CS_009); three clips hold evidence (D-116, D-143). Owner videos named
         /// {Id}.mp4 in StreamingAssets/Cctv replace the captions.
         /// </summary>
         static CctvArchive CreateCctvArchive()
@@ -158,53 +143,18 @@ namespace Game.EditorTools
                 new CctvRecording { Id = id, CameraId = camera, Timestamp = time, Caption = "[PLACEHOLDER]\n" + caption, ClueId = clue, ClueText = clueText };
             archive.SetRecordings(new[]
             {
-                Clip("CCTV_01_cam5_2250", "CAM 5", "22:50", "Guests arrive at the front door. Nothing unusual."),
-                Clip("CCTV_01_cam3_2305", "CAM 3", "23:05", "Catering staff prepare drinks. Nothing unusual."),
-                Clip("CCTV_01_cam2_2312", "CAM 2", "23:12", "A guest collapses near the bar. Others crowd around.",
-                    "guest_collapse", "a guest collapsed at 23:12"),
-                Clip("CCTV_01_cam4_2320", "CAM 4", "23:20", "Someone forces the garage side door and carries a case inside.",
-                    "garage_intruder", "an intruder entered the garage at 23:20"),
-                Clip("CCTV_01_cam1_2331", "CAM 1", "23:31", "The collapsed guest gets up and attacks a guest in the foyer.",
-                    "guest_turns", "the collapsed guest attacked someone at 23:31"),
-                Clip("CCTV_01_cam2_2334", "CAM 2", "23:34", "Panic. Guests run for the kitchen."),
+                Clip("CCTV_01_cam2_0140", "CAM 2", "01:40", "Pool deck. Marcus asleep by the table. Adrian's jacket hangs on the empty chair."),
+                Clip("CCTV_01_cam2_0152", "CAM 2", "01:52", "Elena takes the abandoned jacket and puts it on.",
+                    "elena_jacket", "Elena put on the jacket at 01:52"),
+                Clip("CCTV_01_cam5_0158", "CAM 5", "01:58", "A friend pushes Elena into the pool and jumps in after her. Something breaks in the pocket.",
+                    "vial_breaks", "the vial broke in the pool at 01:58"),
+                Clip("CCTV_01_cam3_0215", "CAM 3", "02:15", "Kitchen staff clean up. Nothing unusual."),
+                Clip("CCTV_01_cam1_0231", "CAM 1", "02:31", "Guests from the pool collapse, then attack the people helping them.",
+                    "guests_turn", "the swimmers turned on the guests at 02:31"),
+                Clip("CCTV_01_cam4_0240", "CAM 4", "02:40", "Garage. Chaos spreads; cars are abandoned with doors open."),
             });
             EditorUtility.SetDirty(archive);
             return archive;
-        }
-
-        /// <summary>PLACEHOLDER parts and locations (DECISIONS D-118). Position is where the pickup lies.</summary>
-        static readonly (string id, string name, string hint, Vector3 pos)[] k_Parts =
-        {
-            ("car_battery", "Car battery", "Garage workbench", new Vector3(28.6f, 1.0f, 21.4f)),
-            ("spark_plugs", "Spark plugs", "Kitchen counter", new Vector3(1f, 0.95f, 19.5f)),
-            ("fuel_can", "Fuel can", "Behind the mansion", new Vector3(16f, 0.2f, 25f)),
-            ("spare_tyre", "Spare tyre", "Outside the garage door", new Vector3(34f, 0.3f, 13.5f)),
-            ("fan_belt", "Fan belt", "Security room", new Vector3(16.8f, 0.1f, 13f)),
-            ("radiator_hose", "Radiator hose", "Party hall bar", new Vector3(30.5f, 1.15f, 4f)),
-            ("engine_oil", "Engine oil", "Foyer", new Vector3(8.5f, 0.15f, 1f)),
-            ("fuse", "Fuse", "Party hall table", new Vector3(16f, 0.85f, 4f)),
-            ("car_keys", "Car keys", "Kitchen island", new Vector3(5.5f, 0.95f, 17f)),
-            ("wrench", "Wrench", "Front lawn", new Vector3(10f, 0.1f, -4f)),
-        };
-
-        static RepairJob CreateRepairJob()
-        {
-            var job = LoadOrCreate<RepairJob>(k_RepairJobPath);
-            job.Configure("Car", k_Parts.Select(p => new RepairPart { Id = p.id, DisplayName = p.name, LocationHint = p.hint }));
-            EditorUtility.SetDirty(job);
-            return job;
-        }
-
-        static void BuildRepairParts(RepairJob job)
-        {
-            Transform root = new GameObject("Repair Parts (placeholder)").transform;
-            foreach (var part in k_Parts)
-            {
-                GameObject go = Box(root, "Part_" + part.id, part.pos, new Vector3(0.25f, 0.2f, 0.25f), s_Part);
-                go.isStatic = false;
-                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
-                go.AddComponent<ItemPickup>().Configure(part.id, part.name);
-            }
         }
 
         /// <summary>Placeholder weapon tuning (DECISIONS D-114). Existing assets are re-tuned, models are kept.</summary>
@@ -332,7 +282,7 @@ namespace Game.EditorTools
 
             // Outer walls. Front door faces south into the foyer; garage door on the east wall.
             WallX(mansion, "Wall_South", 0f, 0f, 32f, new Gap(4f, 6f, hasDoor: true));
-            WallX(mansion, "Wall_North", 22f, 0f, 32f);
+            WallX(mansion, "Wall_North", 22f, 0f, 32f, new Gap(24f, 25.6f, hasDoor: true)); // garage to the service wing
             WallZ(mansion, "Wall_West", 0f, 0f, 22f, new Gap(MansionBedroom.k_DoorFrom, MansionBedroom.k_DoorTo, hasDoor: true)); // to the master bedroom
             WallZ(mansion, "Wall_East", 32f, 0f, 22f, new Gap(15f, 19.5f, height: 3.4f));
 
@@ -355,12 +305,8 @@ namespace Game.EditorTools
             Room(rooms, "Garage", new Vector3(25f, 0f, 17f));
             MansionBedroom.Build(mansion); // west wing: where the player wakes up (D-131)
 
-            // Foyer: bench with the forgotten jacket (story prop).
+            // Foyer: hallway bench (the flashlight lies here, MansionMissions).
             Box(rooms, "Foyer_Bench", new Vector3(1f, 0.25f, 9f), new Vector3(0.8f, 0.5f, 2.4f), s_Prop);
-            GameObject jacket = Box(rooms, "Story_ForgottenJacket", new Vector3(1f, 0.56f, 9.2f), new Vector3(0.6f, 0.12f, 0.8f), s_Accent);
-            jacket.isStatic = false;
-            jacket.AddComponent<InteractableEvent>().Configure("Pick up jacket", CutsceneIds.k_ForgottenJacket,
-                new[] { k_FlagJacketFound }, requiredFlags: new[] { k_FlagOpeningDone });
 
             // Party hall: bar counter and tables.
             Box(rooms, "Hall_Bar", new Vector3(30.5f, 0.55f, 6f), new Vector3(1f, 1.1f, 6f), s_Prop);
@@ -376,13 +322,8 @@ namespace Game.EditorTools
             GameObject monitor = Box(rooms, "Story_CctvMonitor", new Vector3(14f, 1.15f, 21.2f), new Vector3(1.4f, 0.7f, 0.1f), s_Screen);
             monitor.isStatic = false;
             monitor.AddComponent<CctvConsole>().Configure(archive, BuildSecurityCameras(mansion),
-                new[] { k_FlagJacketFound }, CutsceneIds.k_CctvOutbreak, new[] { k_FlagCctvReviewed });
+                new[] { StoryFlags.SecurityRoomReached }, "CS_009", new[] { StoryFlags.CctvSeen });
 
-            // Garage: the vehicle for the ten item repair mission (Milestone 5).
-            GameObject vehicle = Box(rooms, "Vehicle_Placeholder (repair mission)", new Vector3(25f, 0.8f, 17f), new Vector3(2f, 1.6f, 4.6f), s_Prop);
-            vehicle.isStatic = false;
-            vehicle.AddComponent<VehicleRepair>().Configure(CreateRepairJob(), new[] { k_FlagPistolTaken },
-                new[] { k_FlagVehicleRepaired }, new[] { k_FlagVehicleStarted });
             Box(rooms, "Garage_Workbench", new Vector3(28f, 0.45f, 21.4f), new Vector3(3f, 0.9f, 0.8f), s_Prop);
         }
 
@@ -437,15 +378,15 @@ namespace Game.EditorTools
 
         // ── Characters ─────────────────────────────────────────────────────────────
 
-        /// <summary>Knife in the kitchen, bat and ammo in the garage, pistol and ammo in the security room after the CCTV scene.</summary>
+        /// <summary>Knife in the kitchen, bat and ammo in the garage; the pistol waits in the security weapons cabinet (CS_012).</summary>
         static void BuildWeaponPickups(Dictionary<string, WeaponDefinition> weapons)
         {
             Transform root = new GameObject("Pickups").transform;
             Pickup(root, "Pickup_KitchenKnife", new Vector3(1f, 0.92f, 15f), new Vector3(0.05f, 0.03f, 0.3f), weapons["kitchen_knife"], 0);
-            Pickup(root, "Pickup_Pistol (after CCTV)", new Vector3(13f, 0.86f, 20.8f), new Vector3(0.12f, 0.08f, 0.22f), weapons["pistol"], 12,
-                required: new[] { k_FlagCctvReviewed }, setFlags: new[] { k_FlagPistolTaken });
-            Pickup(root, "Pickup_Ammo9mm_Security", new Vector3(15.3f, 0.86f, 20.8f), new Vector3(0.2f, 0.1f, 0.12f), null, 12,
-                required: new[] { k_FlagCctvReviewed });
+            Pickup(root, "Pickup_Pistol (weapons cabinet)", new Vector3(17.25f, 1.2f, 18.8f), new Vector3(0.12f, 0.08f, 0.22f), weapons["pistol"], 12,
+                required: new[] { StoryFlags.WeaponUnlocked }, setFlags: new[] { k_FlagPistolTaken });
+            Pickup(root, "Pickup_Ammo9mm_Security", new Vector3(17.25f, 0.8f, 19.4f), new Vector3(0.2f, 0.1f, 0.12f), null, 12,
+                required: new[] { StoryFlags.WeaponUnlocked });
 
             Box(root, "Garage_Shelf", new Vector3(31.2f, 0.5f, 13f), new Vector3(0.6f, 1f, 2f), s_Prop);
             Pickup(root, "Pickup_Ammo9mm_Garage", new Vector3(31.2f, 1.06f, 13.4f), new Vector3(0.2f, 0.1f, 0.12f), null, 24);
@@ -492,35 +433,23 @@ namespace Game.EditorTools
             go.AddComponent<PlayerItems>();
             go.AddComponent<FallRecovery>();
             go.AddComponent<WeaponViewModel>();
+            var torch = new GameObject("Flashlight").AddComponent<Light>();
+            torch.transform.SetParent(pivot, false);
+            torch.transform.localPosition = new Vector3(0.15f, -0.1f, 0.1f);
+            torch.type = LightType.Spot;
+            torch.spotAngle = 55f;
+            torch.innerSpotAngle = 25f;
+            torch.range = 22f;
+            torch.intensity = 6f;
+            torch.color = new Color(1f, 0.95f, 0.85f);
+            torch.shadows = LightShadows.Soft;
+            torch.enabled = false;
+            go.AddComponent<PlayerFlashlight>().Configure(torch, StoryFlags.FlashlightTaken);
             go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
             AddVisual(go.transform, definition, firstPersonBody: true);
             go.SetActive(true);
             return controller;
-        }
-
-        /// <summary>The best friend and the party guests in modelled clothes (D-135 stand-ins until the Owner's sheets);
-        /// most guests dance.</summary>
-        static void BuildPeople(Dictionary<string, CharacterDefinition> characters)
-        {
-            Transform people = new GameObject("People").transform;
-            CharacterDefinition friend = characters["best_friend"];
-            Npc(people, "Best Friend", friend.IsPlaceholder ? Characters.ZombieAssets.Living("casual_jacket") : friend,
-                new Vector3(19.5f, 0f, 4.5f), 60f);
-
-            var guests = new (Vector3 pos, float yaw, string look, bool dances)[]
-            {
-                (new Vector3(14.5f, 0f, 5.5f), 140f, "dress_red", true), (new Vector3(17f, 0f, 8.5f), 200f, "party_m", true),
-                (new Vector3(23f, 0f, 3f), 30f, "romper", true), (new Vector3(25.5f, 0f, 7.5f), 250f, "business_m", false),
-                (new Vector3(28.5f, 0f, 4f), 90f, "bikini", true), (new Vector3(22f, 0f, 10f), 170f, "party_m_red", true),
-            };
-            CharacterDefinition guestSlot = characters["party_guest"];
-            for (int i = 0; i < guests.Length; i++)
-            {
-                CharacterDefinition look = guestSlot.IsPlaceholder ? Characters.ZombieAssets.Living(guests[i].look) : guestSlot;
-                GameObject guest = Npc(people, $"Party Guest {i + 1}", look, guests[i].pos, guests[i].yaw);
-                if (guests[i].dances) guest.AddComponent<PartyDancer>();
-            }
         }
 
         static GameObject Npc(Transform parent, string name, CharacterDefinition definition, Vector3 position, float yaw)
@@ -589,22 +518,13 @@ namespace Game.EditorTools
             GameObject zombies = site.Zombies;
             var go = new GameObject("Systems");
             go.SetActive(false);
-            go.AddComponent<StoryDirector>().Configure(
-                new[] { CutsceneIds.k_Laboratory, CutsceneIds.k_Helicopter, CutsceneIds.k_IslandArrival, CutsceneIds.k_Party },
-                k_FlagOpeningDone);
+            go.AddComponent<StoryDirector>().Configure(new[] { "CS_001" }, k_FlagOpeningDone); // chains CS_001 to CS_007
             go.AddComponent<CutscenePlayer>().Configure(catalog);
             go.AddComponent<GameHud>().Configure(player);
             go.AddComponent<RepairChecklistHud>().Configure(Object.FindAnyObjectByType<VehicleRepair>(), player.GetComponent<PlayerItems>());
             go.AddComponent<StoryFlagActivator>().Configure(k_FlagCctvReviewed, zombies);
-            go.AddComponent<ObjectiveTracker>().Configure(new[]
-            {
-                new ObjectiveStep { Text = "Find your jacket in the foyer", RequiredFlag = k_FlagOpeningDone, DoneFlag = k_FlagJacketFound },
-                new ObjectiveStep { Text = "Search the CCTV recordings in the security room for what happened", RequiredFlag = k_FlagJacketFound, DoneFlag = k_FlagCctvReviewed },
-                new ObjectiveStep { Text = "They are inside. Take the pistol from the security desk", RequiredFlag = k_FlagCctvReviewed, DoneFlag = k_FlagPistolTaken },
-                new ObjectiveStep { Text = "Find the 10 missing parts and fit them to the car in the garage", RequiredFlag = k_FlagPistolTaken, DoneFlag = k_FlagVehicleRepaired },
-                new ObjectiveStep { Text = "Start the car", RequiredFlag = k_FlagVehicleRepaired, DoneFlag = k_FlagVehicleStarted },
-                new ObjectiveStep { Text = "End of mansion slice (the island comes next)", RequiredFlag = k_FlagVehicleStarted },
-            });
+            go.AddComponent<ObjectiveTracker>().Configure(MissionObjectives());
+            go.AddComponent<Game.Save.SaveManager>().Configure(player, site.Weapons.Values, k_CheckpointFlags);
             go.SetActive(true);
         }
 
