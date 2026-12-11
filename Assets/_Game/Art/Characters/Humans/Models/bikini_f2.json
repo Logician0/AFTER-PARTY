@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "young_darkskinned_female_diffuse.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow012",
+   "kind": "Eyebrows",
+   "diff": "eyebrow012.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.ponytail01",
+   "kind": "Hair",
+   "diff": "ponytail01_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.elvs_bandeau_swimwear_top_1",
+   "kind": "Clothes",
+   "diff": "bratex2.png",
+   "nor": "branormals2.png"
+  },
+  {
+   "name": "Human.elvs_swimwear_micro_shorts",
+   "kind": "Clothes",
+   "diff": "microshorttex2.png",
+   "nor": "shortsnormals2.png"
+  }
+ ]
+}

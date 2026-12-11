@@ -15,7 +15,9 @@ import sys
 import zlib
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFile
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True  # a community texture (bratex2.png) has a bad checksum in its colour profile chunk
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 OUT = os.path.join(ROOT, "Assets", "_Game", "Art", "Characters", "Humans", "Textures")

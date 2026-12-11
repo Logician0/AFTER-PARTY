@@ -510,9 +510,9 @@ namespace Game.EditorTools
 
             var guests = new (Vector3 pos, float yaw, string look, bool dances)[]
             {
-                (new Vector3(14.5f, 0f, 5.5f), 140f, "party_f", true), (new Vector3(17f, 0f, 8.5f), 200f, "party_m", true),
-                (new Vector3(23f, 0f, 3f), 30f, "party_f_pink", true), (new Vector3(25.5f, 0f, 7.5f), 250f, "business_m", false),
-                (new Vector3(28.5f, 0f, 4f), 90f, "beach_f", true), (new Vector3(22f, 0f, 10f), 170f, "party_m_red", true),
+                (new Vector3(14.5f, 0f, 5.5f), 140f, "dress_red", true), (new Vector3(17f, 0f, 8.5f), 200f, "party_m", true),
+                (new Vector3(23f, 0f, 3f), 30f, "romper", true), (new Vector3(25.5f, 0f, 7.5f), 250f, "business_m", false),
+                (new Vector3(28.5f, 0f, 4f), 90f, "bikini", true), (new Vector3(22f, 0f, 10f), 170f, "party_m_red", true),
             };
             CharacterDefinition guestSlot = characters["party_guest"];
             for (int i = 0; i < guests.Length; i++)
@@ -554,7 +554,7 @@ namespace Game.EditorTools
             {
                 (new Vector3(21f, 0f, 15f), 200f, "guard", false),              // garage
                 (new Vector3(29.5f, 0f, 20.5f), 220f, "worker", false),     // garage, far corner
-                (new Vector3(3f, 0f, 20f), 120f, "party_f", true),      // kitchen
+                (new Vector3(3f, 0f, 20f), 120f, "dress_dark", true),      // kitchen
                 (new Vector3(5f, 0f, -6f), 0f, "party_m", true),            // outside the front door
             };
             for (int i = 0; i < spots.Length; i++)

@@ -14,7 +14,7 @@ namespace Game.EditorTools.Characters
     /// for zombies and one for the living, and per character a zombie version (decayed skin, soiled and bloodied
     /// clothes, clouded eyes) and a living version (clean textures), each with a prefab and a
     /// <see cref="CharacterDefinition"/>. Animations are Quaternius' CC0 Universal Animation Library
-    /// (tools/art/blender_zombie_anims.py). Rerunnable.
+    /// (tools/art/blender_zombie_anims.py; zombie clips have the head lifted, D-136). Rerunnable.
     /// </summary>
     public static class ZombieAssets
     {
@@ -48,6 +48,17 @@ namespace Game.EditorTools.Characters
             ("beach_f", "beach_f", Color.white, Group.Beach),
             ("beach_f_coral", "beach_f", new Color(1f, 0.6f, 0.5f), Group.Beach),
             ("beach_tee", "casual_m3", Color.white, Group.Beach),
+            // Swimwear and dresses from the Owner approved CC-BY packs (D-136)
+            ("bikini", "bikini_f", Color.white, Group.Beach),
+            ("bikini_bandeau", "bikini_f2", Color.white, Group.Beach),
+            ("swimsuit", "swimsuit_f", Color.white, Group.Beach),
+            ("dress_red", "dress_red_f", Color.white, Group.Party),
+            ("dress_dark", "dress_red_f", new Color(0.42f, 0.34f, 0.4f), Group.Party),
+            ("dress_white", "dress_tennis_f", Color.white, Group.Party),
+            ("dress_blue", "dress_tennis_f", new Color(0.5f, 0.65f, 1f), Group.Party),
+            ("dress_hoodie", "dress_hoodie_f", Color.white, Group.Casual),
+            ("romper", "romper_f", Color.white, Group.Party),
+            ("romper_black", "romper_f", new Color(0.2f, 0.2f, 0.22f), Group.Party),
         };
 
         [System.Serializable] class Manifest { public MeshEntry[] meshes; }

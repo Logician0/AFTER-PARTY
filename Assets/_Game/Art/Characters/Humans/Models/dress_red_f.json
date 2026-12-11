@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "young_lightskinned_female_diffuse2.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow011",
+   "kind": "Eyebrows",
+   "diff": "eyebrow011.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.bob02",
+   "kind": "Hair",
+   "diff": "bob02_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.elvs_vintage_swimwear1_50s_strapless",
+   "kind": "Clothes",
+   "diff": "ruby.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.shoes04",
+   "kind": "Clothes",
+   "diff": "shoes04_diffuse.jpg",
+   "nor": "shoes04_normal.jpg"
+  }
+ ]
+}

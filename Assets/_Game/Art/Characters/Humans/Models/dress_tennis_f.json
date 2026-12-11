@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "young_lightskinned_female_diffuse.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow012",
+   "kind": "Eyebrows",
+   "diff": "eyebrow012.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.ponytail01",
+   "kind": "Hair",
+   "diff": "ponytail01_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.punkduck_tennis_dress",
+   "kind": "Clothes",
+   "diff": "tennisdress.png",
+   "nor": "tennisdress_normals.png"
+  },
+  {
+   "name": "Human.shoes02",
+   "kind": "Clothes",
+   "diff": "shoes02_diffuse.png",
+   "nor": ""
+  }
+ ]
+}

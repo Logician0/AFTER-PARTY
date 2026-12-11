@@ -19,6 +19,7 @@ from bl_ext.user_default.mpfb.services.locationservice import LocationService
 
 DATA = LocationService.get_user_data()
 # Owner approved CC-BY community packs (underwear03, suits03: swimwear and dresses), unpacked in SourceArt (D-136).
+CLOTHES_BUDGET = 9000  # triangles per garment
 PACKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SourceArt", "Downloads", "makehuman")
 
 M, F = 1.0, 0.0
@@ -41,10 +42,10 @@ CHARACTERS = {
     "bikini_f": (F, 0.44, 0.5, 0.4, 0.52, "young_caucasian_female", "long01", "eyebrow011", ["elvs_all_tied_up_bikini"]),
     "bikini_f2": (F, 0.46, 0.5, 0.42, 0.5, "young_african_female", "ponytail01", "eyebrow012", ["elvs_bandeau_swimwear_top_1", "elvs_swimwear_micro_shorts"]),
     "swimsuit_f": (F, 0.48, 0.5, 0.45, 0.48, "young_asian_female", "braid01", "eyebrow010", ["mindfront_f_one-piece_swimsuit_01"]),
-    "dress_red_f": (F, 0.47, 0.45, 0.42, 0.52, "young_caucasian_female2", "bob02", "eyebrow011", ["elvs_vintage_swimwear1_50s_strapless", "shoes06"]),
+    "dress_red_f": (F, 0.47, 0.45, 0.42, 0.52, "young_caucasian_female2", "bob02", "eyebrow011", ["elvs_vintage_swimwear1_50s_strapless", "shoes04"]),
     "dress_tennis_f": (F, 0.45, 0.55, 0.4, 0.55, "young_caucasian_female", "ponytail01", "eyebrow012", ["punkduck_tennis_dress", "shoes02"]),
     "dress_hoodie_f": (F, 0.46, 0.45, 0.48, 0.5, "young_asian_female", "long01", "eyebrow010", ["elvs_sporty_tracksuit_hoodie_dress1", "shoes05"]),
-    "romper_f": (F, 0.44, 0.5, 0.4, 0.5, "young_african_female", "bob02", "eyebrow011", ["punkduck_halterneck_romper", "shoes06"]),
+    "romper_f": (F, 0.44, 0.5, 0.4, 0.5, "young_african_female", "bob02", "eyebrow011", ["punkduck_halterneck_romper", "shoes04"]),
 }
 
 
@@ -132,6 +133,13 @@ def build(cid, spec, out):
         for mod in list(obj.modifiers):
             if mod.type != "ARMATURE":
                 bpy.ops.object.modifier_apply(modifier=mod.name)
+        # Some community clothes are very dense (the tied bikini is 150k triangles): cap each garment's budget.
+        tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+        if meshes.get(obj.name, {}).get("kind") == "Clothes" and tris > CLOTHES_BUDGET:
+            dec = obj.modifiers.new("Budget", "DECIMATE")
+            dec.ratio = CLOTHES_BUDGET / tris
+            bpy.ops.object.modifier_move_to_index(modifier=dec.name, index=0)
+            bpy.ops.object.modifier_apply(modifier=dec.name)
 
     armature = basemesh.parent if basemesh.parent and basemesh.parent.type == "ARMATURE" else next(
         o for o in bpy.data.objects if o.type == "ARMATURE")

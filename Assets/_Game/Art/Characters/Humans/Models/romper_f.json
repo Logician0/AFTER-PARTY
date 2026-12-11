@@ -1,0 +1,40 @@
+{
+ "meshes": [
+  {
+   "name": "Human",
+   "kind": "Body",
+   "diff": "young_darkskinned_female_diffuse.jpg",
+   "nor": ""
+  },
+  {
+   "name": "Human.low-poly",
+   "kind": "Eyes",
+   "diff": "brown_eye.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.eyebrow011",
+   "kind": "Eyebrows",
+   "diff": "eyebrow011.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.bob02",
+   "kind": "Hair",
+   "diff": "bob02_diffuse.png",
+   "nor": ""
+  },
+  {
+   "name": "Human.punkduck_halterneck_romper",
+   "kind": "Clothes",
+   "diff": "romper.png",
+   "nor": "romper_normals.png"
+  },
+  {
+   "name": "Human.shoes04",
+   "kind": "Clothes",
+   "diff": "shoes04_diffuse.jpg",
+   "nor": "shoes04_normal.jpg"
+  }
+ ]
+}

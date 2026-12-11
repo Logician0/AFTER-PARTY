@@ -88,7 +88,7 @@
 * 16 variants, each as a zombie (grey green bruised skin, clouded eyes, grimy clothes with ragged blood splatter and drips) and a living guest. Mansion party guests now dance in party clothes; the Quaternius painted outfits are gone.
 * Fixed: MPFB left the skeleton 0.8 m below the body (every animation contorted), and hair was culled on stooped heads.
 * Shots: `docs/screenshots/zombie_roster.png`, `zombie_roster_close.png`.
-* Not in the CC0 set: bikinis and dresses (CC-BY packs, need Owner approval).
+* Bikinis, swimsuit and dresses added from the Owner approved CC-BY packs (D-136); 26 variants in all. Zombie heads lifted so they look ahead instead of at the ground. Attribution in CREDITS.md.
 
 ## Milestone 6i (2026-12-11): zombie roster (D-130), modern wake-up suite (D-132)
 
