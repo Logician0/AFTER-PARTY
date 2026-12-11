@@ -1,0 +1,92 @@
+{
+ "kind": "tree",
+ "size": [
+  10.520868301391602,
+  10.5,
+  6.722244739532471
+ ],
+ "materials": [
+  {
+   "name": "Tree_0Mat",
+   "diff": "palm_coconut_twin_Image_0.jpg",
+   "nor": "palm_coconut_twin_Image_2.png",
+   "mr": "palm_coconut_twin_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "Tree_1Mat",
+   "diff": "palm_coconut_twin_Image_3.jpg",
+   "nor": "palm_coconut_twin_Image_5.png",
+   "mr": "palm_coconut_twin_Image_4_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "Tree_2Mat",
+   "diff": "palm_coconut_twin_Image_6.png",
+   "nor": "palm_coconut_twin_Image_8.png",
+   "mr": "palm_coconut_twin_Image_7_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "Tree_3Mat",
+   "diff": "palm_coconut_twin_Image_9.jpg",
+   "nor": "palm_coconut_twin_Image_11.png",
+   "mr": "palm_coconut_twin_Image_10_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "Tree_4Mat",
+   "diff": "palm_coconut_twin_Image_12.jpg",
+   "nor": "palm_coconut_twin_Image_14.png",
+   "mr": "palm_coconut_twin_Image_13_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 6630,
+ "lod1_tris": 1095
+}

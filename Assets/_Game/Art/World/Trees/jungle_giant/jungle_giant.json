@@ -1,0 +1,156 @@
+{
+ "kind": "tree",
+ "size": [
+  24.411483764648438,
+  26.000001907348633,
+  23.358875274658203
+ ],
+ "materials": [
+  {
+   "name": "cypreschauve_bark_D_COLOR_0_COLOR_0_COLOR_0",
+   "diff": "jungle_giant_Image_0.jpg",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "CypresChauve_mousse_D_COLOR_0_COLOR_0_COLOR_0",
+   "diff": "jungle_giant_Image_1.png",
+   "nor": "jungle_giant_Image_2.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "cypreschauve_needles_D_COLOR_0_COLOR_0_COLOR_0",
+   "diff": "jungle_giant_Image_3.png",
+   "nor": "jungle_giant_Image_4.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "Vine01",
+   "diff": "jungle_giant_Image_5.jpg",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.6000000238418579,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "bald_cypress_03Leaves_4",
+   "diff": "jungle_giant_Image_6.png",
+   "nor": "jungle_giant_Image_7.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.9529340267181396,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "CypresChauve_mousse_D_COLOR_0_COLOR_0_COLOR_0_COLOR_0_COLOR_0",
+   "diff": "jungle_giant_Image_8.png",
+   "nor": "jungle_giant_Image_9.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "bald_cypress_03Leaves_4.001_COLOR_0",
+   "diff": "jungle_giant_Image_10.png",
+   "nor": "jungle_giant_Image_11.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.9529340267181396,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "CypresChauve_mousse_D_COLOR_0_COLOR_0_COLOR_0_COLOR_0.001_COLOR",
+   "diff": "jungle_giant_Image_12.png",
+   "nor": "jungle_giant_Image_13.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "bald_cypress_03Branches_3",
+   "diff": "jungle_giant_Image_14.jpg",
+   "nor": "jungle_giant_Image_15.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 29080,
+ "lod1_tris": 3541
+}

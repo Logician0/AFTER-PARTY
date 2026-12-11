@@ -37,3 +37,6 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-029 | 2026-12-11 | Animal LODs: add decimated LOD1 and LOD2 for the five animal zombies (blender_sketchfab.py). |
 | B-030 | 2026-12-11 | The chimp has no hit or death clip (it topples on death); find or author those clips. |
 | B-031 | 2026-12-11 | Drivable vehicles: the wrecks are static props; the jeep and golf cart could become drivable later. |
+| B-032 | 2026-12-11 | Tree textures are copied per tree variant (Art/World/Trees is 75 MB); share one texture folder per source pack to cut it roughly in half. |
+| B-033 | 2026-12-11 | Done (D-140): grass sprites rendered from Poly Haven scans. |
+| B-034 | 2026-12-11 | Mangroves are still the procedural trees from D-123; replace with a real mangrove model when a free one is found. |

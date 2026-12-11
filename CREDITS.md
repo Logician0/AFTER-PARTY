@@ -12,7 +12,7 @@ Third party assets that require attribution (CC BY). Every external asset, attri
 
 Changes: fitted to MakeHuman bodies, reduced in polygon count, and repainted with dirt and blood for zombie versions.
 
-## Animals and vehicles (Sketchfab, https://sketchfab.com)
+## Animals, vehicles, trees and plants (Sketchfab, https://sketchfab.com)
 
 Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
@@ -32,5 +32,11 @@ Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 * "Helicopter Crashed (T2)" by BimboCattibo90 (https://sketchfab.com/3d-models/helicopter-crashed-t2-c19f1a1ebdeb4ebf877bb9b47f06eb8c), CC BY 4.0.
 * "destroyed Bus 01" by o0ozexo0o (https://sketchfab.com/3d-models/destroyed-bus-01-fdf39ca893a64368af45f82a6b6d68a4), CC BY 4.0.
 * "jeep" by golukumar (https://sketchfab.com/3d-models/jeep-81bfdc1da40647048b2f1da045f8d090), CC BY 4.0.
+* "Coconut Palm" by evolveduk (https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3), CC BY 4.0.
+* "Realistic Palm Tree Low Poly" by hamzaunity3d (Free Models.) (https://sketchfab.com/3d-models/realistic-palm-tree-low-poly-dc894acc16544bc69630e9a5232cf74c), CC BY 4.0.
+* "Realistic Palm Tree 4 Free" by Next Spring (https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f), CC BY 4.0.
+* "Jungle Tree" by kobaltsecond6c7d6150917a4267 (https://sketchfab.com/3d-models/jungle-tree-46f83ec5f6c04abf9d509c1070f67d1e), CC BY 4.0.
+* "Realistic Trees Collection" by Jungle Jim (https://sketchfab.com/3d-models/realistic-trees-collection-fe67c886eebf4bcb988d7c45e69995ad), CC BY 4.0.
+* "Tropical Plants Pack M02P" by MozzarellaARC (https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0), CC BY 4.0.
 
-Changes: reduced in polygon count, rescaled, textures resized, animals repainted as zombies (drained fur, mange, wounds, blood).
+Changes: reduced in polygon count, rescaled, textures resized, trees given a lighter distance version, animals repainted as zombies (drained fur, mange, wounds, blood).

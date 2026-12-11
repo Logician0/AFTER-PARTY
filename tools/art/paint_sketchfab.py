@@ -1,8 +1,8 @@
 """Copies the converted Sketchfab models (D-138) into Assets with game ready textures.
 
 For each SourceArt/Work/sketchfab/<id>/<id>.json written by blender_sketchfab.py:
-* the FBX and manifest go to Assets/_Game/Art/Animals/<id>/ or Assets/_Game/Art/Vehicles/<id>/,
-* base colour maps are resized (2048 max) and saved as JPEG, or PNG when the material is alpha clipped or blended,
+* the FBX and manifest go to Assets/_Game/Art/Animals/<id>/, Vehicles/<id>/ or World/Trees/<id>/,
+* base colour maps are resized (2048 max, trees 1024) and saved as JPEG, or PNG when the material is alpha clipped or blended,
 * glTF metal/roughness maps (G rough, B metal) become URP metallic maps (R metal, A smoothness), 1024 max,
 * normal maps are kept as PNG (1024 max),
 * an animal sold without textures (the boar) gets a painted bristle coat,
@@ -60,7 +60,7 @@ def bristles(path, seed):
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(path, quality=90)
 
 
-def copy(src_dir, name, dst_dir, kind, zombie):
+def copy(src_dir, name, dst_dir, kind, zombie, limit=2048):
     """Writes one texture; returns (file name, zombie file name or None)."""
     if not name:
         return None, None
@@ -80,7 +80,7 @@ def copy(src_dir, name, dst_dir, kind, zombie):
         resized(img.convert("RGB"), 1024).save(os.path.join(dst_dir, dst), optimize=True)
         return dst, None
     alpha = kind == "alpha"
-    img = resized(img.convert("RGBA" if alpha else "RGB"), 2048)
+    img = resized(img.convert("RGBA" if alpha else "RGB"), limit)
     ext = ".png" if alpha else ".jpg"
     dst = stem + ext
     save(img, os.path.join(dst_dir, dst))
@@ -109,7 +109,8 @@ def main():
         aid = os.path.basename(src)
         m = json.load(open(manifest_path))
         animal = m["kind"] == "animal"
-        dst = os.path.join(ART, "Animals" if animal else "Vehicles", aid)
+        tree = m["kind"] == "tree"
+        dst = os.path.join(ART, {"animal": "Animals", "vehicle": "Vehicles", "tree": os.path.join("World", "Trees")}[m["kind"]], aid)
         os.makedirs(dst, exist_ok=True)
         untextured = animal and not any(mat["diff"] for mat in m["materials"])
         for mat in m["materials"]:
@@ -118,10 +119,12 @@ def main():
                 bristles(os.path.join(src, mat["diff"]), zlib.crc32(aid.encode()))
             # Fur cards and whiskers stay clean; the body texture gets the zombie paint.
             zombie = animal and mat["alpha"] == "OPAQUE" and not any(k in mat["name"].lower() for k in ("eye", "cornea", "tongue", "mouth", "armor"))
-            mat["diff"], mat["zdiff"] = copy(src, mat["diff"], dst, "alpha" if mat["alpha"] != "OPAQUE" else "diff", zombie)
+            mat["diff"], mat["zdiff"] = copy(src, mat["diff"], dst, "alpha" if mat["alpha"] != "OPAQUE" else "diff", zombie, 1024 if tree else 2048)
             mat["nor"], _ = copy(src, mat["nor"], dst, "nor", False)
             mat["mr"], _ = copy(src, mat["mr"], dst, "mr", False)
         shutil.copyfile(os.path.join(src, aid + ".fbx"), os.path.join(dst, aid + ".fbx"))
+        if os.path.exists(os.path.join(src, aid + "_lod1.fbx")):  # trees: the distance version
+            shutil.copyfile(os.path.join(src, aid + "_lod1.fbx"), os.path.join(dst, aid + "_lod1.fbx"))
         json.dump(m, open(os.path.join(dst, aid + ".json"), "w"), indent=1)
         print(f"[paint_sketchfab] {aid}: {len(m['materials'])} materials -> {os.path.relpath(dst, ROOT)}")
 

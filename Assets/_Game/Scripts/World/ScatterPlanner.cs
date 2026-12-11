@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Game.World
 {
     /// <summary>Kinds of scattered trees and rocks. The world builder has one or more terrain tree prototypes per kind.</summary>
-    public enum ScatterKind { Palm, CanopyTree, SmallTree, MangroveTree, Boulder, RockFace }
+    public enum ScatterKind { Palm, CanopyTree, SmallTree, MangroveTree, Boulder, RockFace, Understory }
 
     /// <summary>One scattered prop in world space.</summary>
     public struct ScatterInstance
@@ -32,12 +32,12 @@ namespace Game.World
         {
             new (ScatterKind, float)[0],                                                                                       // Ocean
             new[] { (ScatterKind.Palm, 0.06f), (ScatterKind.Boulder, 0.004f) },                                                 // Beach
-            new[] { (ScatterKind.CanopyTree, 0.2f), (ScatterKind.Palm, 0.09f), (ScatterKind.SmallTree, 0.1f), (ScatterKind.Boulder, 0.008f) }, // Jungle
+            new[] { (ScatterKind.CanopyTree, 0.2f), (ScatterKind.Palm, 0.09f), (ScatterKind.SmallTree, 0.1f), (ScatterKind.Understory, 0.3f), (ScatterKind.Boulder, 0.008f) }, // Jungle
             new[] { (ScatterKind.Palm, 0.025f), (ScatterKind.SmallTree, 0.02f), (ScatterKind.Boulder, 0.006f) },               // Grassland
-            new[] { (ScatterKind.CanopyTree, 0.27f), (ScatterKind.SmallTree, 0.1f), (ScatterKind.Palm, 0.02f), (ScatterKind.Boulder, 0.02f), (ScatterKind.RockFace, 0.012f) }, // Highland
+            new[] { (ScatterKind.CanopyTree, 0.27f), (ScatterKind.SmallTree, 0.1f), (ScatterKind.Understory, 0.2f), (ScatterKind.Palm, 0.02f), (ScatterKind.Boulder, 0.02f), (ScatterKind.RockFace, 0.012f) }, // Highland
             new[] { (ScatterKind.Boulder, 0.04f), (ScatterKind.RockFace, 0.03f), (ScatterKind.SmallTree, 0.01f) },             // Peak
             new[] { (ScatterKind.Palm, 0.012f), (ScatterKind.SmallTree, 0.008f) },                                             // Farmland
-            new[] { (ScatterKind.MangroveTree, 0.16f), (ScatterKind.SmallTree, 0.06f), (ScatterKind.Palm, 0.03f) },            // Mangrove
+            new[] { (ScatterKind.MangroveTree, 0.16f), (ScatterKind.SmallTree, 0.06f), (ScatterKind.Understory, 0.06f), (ScatterKind.Palm, 0.03f) },            // Mangrove
         };
 
         public static bool IsRock(ScatterKind kind) => kind == ScatterKind.Boulder || kind == ScatterKind.RockFace;

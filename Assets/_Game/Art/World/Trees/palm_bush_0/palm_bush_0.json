@@ -1,0 +1,44 @@
+{
+ "kind": "tree",
+ "size": [
+  3.3632655143737793,
+  4.5,
+  3.144989490509033
+ ],
+ "materials": [
+  {
+   "name": "MI_MZRa_Palm_B08a",
+   "diff": "palm_bush_0_Image_3.png",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "MI_MZRa_Palm_B08b",
+   "diff": "palm_bush_0_Image_0.jpg",
+   "nor": "palm_bush_0_Image_2.png",
+   "mr": "palm_bush_0_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 4080,
+ "lod1_tris": 551
+}

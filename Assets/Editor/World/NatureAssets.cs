@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 namespace Game.EditorTools.World
 {
     /// <summary>Ground cover painted as terrain detail; index = detail prototype.</summary>
-    public enum DetailKind { Grass, Fern, Calathea, Anthurium, Pebble }
+    public enum DetailKind { Grass, GrassB, GrassShort, GrassTall, Fern, Calathea, Anthurium, Pebble }
 
     /// <summary>The terrain tree prototypes (several per ScatterKind) and detail prototypes the world builder uses.</summary>
     public sealed class NatureSet
@@ -22,9 +22,8 @@ namespace Game.EditorTools.World
     }
 
     /// <summary>
-    /// Island nature props (D-123). Trees are built in code from painted textures: coconut palms (curved banded
-    /// trunk, drooping frond crown), jungle canopy trees (buttressed trunk, branches, leaf clusters) and mangroves
-    /// (stilt roots). Understory trees, rocks and ground cover come from Poly Haven CC0 scans (slimmed by
+    /// Island nature props (D-123). Palms, canopy trees and part of the small trees are CC-BY Sketchfab models
+    /// (D-139); mangroves are built in code from painted textures (stilt roots). Understory trees, rocks and ground cover come from Poly Haven CC0 scans (slimmed by
     /// tools/art/blender_slim_models.py), rescaled into world sized meshes here. Rerun safe: assets are refreshed.
     /// </summary>
     public static class NatureAssets
@@ -37,8 +36,6 @@ namespace Game.EditorTools.World
         public static NatureSet Create()
         {
             Directory.CreateDirectory(k_Folder);
-            Material palmBark = Lit("M_PalmBark", $"{k_Terrain}/palm_tree_bark/palm_tree_bark_diff_2k.jpg", $"{k_Terrain}/palm_tree_bark/palm_tree_bark_nor_gl_2k.jpg", false);
-            Material frond = Lit("M_PalmFrond", $"{k_Nature}/Generated/T_PalmFrond.png", null, true);
             Material jungleBark = Lit("M_JungleBark", $"{k_Nature}/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.jpg", $"{k_Nature}/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.jpg", false);
             Material leaves = Lit("M_JungleLeaves", $"{k_Nature}/Generated/T_JungleLeaves.png", null, true);
 
@@ -53,20 +50,26 @@ namespace Game.EditorTools.World
             }
 
             Kind(ScatterKind.Palm,
-                Tree("Palm_0", Palm(101), new[] { palmBark, frond }, (0.28f, 8f), lod: false),
-                Tree("Palm_1", Palm(202), new[] { palmBark, frond }, (0.28f, 8f), lod: false),
-                Tree("Palm_2", Palm(303), new[] { palmBark, frond }, (0.28f, 8f), lod: false));
+                ImportedTree("palm_0", 0.25f, 9f), ImportedTree("palm_1", 0.25f, 8f), ImportedTree("palm_2", 0.22f, 7f),
+                ImportedTree("palm_3", 0.24f, 7.5f), ImportedTree("palm_4", 0.22f, 7f), ImportedTree("palm_coconut_twin", 0.3f, 8f),
+                ImportedTree("palm_tall", 0.3f, 12f));
             Kind(ScatterKind.CanopyTree,
-                Tree("Canopy_0", Canopy(11, mangrove: false), new[] { jungleBark, leaves }, (0.5f, 10f), lod: false),
-                Tree("Canopy_1", Canopy(22, mangrove: false), new[] { jungleBark, leaves }, (0.5f, 10f), lod: false));
+                ImportedTree("jungle_giant", 1.4f, 14f), ImportedTree("broadleaf_0", 0.55f, 10f),
+                ImportedTree("broadleaf_1", 0.6f, 11f), ImportedTree("broadleaf_2", 0.6f, 11f));
             Material[] pachira = { ScanMaterial("pachira_aquatica_01", "pachira_aquatica_01_bark", false), ScanMaterial("pachira_aquatica_01", "pachira_aquatica_01_leaves", false) };
             Kind(ScatterKind.SmallTree,
                 Tree("SmallTree_0", Scan("pachira_aquatica_01_a", 4.2f), pachira, (0.2f, 4f), lod: true),
                 Tree("SmallTree_1", Scan("pachira_aquatica_01_c", 4.6f), pachira, (0.2f, 4f), lod: true),
-                Tree("SmallTree_2", Scan("pachira_aquatica_01_d", 3.2f), pachira, (0.2f, 4f), lod: true));
+                Tree("SmallTree_2", Scan("pachira_aquatica_01_d", 3.2f), pachira, (0.2f, 4f), lod: true),
+                ImportedTree("broadleaf_3", 0.4f, 7f), ImportedTree("broadleaf_4", 0.35f, 6f),
+                ImportedTree("broadleaf_5", 0.35f, 6f), ImportedTree("bush_0", 0.6f, 2f));
             Kind(ScatterKind.MangroveTree,
                 Tree("Mangrove_0", Canopy(33, mangrove: true), new[] { jungleBark, leaves }, (0.35f, 5f), lod: false),
                 Tree("Mangrove_1", Canopy(44, mangrove: true), new[] { jungleBark, leaves }, (0.35f, 5f), lod: false));
+            Kind(ScatterKind.Understory,
+                ImportedTree("banana_0", 0.15f, 2f), ImportedTree("banana_1", 0.15f, 2f), ImportedTree("palm_bush_0", 0.15f, 2f),
+                ImportedTree("palm_bush_1", 0.15f, 2f), ImportedTree("monstera_0", 0.12f, 1f), ImportedTree("monstera_1", 0.12f, 1f),
+                ImportedTree("fern_big", 0.1f, 0.6f));
             Kind(ScatterKind.Boulder,
                 Tree("Boulder_0", Scan("boulder_01_a", 1.8f), new[] { ScanMaterial("boulder_01", "boulder_01", false) }, null, lod: true),
                 Tree("Boulder_1", Scan("rock_07_a", 9f), new[] { ScanMaterial("rock_07", "rock_07", false) }, null, lod: true));
@@ -75,16 +78,29 @@ namespace Game.EditorTools.World
                 Tree("RockFace_1", Scan("rock_face_02_a", 2.6f), new[] { ScanMaterial("rock_face_02", "rock_face_02", false) }, null, lod: true));
 
             var details = new DetailPrototype[System.Enum.GetValues(typeof(DetailKind)).Length];
-            details[(int)DetailKind.Grass] = new DetailPrototype
+            // Photographed grass clumps (Poly Haven CC0 scans rendered to sprites by tools/art/blender_grass_sprites.py, D-140).
+            DetailPrototype Clump(string sprite, float w0, float w1, float h0, float h1, Color healthy, Color dry, float spread) => new DetailPrototype
             {
-                prototypeTexture = Texture($"{k_Terrain}/Foliage001/T_Grass.png", normal: false, cutout: true, 512),
+                prototypeTexture = Texture($"{k_Terrain}/GrassScan/{sprite}.png", normal: false, cutout: true, 1024),
                 usePrototypeMesh = false,
                 renderMode = DetailRenderMode.Grass,
-                healthyColor = new Color(1f, 1f, 0.78f),
-                dryColor = new Color(1f, 0.93f, 0.66f),
-                minWidth = 0.6f, maxWidth = 1.1f, minHeight = 0.3f, maxHeight = 0.7f, // small and many (D-129)
-                noiseSpread = 0.08f, // broad patches of fresh and dry grass
+                healthyColor = healthy,
+                dryColor = dry,
+                minWidth = w0, maxWidth = w1, minHeight = h0, maxHeight = h1,
+                noiseSpread = spread,
             };
+            // The scans' colour is a pale, sunlit olive; these tints bring it to a living tropical green (fresh)
+            // and a straw tone (dry) under the island's strong sun.
+            var fresh = new Color(0.5f, 0.66f, 0.34f);
+            var dry = new Color(0.68f, 0.64f, 0.4f);
+            // The lawn balances low continuous turf (Grass) with bushier scanned clumps (GrassB) in patches; tall
+            // wild tufts stand in drifts (GrassTall). Turf alone looks like a mown lawn, clumps alone like a crop.
+            var turfFresh = new Color(0.78f, 0.88f, 0.62f);
+            var turfDry = new Color(0.92f, 0.84f, 0.6f);
+            details[(int)DetailKind.Grass] = Clump("T_GrassScan_Turf", 1.1f, 1.7f, 0.2f, 0.34f, turfFresh, turfDry, 0.25f);
+            details[(int)DetailKind.GrassB] = Clump("T_GrassScan_Clump", 0.6f, 1.0f, 0.3f, 0.52f, fresh, dry, 0.3f);
+            details[(int)DetailKind.GrassShort] = Clump("T_GrassScan_Turf2", 0.8f, 1.2f, 0.1f, 0.19f, turfFresh * 0.95f, turfDry, 0.35f);
+            details[(int)DetailKind.GrassTall] = Clump("T_GrassScan_Tall", 0.45f, 0.8f, 0.5f, 0.95f, new Color(0.56f, 0.68f, 0.38f), new Color(0.74f, 0.66f, 0.42f), 0.18f);
             details[(int)DetailKind.Fern] = MeshDetail("Fern", Scan("fern_02_b", 1f), ScanMaterial("fern_02", "fern_02", true), 1.4f, 2.4f);
             details[(int)DetailKind.Calathea] = MeshDetail("Calathea", Scan("calathea_orbifolia_01_a", 1f), ScanMaterial("calathea_orbifolia_01", "calathea_orbifolia_01", true), 1.6f, 2.6f);
             details[(int)DetailKind.Anthurium] = MeshDetail("Anthurium", Scan("anthurium_botany_01_a", 1f), ScanMaterial("anthurium_botany_01", "anthurium_botany_01", true), 1.3f, 2.1f);
@@ -173,62 +189,6 @@ namespace Game.EditorTools.World
         }
 
         static float Range(System.Random r, float a, float b) => a + (float)r.NextDouble() * (b - a);
-
-        /// <summary>Coconut palm: leaning, curving trunk with a swollen base and a crown of drooping fronds.</summary>
-        static Mesh Palm(int seed)
-        {
-            var r = new System.Random(seed);
-            var b = new MeshBuilder(2);
-            float height = Range(r, 8f, 11.5f), lean = Range(r, 0.08f, 0.22f) * height, heading = Range(r, 0f, Mathf.PI * 2f);
-            var leanDir = new Vector3(Mathf.Cos(heading), 0f, Mathf.Sin(heading));
-            var spine = new List<Vector3>();
-            var radii = new List<float>();
-            const int rings = 16;
-            for (int i = 0; i <= rings; i++)
-            {
-                float t = i / (float)rings;
-                spine.Add(new Vector3(0f, -0.5f, 0f) + leanDir * lean * t * t + Vector3.up * (height + 0.5f) * t);
-                radii.Add(Mathf.Lerp(0.22f, 0.14f, t) + 0.14f * Mathf.Pow(1f - t, 6f));
-            }
-            b.Tube(0, spine, radii, 9, 1.1f);
-
-            Vector3 top = spine[rings];
-            int fronds = 14 + r.Next(4);
-            for (int k = 0; k < fronds; k++)
-            {
-                float age = k / (float)(fronds - 1);                  // 0 young (upright) .. 1 old (hanging)
-                float azimuth = k * 2.39996f + Range(r, -0.2f, 0.2f);  // golden angle spiral
-                var dir = new Vector3(Mathf.Cos(azimuth), 0f, Mathf.Sin(azimuth));
-                var across = Vector3.Cross(Vector3.up, dir);
-                float length = Range(r, 3.6f, 4.8f) * Mathf.Lerp(0.75f, 1f, age);
-                float width = length * 0.3f;
-                float pitch = Mathf.Lerp(55f, 10f, age) * Mathf.Deg2Rad, droop = Range(r, 60f, 95f) * Mathf.Deg2Rad;
-                const int segments = 9;
-                Vector3 p = top + dir * 0.15f;
-                int previous = -1;
-                for (int s = 0; s <= segments; s++)
-                {
-                    float u = s / (float)segments;
-                    float angle = pitch - droop * u * u;
-                    Vector3 tangent = dir * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle);
-                    if (s > 0) p += tangent * (length / segments);
-                    Vector3 up = Vector3.Cross(across, tangent).normalized;
-                    if (up.y < 0f) up = -up;
-                    float fold = width * 0.22f * u;                   // leaflets hang down at the sides
-                    Vector3 normal = up * 0.8f + dir * 0.2f;
-                    int left = b.Vertex(p - across * width * 0.5f - up * fold, normal - across * 0.3f, new Vector2(u, 0f));
-                    b.Vertex(p, normal, new Vector2(u, 0.5f));
-                    b.Vertex(p + across * width * 0.5f - up * fold, normal + across * 0.3f, new Vector2(u, 1f));
-                    if (previous >= 0)
-                    {
-                        b.Quad(1, previous, left, left + 1, previous + 1);
-                        b.Quad(1, previous + 1, left + 1, left + 2, previous + 2);
-                    }
-                    previous = left;
-                }
-            }
-            return b.ToMesh("Palm_" + seed);
-        }
 
         /// <summary>Jungle canopy tree (tall trunk, buttress roots, branches with leaf clusters) or mangrove (stilt roots, low broad crown).</summary>
         static Mesh Canopy(int seed, bool mangrove)
@@ -430,6 +390,56 @@ namespace Game.EditorTools.World
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{k_Folder}/P_{name}.prefab");
             Object.DestroyImmediate(go);
             Debug.Log($"[NatureAssets] {name}: {mesh.triangles.Length / 3} tris, {mesh.bounds.size.x:F1} x {mesh.bounds.size.z:F1} m, {mesh.bounds.size.y:F1} m tall");
+            return prefab;
+        }
+
+        const string k_Trees = "Assets/_Game/Art/World/Trees";
+
+        /// <summary>
+        /// Tree from the CC-BY Sketchfab set (D-139, tools/art/blender_sketchfab.py): full model up close, the
+        /// lighter far copy (half the leaf clusters, enlarged) from 22% screen height, culled at 1.2%.
+        /// Capsule collider round the trunk.
+        /// </summary>
+        static GameObject ImportedTree(string id, float trunkRadius, float trunkHeight)
+        {
+            string folder = $"{k_Trees}/{id}";
+            ImportedModels.Manifest manifest = ImportedModels.Read(folder, id);
+            var root = new GameObject("Tree_" + id);
+            var renderers = new List<Renderer>();
+            foreach (string file in new[] { id, id + "_lod1" })
+            {
+                string path = $"{folder}/{file}.fbx";
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                if (importer == null) throw new FileNotFoundException("[NatureAssets] Missing " + path + " (run tools/art/paint_sketchfab.py)");
+                if (importer.materialImportMode != ModelImporterMaterialImportMode.ImportViaMaterialDescription || importer.animationType != ModelImporterAnimationType.None)
+                {
+                    importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+                    importer.animationType = ModelImporterAnimationType.None;
+                    importer.importAnimation = false;
+                    importer.SaveAndReimport();
+                }
+                var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>();
+                var part = new GameObject(file, typeof(MeshFilter), typeof(MeshRenderer));
+                part.transform.SetParent(root.transform, false);
+                part.transform.localRotation = source.transform.rotation;
+                part.transform.localScale = source.transform.lossyScale;
+                part.GetComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+                var renderer = part.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = source.sharedMaterials.Select(m =>
+                    ImportedModels.Build(folder, id, ImportedModels.Find(manifest, m != null ? m.name : ""), false)).ToArray();
+                renderer.shadowCastingMode = ShadowCastingMode.On;
+                renderers.Add(renderer);
+            }
+            var collider = root.AddComponent<CapsuleCollider>();
+            collider.radius = trunkRadius;
+            collider.height = trunkHeight;
+            collider.center = new Vector3(0f, trunkHeight * 0.5f, 0f);
+            var group = root.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.22f, new[] { renderers[0] }), new LOD(0.012f, new[] { renderers[1] }) });
+            group.RecalculateBounds();
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{k_Folder}/P_Tree_{id}.prefab");
+            Object.DestroyImmediate(root);
+            Debug.Log($"[NatureAssets] {id}: {manifest.tris} tris near, far copy for distance, {manifest.size[1]:F1} m tall");
             return prefab;
         }
 

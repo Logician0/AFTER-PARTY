@@ -1,0 +1,44 @@
+{
+ "kind": "tree",
+ "size": [
+  3.1541285514831543,
+  3.000000238418579,
+  2.8269879817962646
+ ],
+ "materials": [
+  {
+   "name": "MI_MZRa_Banana_B09a",
+   "diff": "banana_1_Image_4.png",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "MI_MZRa_Banana_B09b",
+   "diff": "banana_1_Image_5.jpg",
+   "nor": "banana_1_Image_6.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 1144,
+ "lod1_tris": 113
+}

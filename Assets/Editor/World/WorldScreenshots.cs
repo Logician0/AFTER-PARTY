@@ -66,6 +66,40 @@ namespace Game.EditorTools.World
             Shot("island_beach_view", Eye(plan, beach), Quaternion.Euler(4f, 110f, 0f), 75f);
             Shot("island_lagoon_aerial", beach + new Vector3(-40f, 70f, -150f), Quaternion.Euler(26f, 15f, 0f), 70f);
 
+            // The sea from the shore, and from under it looking back at the beach (D-140; the fog is what
+            // UnderwaterView switches on in play).
+            Shot("island_sea_view", Eye(plan, beach), Quaternion.Euler(3f, 180f, 0f), 70f);
+            Vector3 under = new Vector3(beach.x, -1.6f, beach.z - 30f);
+            bool fog = RenderSettings.fog;
+            FogMode mode = RenderSettings.fogMode;
+            Color colour = RenderSettings.fogColor;
+            float density = RenderSettings.fogDensity;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = UnderwaterView.FogColour;
+            RenderSettings.fogDensity = UnderwaterView.FogDensity;
+            Shot("island_underwater_view", under, Quaternion.Euler(-12f, 0f, 0f), 75f);
+            RenderSettings.fog = fog;
+            RenderSettings.fogMode = mode;
+            RenderSettings.fogColor = colour;
+            RenderSettings.fogDensity = density;
+
+            // A meadow at eye height: the first open grassland cell found west to east, away from roads.
+            Vector3 meadow = Vector3.zero;
+            for (float z = 600f; z < WorldGrid.k_SizeZ - 600f && meadow == Vector3.zero; z += 40f)
+            for (float x = 600f; x < WorldGrid.k_SizeX - 600f; x += 40f)
+            {
+                float h = plan.Map.Sample(x, z);
+                if (h > 8f && plan.Generator.BiomeAt(x, z, h) == Biome.Grassland && plan.RoadMask.Sample(x, z) == 0f
+                    && ScatterPlanner.Slope(plan.Map, x, z) < 8f && !plan.TryGetPad(x, z, 30f, out _))
+                {
+                    meadow = new Vector3(x, h, z);
+                    break;
+                }
+            }
+            LoadAround(meadow);
+            Shot("island_meadow_view", Eye(plan, meadow), Quaternion.Euler(6f, 60f, 0f), 70f);
+
             // The mansion's cliffs from the sea to the west.
             Vector3 mansion = plan.MansionSite;
             LoadAround(mansion);

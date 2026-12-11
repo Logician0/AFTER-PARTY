@@ -1,0 +1,44 @@
+{
+ "kind": "tree",
+ "size": [
+  6.674800395965576,
+  15.0,
+  6.210265636444092
+ ],
+ "materials": [
+  {
+   "name": "Palm_4_Leaf",
+   "diff": "palm_tall_Image_1.png",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.6000000238418579,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "Plam_4_Trunk",
+   "diff": "palm_tall_Image_0.jpg",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.6000000238418579,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 8096,
+ "lod1_tris": 910
+}

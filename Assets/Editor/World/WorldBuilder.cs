@@ -295,27 +295,41 @@ namespace Game.EditorTools.World
             {
                 float x = origin.x + (i + 0.5f) * cell, z = origin.z + (j + 0.5f) * cell;
                 float h = map.Sample(x, z);
-                if (h < 2.6f || plan.RoadMask.Sample(x, z) > 0.03f || plan.WetMask.Sample(x, z) > 0.05f || plan.TryGetPad(x, z, 3f, out _)) continue;
+                if (h < 1.8f || plan.TryGetPad(x, z, 0.5f, out _)) continue;
                 float slope = ScatterPlanner.Slope(map, x, z);
-                if (slope > 36f) continue;
                 Biome biome = plan.Generator.BiomeAt(x, z, h);
-                float patch = Mathf.PerlinNoise(x * 0.03f + 5.3f, z * 0.03f + 9.1f);
                 int gx = Mathf.FloorToInt(x / cell), gz = Mathf.FloorToInt(z / cell);
                 float roll = Hash01(gx, gz, 1), pick = Hash01(gx, gz, 2);
-                // Tufts per 1 m cell (D-129, at most 16): dense small tufts, clumped by noise, thinning toward roads.
-                float clump = Mathf.PerlinNoise(x * 0.11f + 1.7f, z * 0.11f + 3.9f);
-                float density;
-                switch (biome)
+                // Edges fade over metres with a ragged, noisy line instead of stopping dead (Owner, D-139): road
+                // shoulders, pads, river banks, steep ground and the beach each give a 0..1 factor.
+                float jitter = (Mathf.PerlinNoise(x * 0.35f + 11.3f, z * 0.35f + 2.9f) - 0.5f) * 0.5f;
+                float edge = (1f - Smooth(0.02f, 0.5f, plan.RoadMask.Sample(x, z) + jitter * 0.4f))
+                             * (1f - Smooth(0.02f, 0.45f, plan.WetMask.Sample(x, z) + jitter * 0.3f))
+                             * (1f - Smooth(30f, 42f, slope + jitter * 10f))
+                             * Smooth(2.2f, 4.2f, h + jitter * 1.2f)
+                             * (plan.TryGetPad(x, z, 2.5f, out _) ? 0.15f : plan.TryGetPad(x, z, 6f, out _) ? 0.55f : 1f);
+                if (edge <= 0.01f) continue;
+                // Biomes blend: the density is averaged over the cell and four points 7 m away.
+                float density = 0f;
+                for (int s = 0; s < 5; s++)
                 {
-                    case Biome.Beach: density = Smooth(0.5f, 0.75f, patch) * 6f; break;
-                    case Biome.Grassland: density = 13f + 4f * patch; break;
-                    case Biome.Farmland: density = FarmField(x, z) > 0.1f ? 0f : 11f + 4f * patch; break;
-                    case Biome.Peak: density = Smooth(0.4f, 0.65f, patch) * 9f; break;
-                    case Biome.Mangrove: density = Smooth(0.4f, 0.6f, patch) * 6f; break;
-                    default: density = 5f + Smooth(0.4f, 0.7f, patch) * 10f; break; // jungle and highland clearings
+                    float sx = x + (s == 1 ? 7f : s == 2 ? -7f : 0f), sz = z + (s == 3 ? 7f : s == 4 ? -7f : 0f);
+                    float sh = s == 0 ? h : map.Sample(sx, sz);
+                    density += GrassDensity(s == 0 ? biome : plan.Generator.BiomeAt(sx, sz, sh), sx, sz);
                 }
-                density *= (0.8f + 0.4f * clump) * (1f - plan.RoadMask.Sample(x, z) / 0.03f) * Smooth(2.6f, 3.4f, h);
-                layers[(int)DetailKind.Grass][j, i] = Mathf.Clamp(Mathf.RoundToInt(density), 0, 16);
+                float clump = Mathf.PerlinNoise(x * 0.11f + 1.7f, z * 0.11f + 3.9f);
+                density *= 0.2f * (0.75f + 0.5f * clump) * edge;
+                // Full grass inside, thinning into a short dry fringe toward the edge.
+                float fringe = 1f - Smooth(0.35f, 0.8f, edge);
+                // The main grass splits between two clump shapes in patches; wild tall tufts stand in drifts.
+                float inner = density * (1f - fringe);
+                float mix = Mathf.PerlinNoise(x * 0.07f + 3.1f, z * 0.07f + 7.7f);
+                float tall = Smooth(0.62f, 0.85f, Mathf.PerlinNoise(x * 0.045f + 8.2f, z * 0.045f + 1.4f)) * 0.25f;
+                layers[(int)DetailKind.Grass][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * mix * (1f - tall)), 0, 16);
+                layers[(int)DetailKind.GrassB][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * (1f - mix) * (1f - tall)), 0, 16);
+                layers[(int)DetailKind.GrassTall][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * tall + (roll > 0.992f ? 1f : 0f)), 0, 16);
+                layers[(int)DetailKind.GrassShort][j, i] = Mathf.Clamp(Mathf.RoundToInt(density * fringe * 0.8f + (roll < 0.25f * edge ? 1f : 0f)), 0, 16);
+                if (edge < 0.4f) continue; // no plants or pebbles in the fringe
                 bool forest = biome == Biome.Jungle || biome == Biome.Highland || biome == Biome.Mangrove;
                 if (forest && roll < (biome == Biome.Mangrove ? 0.05f : 0.11f))
                 {
@@ -331,8 +345,58 @@ namespace Game.EditorTools.World
                     layers[(int)DetailKind.Fern][j, i] = 1;
                 }
             }
+            TreeBases(plan, tile, layers, cell, origin);
             for (int k = 0; k < kinds; k++) data.SetDetailLayer(0, 0, k, layers[k]);
 
+        }
+
+        /// <summary>
+        /// Hides where trunks meet the ground (Owner, D-140): a ring of dense grass round every tree and plant, thickest
+        /// at the trunk and thinning outward over a ragged edge, with ferns at the foot of the big jungle trees.
+        /// </summary>
+        static void TreeBases(WorldPlan plan, Vector2Int tile, int[][,] layers, float cell, Vector3 origin)
+        {
+            int res = layers[0].GetLength(0);
+            foreach (ScatterInstance s in ScatterPlanner.ForTile(plan, tile))
+            {
+                float radius = s.Kind switch
+                {
+                    ScatterKind.CanopyTree => 3.5f, ScatterKind.Palm => 2.2f, ScatterKind.SmallTree => 2f,
+                    ScatterKind.Understory => 1.4f, _ => 0f, // rocks bed in on their own; mangroves stand in mud
+                } * s.Scale;
+                if (radius <= 0f) continue;
+                int ci = Mathf.FloorToInt((s.Position.x - origin.x) / cell), cj = Mathf.FloorToInt((s.Position.z - origin.z) / cell);
+                int reach = Mathf.CeilToInt(radius / cell);
+                for (int j = Mathf.Max(0, cj - reach); j <= Mathf.Min(res - 1, cj + reach); j++)
+                for (int i = Mathf.Max(0, ci - reach); i <= Mathf.Min(res - 1, ci + reach); i++)
+                {
+                    float x = origin.x + (i + 0.5f) * cell, z = origin.z + (j + 0.5f) * cell;
+                    float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.Position.x, s.Position.z));
+                    float ragged = radius * (0.75f + 0.5f * Hash01(Mathf.FloorToInt(x / cell), Mathf.FloorToInt(z / cell), 5));
+                    if (d > ragged) continue;
+                    int want = Mathf.RoundToInt(Mathf.Lerp(12f, 5f, d / ragged));
+                    if (want > layers[(int)DetailKind.Grass][j, i]) layers[(int)DetailKind.Grass][j, i] = want;
+                    if (d < 1.2f) layers[(int)DetailKind.GrassTall][j, i] = Mathf.Max(layers[(int)DetailKind.GrassTall][j, i], 1); // a few tall tufts hug the trunk
+                    layers[(int)DetailKind.GrassShort][j, i] = Mathf.Max(layers[(int)DetailKind.GrassShort][j, i], d < 1.2f ? 3 : 1);
+                    if (s.Kind == ScatterKind.CanopyTree && d > 1.2f && Hash01(i + tile.x * res, j + tile.y * res, 6) < 0.2f)
+                        layers[(int)DetailKind.Fern][j, i] = 1;
+                }
+            }
+        }
+
+        /// <summary>Grass tufts per 1 m cell for a biome before edges (D-129: at most 16 per cell).</summary>
+        static float GrassDensity(Biome biome, float x, float z)
+        {
+            float patch = Mathf.PerlinNoise(x * 0.03f + 5.3f, z * 0.03f + 9.1f);
+            switch (biome)
+            {
+                case Biome.Beach: return Smooth(0.5f, 0.75f, patch) * 5f;
+                case Biome.Grassland: return 12f + 4f * patch;
+                case Biome.Farmland: return FarmField(x, z) > 0.1f ? 1.5f : 10f + 4f * patch;
+                case Biome.Peak: return Smooth(0.4f, 0.65f, patch) * 8f;
+                case Biome.Mangrove: return Smooth(0.4f, 0.6f, patch) * 5f;
+                default: return 4f + Smooth(0.4f, 0.7f, patch) * 9f; // jungle and highland clearings
+            }
         }
 
         /// <summary>FNV-1a of a string (string.GetHashCode differs between runtimes and runs).</summary>
@@ -596,59 +660,97 @@ namespace Game.EditorTools.World
             AssetDatabase.CreateAsset(colours, texturePath);
             Material water = WaterMaterial($"{k_WaterFolder}/M_Ocean.mat", colours, Color.white, ripples, WorldGrid.k_SizeX / 9f);
 
-            // A 16 by 16 grid reaching 15 km past the map; UVs map the playable area to the colour map (clamped beyond).
-            const float margin = 15000f;
-            const int n = 17;
-            var vertices = new Vector3[n * n];
-            var uvs = new Vector2[n * n];
-            for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++)
+            // Near the island: one 400 m patch mesh on an 8 m grid (enough vertices for the swell) repeated over the map
+            // and a 600 m margin; beyond it a coarse frame reaching 15 km out. The shader takes the colour map position
+            // from world space, so every patch shares one mesh.
+            const float patch = 400f, step = 8f, margin = 600f;
+            Mesh patchMesh = Grid("OceanPatch", Lines(0f, patch, step), Lines(0f, patch, step), null);
+            float x0 = -margin, z0 = -margin, x1 = WorldGrid.k_SizeX + margin, z1 = WorldGrid.k_SizeZ + margin;
+            int px = Mathf.CeilToInt((x1 - x0) / patch), pz = Mathf.CeilToInt((z1 - z0) / patch);
+            x1 = x0 + px * patch; z1 = z0 + pz * patch;
+            var far = new List<float> { -15000f, -7000f, -3000f, -1500f };
+            List<float> xs = new List<float>(far) { x0, x1, x1 + 1500f, x1 + 3000f, x1 + 7000f, x1 + 15000f };
+            List<float> zs = new List<float>(far) { z0, z1, z1 + 1500f, z1 + 3000f, z1 + 7000f, z1 + 15000f };
+            Mesh frame = Grid("OceanFar", xs, zs, new Rect(x0, z0, x1 - x0, z1 - z0));
+
+            var ocean = new GameObject("Ocean").transform;
+            void Part(string name, Mesh mesh, Vector3 position)
             {
-                float x = Mathf.Lerp(-margin, WorldGrid.k_SizeX + margin, i / (n - 1f)), z = Mathf.Lerp(-margin, WorldGrid.k_SizeZ + margin, j / (n - 1f));
-                vertices[j * n + i] = new Vector3(x, WorldGrid.k_SeaLevel, z);
-                uvs[j * n + i] = new Vector2(x / WorldGrid.k_SizeX, z / WorldGrid.k_SizeZ);
+                var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(ocean, false);
+                go.transform.position = position;
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.GetComponent<MeshRenderer>();
+                r.sharedMaterial = water;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = true;
             }
-            var triangles = new int[(n - 1) * (n - 1) * 6];
-            for (int j = 0, t = 0; j < n - 1; j++)
-            for (int i = 0; i < n - 1; i++)
-            {
-                int v = j * n + i;
-                triangles[t++] = v; triangles[t++] = v + n; triangles[t++] = v + 1;
-                triangles[t++] = v + 1; triangles[t++] = v + n; triangles[t++] = v + n + 1;
-            }
-            var mesh = new Mesh { name = "Ocean", vertices = vertices, uv = uvs, triangles = triangles };
-            mesh.RecalculateNormals();
-            mesh.RecalculateTangents();
-            mesh.RecalculateBounds();
-            string meshPath = $"{k_WaterFolder}/Ocean.asset";
-            AssetDatabase.DeleteAsset(meshPath);
-            AssetDatabase.CreateAsset(mesh, meshPath);
-            var ocean = new GameObject("Ocean", typeof(MeshFilter), typeof(MeshRenderer));
-            ocean.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = ocean.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = water;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            Part("Far", frame, Vector3.zero);
+            for (int j = 0; j < pz; j++)
+            for (int i = 0; i < px; i++)
+                Part($"Patch_{i}_{j}", patchMesh, new Vector3(x0 + i * patch, 0f, z0 + j * patch));
         }
 
-        /// <summary>Transparent, glossy URP Lit water with ripple normals as a detail map (its own tiling: repeats across the UV range).</summary>
+        static List<float> Lines(float from, float to, float step)
+        {
+            var lines = new List<float>();
+            for (float v = from; v < to + step * 0.5f; v += step) lines.Add(v);
+            return lines;
+        }
+
+        /// <summary>Flat grid mesh at sea level on the given lines, leaving out cells inside hole; saved as an asset.</summary>
+        static Mesh Grid(string name, List<float> xs, List<float> zs, Rect? hole)
+        {
+            int nx = xs.Count, nz = zs.Count;
+            var vertices = new Vector3[nx * nz];
+            for (int j = 0; j < nz; j++)
+            for (int i = 0; i < nx; i++)
+                vertices[j * nx + i] = new Vector3(xs[i], WorldGrid.k_SeaLevel, zs[j]);
+            var triangles = new List<int>();
+            for (int j = 0; j < nz - 1; j++)
+            for (int i = 0; i < nx - 1; i++)
+            {
+                if (hole.HasValue && hole.Value.Contains(new Vector2((xs[i] + xs[i + 1]) * 0.5f, (zs[j] + zs[j + 1]) * 0.5f))) continue;
+                int v = j * nx + i;
+                triangles.AddRange(new[] { v, v + nx, v + 1, v + 1, v + nx, v + nx + 1 });
+            }
+            var mesh = new Mesh { name = name, vertices = vertices, triangles = triangles.ToArray() };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            Bounds bounds = mesh.bounds;
+            bounds.Expand(new Vector3(0f, 4f, 0f)); // the swell moves vertices up and down
+            mesh.bounds = bounds;
+            string meshPath = $"{k_WaterFolder}/{name}.asset";
+            AssetDatabase.DeleteAsset(meshPath);
+            AssetDatabase.CreateAsset(mesh, meshPath);
+            return mesh;
+        }
+
+        /// <summary>
+        /// Water on the Game/Water shader (D-140): swell, two ripple layers drifting in different directions, Fresnel
+        /// reflection, sun glint, shore foam, a visible underside. Rivers get no swell (the colour map is the sea's).
+        /// </summary>
         static Material WaterMaterial(string path, Texture2D colour, Color tint, Texture2D ripples, float rippleRepeats)
         {
-            Material material = LoadOrCreateMaterial(path, tint, colour, 0.93f);
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_ZWrite", 0f);
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader shader = Shader.Find("Game/Water");
+            if (material == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
+            bool sea = colour != null;
+            material.SetTexture("_BaseMap", sea ? colour : EditorTextures.White());
+            material.SetColor("_BaseColor", tint);
+            material.SetTexture("_Ripples", ripples);
+            material.SetFloat("_RippleTiling", rippleRepeats);
+            material.SetFloat("_RippleStrength", sea ? 0.55f : 0.4f);
+            material.SetFloat("_SwellHeight", sea ? 0.32f : 0f);
+            material.SetFloat("_Foam", sea ? 1f : 0f);
+            material.SetVector("_MapSize", sea ? new Vector4(WorldGrid.k_SizeX, WorldGrid.k_SizeZ, 0f, 0f) : Vector4.zero);
             material.renderQueue = (int)RenderQueue.Transparent;
-            material.SetTexture("_DetailNormalMap", ripples);
-            material.SetFloat("_DetailNormalMapScale", 0.45f);
-            material.SetTextureScale("_DetailAlbedoMap", new Vector2(rippleRepeats, rippleRepeats * (colour != null ? WorldGrid.k_SizeZ / WorldGrid.k_SizeX : 1f)));
-            material.EnableKeyword("_DETAIL_MULX2");
-            material.SetFloat("_EnvironmentReflections", 1f);
             EditorUtility.SetDirty(material);
             return material;
         }

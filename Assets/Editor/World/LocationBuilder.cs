@@ -15,7 +15,7 @@ namespace Game.EditorTools.World
     public static class LocationBuilder
     {
         const string k_MeshFolder = "Assets/_Game/Data/World/Buildings";
-        const string k_PalmPrefab = "Assets/_Game/Art/World/Generated/P_Palm_{0}.prefab";
+        const string k_PalmPrefab = "Assets/_Game/Art/World/Generated/P_Tree_palm_{0}.prefab"; // D-139 imported palms
 
         static WorldPlan s_Plan;
         static Location s_Location;
@@ -114,7 +114,7 @@ namespace Game.EditorTools.World
         {
             foreach (Vector3 p in points)
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(string.Format(k_PalmPrefab, s_Random.Next(3)));
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(string.Format(k_PalmPrefab, s_Random.Next(5)));
                 if (prefab == null) return;
                 var palm = (GameObject)PrefabUtility.InstantiatePrefab(prefab, s_Root);
                 palm.transform.localPosition = p;

@@ -1,0 +1,44 @@
+{
+ "kind": "tree",
+ "size": [
+  5.0255584716796875,
+  3.1999998092651367,
+  4.779790878295898
+ ],
+ "materials": [
+  {
+   "name": "material_0",
+   "diff": "bush_0_Image_10.jpg",
+   "nor": "bush_0_Image_11.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.9159103631973267,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "leaves.006",
+   "diff": "bush_0_Image_9.png",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.9159103631973267,
+   "alpha": "CLIP",
+   "zdiff": null
+  }
+ ],
+ "tris": 6000,
+ "lod1_tris": 949
+}

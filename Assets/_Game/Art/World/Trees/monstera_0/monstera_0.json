@@ -1,0 +1,44 @@
+{
+ "kind": "tree",
+ "size": [
+  2.943678379058838,
+  2.5999999046325684,
+  2.878157377243042
+ ],
+ "materials": [
+  {
+   "name": "MI_MZRa_Monstera_B07a1",
+   "diff": "monstera_0_Image_13.png",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "MI_MZRa_Monstera_B07b",
+   "diff": "monstera_0_Image_10.jpg",
+   "nor": "monstera_0_Image_12.png",
+   "mr": "monstera_0_Image_11_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 3872,
+ "lod1_tris": 642
+}

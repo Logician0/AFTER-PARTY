@@ -6,6 +6,9 @@ importer (globalScale) so bone animation stays intact, and "ground" lifts the fe
 Vehicles: removes scene junk (shadow planes, figures), splits packs holding two cars, scales by the main body's
 length, centres on the ground with the front facing -Y (Unity +Z), decimates over budget.
 
+Trees: picks one tree out of a pack by object name, bakes and joins it, scales it to a height, puts the trunk
+base on the origin (sunk 0.15 m so it never floats on a slope) and decimates only the branches (leaf cards keep
+their shape); leaf materials become alpha clipped.
 Every material is written as {name, diff, nor, mr, color, metal, rough, alpha} with its textures saved beside
 the FBX; tools/art/paint_sketchfab.py converts and copies them into Assets.
 
@@ -55,13 +58,40 @@ VEHICLES = {
 }
 VEHICLE_BUDGET = 30000
 
+# id: file, height (m), object name filters (any match keeps the object), triangle budget
+TREES = {
+    "palm_coconut_twin": dict(file="coconut_palm", height=10.5),
+    "palm_0": dict(file="palm_lowpoly", height=12.5, keep=("Hamza_002",)),
+    "palm_1": dict(file="palm_lowpoly", height=10.0, keep=("Hamza_003",)),
+    "palm_2": dict(file="palm_lowpoly", height=8.5, keep=("Hamza_004",)),
+    "palm_3": dict(file="palm_lowpoly", height=9.5, keep=("Hamza_005",)),
+    "palm_4": dict(file="palm_lowpoly", height=9.0, keep=("Hamza_006",)),
+    "jungle_giant": dict(file="jungle_tree", height=26.0, budget=24000),
+    "broadleaf_0": dict(file="tree_collection", height=16.0, keep=("EZTree0.Large_",)),
+    "broadleaf_1": dict(file="tree_collection", height=19.0, keep=("EZTree1.Large001",)),
+    "broadleaf_2": dict(file="tree_collection", height=18.0, keep=("EZTree1.Large009",)),
+    "broadleaf_3": dict(file="tree_collection", height=11.0, keep=("EZTree0.Medium010",)),
+    "broadleaf_4": dict(file="tree_collection", height=9.0, keep=("EZTree0.Medium011",)),
+    "broadleaf_5": dict(file="tree_collection", height=10.0, keep=("EZTree1.Medium002",)),
+    "bush_0": dict(file="tree_collection", height=3.2, keep=("EZTree1.Bush006",), budget=6000),
+    "palm_tall": dict(file="palm_tall", height=15.0, budget=9000),
+    "banana_0": dict(file="plants_pack", height=3.2, keep=("Banana_B091",)),
+    "banana_1": dict(file="plants_pack", height=3.0, keep=("Banana_B092",)),
+    "palm_bush_0": dict(file="plants_pack", height=4.5, keep=("Palm_B081",)),
+    "palm_bush_1": dict(file="plants_pack", height=5.5, keep=("Palm_B082",)),
+    "monstera_0": dict(file="plants_pack", height=2.6, keep=("Monstera_B072",)),
+    "monstera_1": dict(file="plants_pack", height=2.2, keep=("Monstera_B071",)),
+    "fern_big": dict(file="plants_pack", height=1.5, keep=("SM_MZRa_Fern_B052_",)),
+}
+TREE_BUDGET = 16000
+
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
 def load(name):
-    path = next(os.path.join(SRC, d, name + ".glb") for d in ("animals", "vehicles") if os.path.exists(os.path.join(SRC, d, name + ".glb")))
+    path = next(os.path.join(SRC, d, name + ".glb") for d in ("animals", "vehicles", "trees") if os.path.exists(os.path.join(SRC, d, name + ".glb")))
     bpy.ops.import_scene.gltf(filepath=path)
     for o in list(bpy.data.objects):  # the importer's bone shape helper
         if o.type == "MESH" and o.name.startswith("Icosphere") and not o.data.materials:
@@ -155,6 +185,13 @@ def describe_materials(objs, folder, prefix):
                 elif a.default_value < 0.99:
                     entry["alpha"] = "BLEND"
                     entry["color"][3] = a.default_value
+            elif m.use_nodes:  # unlit glTF material: the image feeds an emission shader, its alpha the cut-out
+                tex = next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), None)
+                if tex:
+                    entry["diff"] = save_image(tex.image, folder, prefix)
+                    entry["rough"] = 0.8
+                    if tex.outputs["Alpha"].is_linked:
+                        entry["alpha"] = "CLIP"
             name = m.name.lower()
             if "glass" in name or "window" in name:
                 entry["alpha"] = "BLEND"
@@ -286,6 +323,115 @@ def build_vehicle(vid, cfg):
     print(f"[sketchfab] {vid}: {size.x:.2f} x {size.y:.2f} x {size.z:.2f} m, {manifest['tris']} tris, {len(materials)} materials")
 
 
+# ── Trees ─────────────────────────────────────────────────────────────────────
+def is_foliage(o):
+    return any(m and m.use_nodes and any(n.type == "BSDF_PRINCIPLED" and n.inputs["Alpha"].is_linked for n in m.node_tree.nodes)
+               for m in o.data.materials)
+
+
+def far_copy(obj, tid):
+    """Distance version: every other leaf card cluster (islands of connected faces) scaled up 1.35 about its own
+    centre so the crown keeps its mass, wood decimated to a fifth. Seeded by the tree id."""
+    import bmesh
+    import random
+    rng = random.Random(tid)
+    lod = obj.copy()
+    lod.data = obj.data.copy()
+    lod.name = tid + "_lod1"
+    bpy.context.collection.objects.link(lod)
+    foliage = {i for i, m in enumerate(lod.data.materials) if m and m.use_nodes and any(
+        (n.type == "BSDF_PRINCIPLED" and n.inputs["Alpha"].is_linked) or (n.type == "TEX_IMAGE" and n.outputs["Alpha"].is_linked)
+        for n in m.node_tree.nodes)}
+    bm = bmesh.new()
+    bm.from_mesh(lod.data)
+    bm.faces.ensure_lookup_table()
+    seen, drop = set(), []
+    for f in bm.faces:
+        if f.index in seen or f.material_index not in foliage:
+            continue
+        island, stack = [], [f]
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            island.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen and h.material_index in foliage:
+                        seen.add(h.index)
+                        stack.append(h)
+        if len(foliage) and rng.random() < 0.5:
+            drop.extend(island)
+        else:
+            verts = {v for g in island for v in g.verts}
+            c = sum((v.co for v in verts), Vector()) / len(verts)
+            for v in verts:
+                v.co = c + (v.co - c) * 1.35
+    bmesh.ops.delete(bm, geom=list(set(drop)), context="FACES")
+    bm.to_mesh(lod.data)
+    bm.free()
+    wood = sum(1 for p in lod.data.polygons if p.material_index not in foliage)
+    if wood > 300:
+        mod = lod.modifiers.new("decimate", "DECIMATE")
+        mod.ratio = 0.2
+        mod.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = lod
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    return lod
+
+
+def build_tree(tid, cfg):
+    reset()
+    load(cfg["file"])
+    folder = os.path.join(OUT, tid)
+    os.makedirs(folder, exist_ok=True)
+    keep = cfg.get("keep")
+    for o in meshes():
+        if keep and not any(k in o.name for k in keep):
+            bpy.data.objects.remove(o)
+    objs = meshes()
+    for o in objs:
+        o.data = o.data.copy()
+        o.data.transform(o.matrix_world)
+        o.parent = None
+        o.matrix_world = Matrix.Identity(4)
+    for o in [o for o in bpy.data.objects if o.type != "MESH"]:
+        bpy.data.objects.remove(o)
+    # Branches carry the budget left after the leaf cards.
+    budget = cfg.get("budget", TREE_BUDGET)
+    wood = [o for o in objs if not is_foliage(o)]
+    spare = max(budget - sum(tris(o) for o in objs if is_foliage(o)), budget // 4)
+    for o in wood:
+        decimate(o, max(200, spare * tris(o) // max(1, sum(tris(w) for w in wood))))
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    obj = bpy.context.view_layer.objects.active
+    obj.name = tid
+    lo, hi = world_bounds([obj])
+    scale = cfg["height"] / (hi.z - lo.z)
+    obj.data.transform(Matrix.Scale(scale, 4))
+    lo, hi = world_bounds([obj])
+    base = [v.co for v in obj.data.vertices if v.co.z < lo.z + 0.04 * (hi.z - lo.z)]
+    centre = sum(base, Vector()) / max(1, len(base))
+    obj.data.transform(Matrix.Translation(Vector((-centre.x, -centre.y, -lo.z - 0.15))))
+    materials = describe_materials([obj], folder, tid)
+    for m in materials:
+        if m["alpha"] != "OPAQUE":
+            m["alpha"] = "CLIP"
+    export(folder, tid, [obj], False)
+    lo, hi = world_bounds([obj])
+    size = hi - lo
+    full = tris(obj)
+    lod1 = far_copy(obj, tid)
+    export(folder, tid + "_lod1", [lod1], False)
+    manifest = dict(kind="tree", size=[size.x, size.z, size.y], materials=materials, tris=full, lod1_tris=tris(lod1))
+    json.dump(manifest, open(os.path.join(folder, tid + ".json"), "w"), indent=1)
+    print(f"[sketchfab] {tid}: {size.x:.1f} x {size.y:.1f} x {size.z:.1f} m, {manifest['tris']} tris, {len(materials)} materials")
+
+
 def main():
     for aid, cfg in ANIMALS.items():
         if not ONLY or aid in ONLY:
@@ -293,6 +439,9 @@ def main():
     for vid, cfg in VEHICLES.items():
         if (not ONLY or vid in ONLY) and os.path.exists(os.path.join(SRC, "vehicles", cfg["file"] + ".glb")):
             build_vehicle(vid, cfg)
+    for tid, cfg in TREES.items():
+        if (not ONLY or tid in ONLY) and os.path.exists(os.path.join(SRC, "trees", cfg["file"] + ".glb")):
+            build_tree(tid, cfg)
 
 
 main()

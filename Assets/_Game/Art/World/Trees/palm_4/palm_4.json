@@ -1,0 +1,28 @@
+{
+ "kind": "tree",
+ "size": [
+  4.8670854568481445,
+  8.999999046325684,
+  5.323342323303223
+ ],
+ "materials": [
+  {
+   "name": "1212-mat",
+   "diff": "palm_4_Image_0.png",
+   "nor": null,
+   "mr": null,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metal": 0.0,
+   "rough": 0.8,
+   "alpha": "CLIP",
+   "zdiff": null
+  }
+ ],
+ "tris": 1284,
+ "lod1_tris": 734
+}
