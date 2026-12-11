@@ -4,7 +4,7 @@
 Poly Haven (https://polyhaven.com, CC0): terrain textures at 2k (diffuse, OpenGL normal) and models as
 glTF at 1k with their maps. ambientCG (https://ambientcg.com, CC0): grass atlases. Files are checked by MD5
 where the source gives one and skipped when already present. Prints license rows for docs/ASSET_LICENSES.md.
-Usage: python3 tools/fetch_assets.py [--licenses [--buildings | --interiors | --skies | --mansion]]
+Usage: python3 tools/fetch_assets.py [--licenses [--buildings | --interiors | --skies | --mansion | --hotel]]
 """
 import hashlib
 import json
@@ -43,6 +43,14 @@ INTERIOR_MODELS = [
     "hanging_picture_frame_01", "wall_clock", "vintage_microwave",
 ]
 # Crown Mansion (D-131): antique furniture, mounted heads, paintings, chandeliers and finishes for the elite rooms.
+# Modern hotel style wake-up room (D-132): contemporary furniture and finishes.
+HOTEL_MODELS = [
+    "mid_century_lounge_chair", "modern_wooden_cabinet", "Ottoman_01",
+    "side_table_01", "desk_lamp_arm_01", "throw_pillows_01", "ceramic_vase_01", "ceramic_vase_03", "brass_vase_02",
+    "wooden_bowl_01", "standing_picture_frame_02", "hanging_picture_frame_01",
+]
+HOTEL_TEXTURES = ["laminate_floor_02", "american_walnut_veneer", "leather_white"]
+
 MANSION_MODELS = [
     "bull_head", "horse_head", "lion_head", "fancy_picture_frame_01", "fancy_picture_frame_02", "hanging_picture_frame_02",
     "hanging_picture_frame_03", "ornate_mirror_01", "chinese_chandelier", "lantern_chandelier_01", "marble_bust_01",
@@ -116,6 +124,8 @@ def license_rows(date="2026-12-11"):
         chosen = INTERIOR_TEXTURES + INTERIOR_MODELS
     elif "--mansion" in sys.argv:
         chosen = MANSION_TEXTURES + MANSION_MODELS
+    elif "--hotel" in sys.argv:
+        chosen = HOTEL_TEXTURES + HOTEL_MODELS
     elif "--skies" in sys.argv:
         chosen = SKIES
     else:
@@ -125,9 +135,10 @@ def license_rows(date="2026-12-11"):
         authors = ", ".join(info.get("authors", {}).keys())
         use = ("location buildings" if asset in BUILDING_TEXTURES else
                "building interiors" if asset in INTERIOR_TEXTURES + INTERIOR_MODELS else
-               "island sky and ambient light" if asset in SKIES else "island terrain and props")
+               "island sky and ambient light" if asset in SKIES else
+               "modern wake-up bedroom" if asset in HOTEL_TEXTURES + HOTEL_MODELS else "island terrain and props")
         print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | {use} |")
-    for asset in ([] if any(a in sys.argv for a in ("--buildings", "--interiors", "--skies", "--mansion")) else AMBIENTCG):
+    for asset in ([] if any(a in sys.argv for a in ("--buildings", "--interiors", "--skies", "--mansion", "--hotel")) else AMBIENTCG):
         print(f"| {asset} | https://ambientcg.com/view?id={asset} | Lennart Demes (ambientCG) | CC0 | none required | {date} | terrain grass |")
 
 
@@ -153,4 +164,8 @@ if __name__ == "__main__":
         print("mansion texture", a); polyhaven_texture(a, "2k")
     for a in MANSION_MODELS:
         print("mansion model", a); polyhaven_model(a)
+    for a in HOTEL_TEXTURES:
+        print("hotel texture", a); polyhaven_texture(a, "2k")
+    for a in HOTEL_MODELS:
+        print("hotel model", a); polyhaven_model(a)
     print("done:", os.path.abspath(ROOT))

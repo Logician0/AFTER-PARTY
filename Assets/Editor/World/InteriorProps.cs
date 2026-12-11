@@ -44,6 +44,15 @@ namespace Game.EditorTools.World
             ["wall_clock"] = new Spec(solid: false),
             ["korean_fire_extinguisher_01"] = new Spec(solid: false),
             ["cardboard_box_01"] = new Spec(solid: true),
+            // Modern wake-up room (D-132): small pieces stand on furniture and do not collide.
+            ["desk_lamp_arm_01"] = new Spec(solid: false),
+            ["throw_pillows_01"] = new Spec(width: 0.9f, solid: false),
+            ["ceramic_vase_01"] = new Spec(height: 0.34f, solid: false),
+            ["ceramic_vase_03"] = new Spec(height: 0.4f, solid: false),
+            ["brass_vase_02"] = new Spec(height: 0.3f, solid: false),
+            ["wooden_bowl_01"] = new Spec(width: 0.34f, solid: false),
+            ["standing_picture_frame_02"] = new Spec(height: 0.27f, solid: false),
+            ["side_table_01"] = new Spec(height: 0.55f),
             // Crown Mansion (D-131): sizes for a grand room, small pieces stand on furniture and do not collide.
             ["bull_head"] = new Spec(height: 0.9f, solid: false),
             ["lion_head"] = new Spec(height: 0.85f, solid: false),

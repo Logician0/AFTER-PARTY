@@ -72,11 +72,11 @@ def buildings():
             copy(os.path.join(SRC, "polyhaven", t, name), os.path.join(ART, "Buildings", t, name))
 
 
-MANSION = ["herringbone_parquet", "marble_tiles", "dark_paneled_wood", "quatrefoil_jacquard_fabric", "velour_velvet"]
+MANSION = ["velour_velvet", "laminate_floor_02", "american_walnut_veneer", "leather_white"]  # modern wake-up room (D-132)
 
 
 def mansion():
-    """Crown Mansion finishes at 2k (D-131): seen up close in the wake-up room."""
+    """Crown Mansion finishes at 2k (D-132): seen up close in the wake-up room."""
     for t in MANSION:
         for kind in ("diff", "nor_gl"):
             name = f"{t}_{kind}_2k.jpg"

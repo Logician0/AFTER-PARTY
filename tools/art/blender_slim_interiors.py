@@ -45,6 +45,13 @@ BUDGET.update({
     "carved_wooden_elephant": MEDIUM, "standing_picture_frame_01": SMALL, "potted_plant_04": MEDIUM, "vintage_cabinet_01": LARGE,
     "sofa_03": LARGE,
 })
+# Modern hotel style wake-up room (D-132)
+BUDGET.update({
+    "mid_century_lounge_chair": HERO,
+    "modern_wooden_cabinet": LARGE, "Ottoman_01": MEDIUM, "side_table_01": MEDIUM, "desk_lamp_arm_01": MEDIUM,
+    "throw_pillows_01": MEDIUM, "ceramic_vase_01": MEDIUM, "ceramic_vase_03": MEDIUM, "brass_vase_02": MEDIUM,
+    "wooden_bowl_01": SMALL, "standing_picture_frame_02": SMALL,
+})
 SKIP = {"metal_trash_can": "_rust"}  # a second, rusty copy laid out beside the clean one
 
 

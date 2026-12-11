@@ -6,30 +6,31 @@ using UnityEngine.Rendering;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// The Crown Mansion master bedroom where the player wakes up (D-131): a wing west of the foyer, 12 by 12 m,
-    /// entered through a door in the foyer's west wall. Herringbone parquet, dark panelled wainscot, green and gold
-    /// damask, gilt mouldings, a four poster bed, a stone fireplace with a mirror over the mantel, mounted trophy
-    /// heads, oil paintings, a chandelier, antique cabinets, a long case clock, sculpture and a Persian rug.
-    /// Furniture and ornaments are Poly Haven CC0 models (InteriorProps); the shell and the bed are built here
-    /// with metre scaled UVs so finishes keep their real size.
-    /// Mansion local coordinates: x -12..0, z 0..12, ceiling 4 m.
+    /// The Crown Mansion master bedroom where the player wakes up (D-132): a modern suite in the style of a five
+    /// star hotel room, 5.6 by 6 m with a 3 m ceiling, entered through a door in the foyer's west wall.
+    /// Oak floor, warm plaster walls, a walnut feature wall behind an upholstered king bed, bedside pendants, a
+    /// floating credenza, a lounge chair by a tall window with sheer and blackout curtains, a wool rug, a tray
+    /// ceiling with cove light and downlights, and two contemporary canvases (tools/art/paint_mansion.py).
+    /// Furniture is Poly Haven CC0 (InteriorProps); the shell, bed and canvases are built here with metre scaled
+    /// UVs so finishes keep their real size. Mansion local coordinates: x -5.6..0, z 0..6.
     /// </summary>
     public static class MansionBedroom
     {
-        public const float k_X0 = -12f, k_X1 = 0f, k_Z0 = 0f, k_Z1 = 12f, k_Height = 4f;
+        public const float k_X0 = -5.6f, k_X1 = 0f, k_Z0 = 0f, k_Z1 = 6f, k_Height = 3f;
         /// <summary>Door in the foyer's west wall (z range, mansion local).</summary>
         public const float k_DoorFrom = 2f, k_DoorTo = 3.6f, k_DoorHeight = 2.4f;
-        /// <summary>Where the player wakes: beside the bed, facing the room.</summary>
-        public static readonly Vector3 k_WakePosition = new Vector3(-8.9f, 0.1f, 3.7f);
-        public const float k_WakeYaw = 70f;
+        /// <summary>Where the player wakes: beside the bed, facing into the room.</summary>
+        public static readonly Vector3 k_WakePosition = new Vector3(-3.75f, 0.1f, 1.7f);
+        public const float k_WakeYaw = 50f;
 
         const float k_Wall = 0.3f;
-        const float k_Face = 0.15f;          // inner wall face offset from the wall centre line
-        const float k_Wainscot = 1.1f;       // panelling height
-        const float k_Crown = 3.72f;         // bottom of the crown moulding
+        const float k_Face = 0.15f;                       // inner wall face offset from the wall centre line
+        const float k_WinFrom = -4.5f, k_WinTo = -1.3f;   // window in the south wall (x)
+        const float k_Sill = 0.45f, k_Head = 2.6f;
+        const float k_BedZ = 3.45f;                       // bed centre line (z)
 
-        static Material s_Oak, s_Parquet, s_Plaster, s_Stucco, s_Damask, s_Panel, s_Gilt, s_Wood, s_Linen, s_Velvet, s_Drape,
-            s_Stone, s_Soot, s_Embers, s_Rug;
+        static Material s_Floor, s_Wall, s_Ceiling, s_Walnut, s_Groove, s_Leather, s_Linen, s_Throw, s_Sheer, s_Drape,
+            s_Bronze, s_Glass, s_Glow, s_Cove, s_Rug, s_ArtField, s_ArtArcs;
 
         // inner faces: walls are centred on x0, x1, z0, z1
         static float N => k_Z1 - k_Face;
@@ -43,38 +44,53 @@ namespace Game.EditorTools
             Transform room = new GameObject("Master Bedroom (wake up)").transform;
             room.SetParent(mansion, false);
             Shell(room);
-            Finishes(room);
+            FeatureWall(room);
             Bed(room);
-            Fireplace(room);
+            Window(room);
             Decor(room);
             Lights(room);
         }
 
         static void Materials()
         {
-            s_Parquet = BuildingMaterials.Textured("M_Mansion_Parquet", "herringbone_parquet", new Color(0.95f, 0.88f, 0.8f), 1.6f, 0.45f, 2048);
-            s_Panel = BuildingMaterials.Textured("M_Mansion_Panel", "dark_paneled_wood", Color.white, 1.4f, 0.4f, 2048);
-            s_Velvet = BuildingMaterials.Textured("M_Mansion_Velvet", "velour_velvet", new Color(0.62f, 0.18f, 0.24f), 0.8f, 0.25f, 2048);
-            s_Drape = BuildingMaterials.Textured("M_Mansion_Drape", "quatrefoil_jacquard_fabric", new Color(0.7f, 0.55f, 0.5f), 0.6f, 0.3f, 2048);
-            s_Plaster = BuildingMaterials.Textured("M_Mansion_Ceiling", "white_plaster_02", new Color(1f, 0.97f, 0.92f), 3f);
-            s_Stucco = BuildingMaterials.Stucco;
-            s_Gilt = BuildingMaterials.Plain("M_Mansion_Gilt", new Color(0.78f, 0.6f, 0.3f), 0.7f, 0.9f);
-            s_Wood = BuildingMaterials.Plain("M_Mansion_DarkWood", new Color(0.2f, 0.11f, 0.07f), 0.55f);
-            s_Oak = BuildingMaterials.Plain("M_Mansion_Oak", new Color(0.5f, 0.31f, 0.16f), 0.5f);
-            s_Linen = BuildingMaterials.Plain("M_Mansion_Linen", new Color(0.93f, 0.91f, 0.86f), 0.12f);
-            s_Stone = BuildingMaterials.Plain("M_Mansion_Stone", new Color(0.82f, 0.79f, 0.72f), 0.35f);
-            s_Soot = BuildingMaterials.Plain("M_Mansion_Soot", new Color(0.04f, 0.035f, 0.03f), 0.05f);
-            s_Embers = BuildingMaterials.Plain("M_Mansion_Embers", new Color(0.4f, 0.12f, 0.02f), 0.2f);
-            s_Embers.EnableKeyword("_EMISSION");
-            s_Embers.SetColor("_EmissionColor", new Color(3f, 0.9f, 0.2f));
-            s_Embers.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
-            s_Damask = Generated("M_Mansion_Damask", "Assets/_Game/Art/World/Mansion/T_Damask.png", 0.9f, 0.15f);
-            s_Rug = Generated("M_Mansion_Rug", "Assets/_Game/Art/World/Mansion/T_PersianRug.png", 0f, 0.05f);
-            s_Rug.SetColor("_BaseColor", new Color(0.82f, 0.78f, 0.76f));
+            const string m = "M_Hotel_";
+            s_Floor = BuildingMaterials.Textured(m + "OakFloor", "laminate_floor_02", new Color(1f, 0.95f, 0.88f), 2.2f, 0.4f, 2048);
+            s_Wall = BuildingMaterials.Textured(m + "Plaster", "painted_plaster_wall", new Color(0.93f, 0.89f, 0.83f), 3f, 0.08f);
+            s_Ceiling = BuildingMaterials.Plain(m + "Ceiling", new Color(0.96f, 0.94f, 0.9f), 0.05f); // smooth painted, no texture
+            s_Walnut = BuildingMaterials.Textured(m + "Walnut", "american_walnut_veneer", Color.white, 1.2f, 0.45f, 2048);
+            s_Groove = BuildingMaterials.Plain(m + "Groove", new Color(0.06f, 0.04f, 0.03f), 0.1f);
+            s_Leather = BuildingMaterials.Textured(m + "Headboard", "leather_white", new Color(0.72f, 0.64f, 0.56f), 0.6f, 0.3f, 2048);
+            s_Linen = BuildingMaterials.Plain(m + "Linen", new Color(0.95f, 0.94f, 0.91f), 0.1f);
+            s_Throw = BuildingMaterials.Textured(m + "Throw", "velour_velvet", new Color(0.3f, 0.36f, 0.38f), 0.6f, 0.25f, 2048);
+            s_Drape = BuildingMaterials.Textured(m + "Drape", "velour_velvet", new Color(0.5f, 0.45f, 0.4f), 0.8f, 0.2f, 2048);
+            s_Sheer = BuildingMaterials.Plain(m + "Sheer", new Color(0.97f, 0.95f, 0.9f, 0.55f), 0.1f);
+            s_Sheer.SetFloat("_Surface", 1f);
+            s_Sheer.SetOverrideTag("RenderType", "Transparent");
+            s_Sheer.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            s_Sheer.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            s_Sheer.SetInt("_ZWrite", 0);
+            s_Sheer.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            s_Sheer.renderQueue = (int)RenderQueue.Transparent;
+            s_Bronze = BuildingMaterials.Plain(m + "Bronze", new Color(0.24f, 0.19f, 0.14f), 0.6f, 0.8f);
+            s_Glass = BuildingMaterials.Glass;
+            s_Glow = Emissive(m + "Globe", new Color(1f, 0.9f, 0.75f), new Color(2.4f, 1.6f, 0.9f));
+            s_Cove = Emissive(m + "Cove", new Color(1f, 0.92f, 0.8f), new Color(1.6f, 1.15f, 0.7f));
+            s_Rug = Generated(m + "Rug", "Assets/_Game/Art/World/Mansion/T_WoolRug.jpg", 0.03f);
+            s_ArtField = Generated(m + "Art_ColourField", "Assets/_Game/Art/World/Mansion/T_Art_ColourField.jpg", 0.15f);
+            s_ArtArcs = Generated(m + "Art_Arcs", "Assets/_Game/Art/World/Mansion/T_Art_Arcs.jpg", 0.15f);
         }
 
-        /// <summary>URP Lit from a texture generated by tools/art/paint_mansion.py; tile in metres (0 = stretch once).</summary>
-        static Material Generated(string name, string texture, float tile, float smoothness)
+        static Material Emissive(string name, Color colour, Color emission)
+        {
+            Material material = BuildingMaterials.Plain(name, colour, 0.5f);
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", emission);
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            return material;
+        }
+
+        /// <summary>URP Lit from a texture generated by tools/art/paint_mansion.py, shown once across a face.</summary>
+        static Material Generated(string name, string texture, float smoothness)
         {
             string path = $"Assets/_Game/Art/World/Mansion/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -84,7 +100,6 @@ namespace Game.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
             material.SetTexture("_BaseMap", NatureAssets.Texture(texture, false, false, 2048));
-            material.SetTextureScale("_BaseMap", tile > 0f ? Vector2.one / tile : Vector2.one);
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Smoothness", smoothness);
             EditorUtility.SetDirty(material);
@@ -96,126 +111,111 @@ namespace Game.EditorTools
         static void Shell(Transform room)
         {
             float cx = (k_X0 + k_X1) * 0.5f, cz = (k_Z0 + k_Z1) * 0.5f, w = k_X1 - k_X0, d = k_Z1 - k_Z0;
-            MBox(room, "Floor", new Vector3(cx, 0.05f, cz), new Vector3(w, 0.1f, d), s_Parquet);
-            MBox(room, "Ceiling", new Vector3(cx, k_Height + 0.1f, cz), new Vector3(w + 0.3f, 0.2f, d + 0.3f), s_Plaster);
-            // Coffered ceiling: dark beams every 3 m both ways with gilt fillets.
-            for (float x = k_X0 + 3f; x < k_X1 - 0.5f; x += 3f)
-            {
-                MBox(room, "Beam_X", new Vector3(x, k_Height - 0.09f, cz), new Vector3(0.24f, 0.18f, d - 0.3f), s_Wood, collider: false);
-                MBox(room, "Beam_X_Gilt", new Vector3(x, k_Height - 0.185f, cz), new Vector3(0.1f, 0.012f, d - 0.3f), s_Gilt, collider: false);
-            }
-            for (float z = k_Z0 + 3f; z < k_Z1 - 0.5f; z += 3f)
-            {
-                MBox(room, "Beam_Z", new Vector3(cx, k_Height - 0.09f, z), new Vector3(w - 0.3f, 0.18f, 0.24f), s_Wood, collider: false);
-                MBox(room, "Beam_Z_Gilt", new Vector3(cx, k_Height - 0.185f, z), new Vector3(w - 0.3f, 0.012f, 0.1f), s_Gilt, collider: false);
-            }
-            // Outer walls (the foyer's west wall at x = 0 already exists and carries the door).
-            MBox(room, "Wall_North", new Vector3(cx - 0.075f, k_Height * 0.5f, k_Z1), new Vector3(w + 0.15f, k_Height, k_Wall), s_Stucco);
-            MBox(room, "Wall_South", new Vector3(cx - 0.075f, k_Height * 0.5f, k_Z0), new Vector3(w + 0.15f, k_Height, k_Wall), s_Stucco);
-            MBox(room, "Wall_West", new Vector3(k_X0, k_Height * 0.5f, cz), new Vector3(k_Wall, k_Height, d + 0.3f), s_Stucco);
+            MBox(room, "Floor", new Vector3(cx, 0.05f, cz), new Vector3(w, 0.1f, d), s_Floor);
+            MBox(room, "Ceiling", new Vector3(cx, k_Height + 0.1f, cz), new Vector3(w + 0.3f, 0.2f, d + 0.3f), s_Ceiling);
+            // Tray ceiling: a 0.5 m soffit round the room, 0.2 m deep, with warm cove light along its inner edge.
+            const float band = 0.5f, drop = 0.2f;
+            float y = k_Height - drop * 0.5f;
+            MBox(room, "Soffit_N", new Vector3(cx, y, N - band * 0.5f), new Vector3(w - 0.3f, drop, band), s_Ceiling, collider: false);
+            MBox(room, "Soffit_S", new Vector3(cx, y, S + band * 0.5f), new Vector3(w - 0.3f, drop, band), s_Ceiling, collider: false);
+            MBox(room, "Soffit_W", new Vector3(W + band * 0.5f, y, cz), new Vector3(band, drop, d - 0.3f - band * 2f), s_Ceiling, collider: false);
+            MBox(room, "Soffit_E", new Vector3(E - band * 0.5f, y, cz), new Vector3(band, drop, d - 0.3f - band * 2f), s_Ceiling, collider: false);
+            float x0 = W + band, x1 = E - band, z0 = S + band, z1 = N - band;
+            float cy = k_Height - drop + 0.02f;
+            MBox(room, "Cove_N", new Vector3((x0 + x1) * 0.5f, cy, z1 - 0.03f), new Vector3(x1 - x0, 0.02f, 0.04f), s_Cove, collider: false);
+            MBox(room, "Cove_S", new Vector3((x0 + x1) * 0.5f, cy, z0 + 0.03f), new Vector3(x1 - x0, 0.02f, 0.04f), s_Cove, collider: false);
+            MBox(room, "Cove_W", new Vector3(x0 + 0.03f, cy, (z0 + z1) * 0.5f), new Vector3(0.04f, 0.02f, z1 - z0), s_Cove, collider: false);
+            MBox(room, "Cove_E", new Vector3(x1 - 0.03f, cy, (z0 + z1) * 0.5f), new Vector3(0.04f, 0.02f, z1 - z0), s_Cove, collider: false);
+            // Outer walls (the foyer's west wall at x = 0 already exists and carries the door); the south wall has
+            // the window opening.
+            float h = k_Height;
+            MBox(room, "Wall_North", new Vector3(cx - 0.075f, h * 0.5f, k_Z1), new Vector3(w + 0.15f, h, k_Wall), s_Wall);
+            MBox(room, "Wall_West", new Vector3(k_X0, h * 0.5f, cz), new Vector3(k_Wall, h, d + 0.3f), s_Wall);
+            MBox(room, "Wall_South_W", new Vector3((k_X0 - 0.15f + k_WinFrom) * 0.5f, h * 0.5f, k_Z0), new Vector3(k_WinFrom - k_X0 + 0.15f, h, k_Wall), s_Wall);
+            MBox(room, "Wall_South_E", new Vector3((k_WinTo + k_X1) * 0.5f, h * 0.5f, k_Z0), new Vector3(k_X1 - k_WinTo, h, k_Wall), s_Wall);
+            float win = k_WinTo - k_WinFrom, wc = (k_WinFrom + k_WinTo) * 0.5f;
+            MBox(room, "Wall_South_Sill", new Vector3(wc, k_Sill * 0.5f, k_Z0), new Vector3(win, k_Sill, k_Wall), s_Wall);
+            MBox(room, "Wall_South_Head", new Vector3(wc, (k_Head + h) * 0.5f, k_Z0), new Vector3(win, h - k_Head, k_Wall), s_Wall);
+            // The foyer wall gets the room's plaster round the door.
+            MBox(room, "Plaster_E1", new Vector3(E - 0.01f, h * 0.5f, (S + k_DoorFrom) * 0.5f), new Vector3(0.02f, h, k_DoorFrom - S), s_Wall, collider: false);
+            MBox(room, "Plaster_E2", new Vector3(E - 0.01f, h * 0.5f, (k_DoorTo + N) * 0.5f), new Vector3(0.02f, h, N - k_DoorTo), s_Wall, collider: false);
+            MBox(room, "Plaster_E_Lintel", new Vector3(E - 0.01f, (k_DoorHeight + h) * 0.5f, (k_DoorFrom + k_DoorTo) * 0.5f), new Vector3(0.02f, h - k_DoorHeight, k_DoorTo - k_DoorFrom), s_Wall, collider: false);
+            // Slim walnut skirting and a walnut door casing on the foyer side.
+            MBox(room, "Skirting_N", new Vector3(cx, 0.14f, N - 0.01f), new Vector3(w - 0.3f, 0.08f, 0.02f), s_Walnut, collider: false);
+            MBox(room, "Skirting_S", new Vector3(cx, 0.14f, S + 0.01f), new Vector3(w - 0.3f, 0.08f, 0.02f), s_Walnut, collider: false);
+            MBox(room, "Skirting_E1", new Vector3(E - 0.03f, 0.14f, (S + k_DoorFrom) * 0.5f), new Vector3(0.02f, 0.08f, k_DoorFrom - S), s_Walnut, collider: false);
+            MBox(room, "Skirting_E2", new Vector3(E - 0.03f, 0.14f, (k_DoorTo + N) * 0.5f), new Vector3(0.02f, 0.08f, N - k_DoorTo), s_Walnut, collider: false);
+            float mid = (k_DoorFrom + k_DoorTo) * 0.5f, span = k_DoorTo - k_DoorFrom + 0.16f;
+            MBox(room, "Door_Casing_Top", new Vector3(E - 0.035f, k_DoorHeight + 0.04f, mid), new Vector3(0.03f, 0.08f, span), s_Walnut, collider: false);
+            MBox(room, "Door_Casing_A", new Vector3(E - 0.035f, k_DoorHeight * 0.5f, k_DoorFrom - 0.04f), new Vector3(0.03f, k_DoorHeight, 0.08f), s_Walnut, collider: false);
+            MBox(room, "Door_Casing_B", new Vector3(E - 0.035f, k_DoorHeight * 0.5f, k_DoorTo + 0.04f), new Vector3(0.03f, k_DoorHeight, 0.08f), s_Walnut, collider: false);
         }
 
-        /// <summary>Wainscot, chair rail, damask, crown moulding and skirting on all four inner faces, minus the door.</summary>
-        static void Finishes(Transform room)
+        /// <summary>Walnut panelling floor to soffit behind the bed, with fine vertical grooves.</summary>
+        static void FeatureWall(Transform room)
         {
-            // each run: start and end along the wall, and a function from (along, height, depth) to box centre/size
-            Run(room, "N", k_X0 + k_Face, k_X1 - k_Face, (a, b) => (new Vector3((a + b) * 0.5f, 0f, N), new Vector3(b - a, 0f, 0f)), Vector3.back);
-            Run(room, "S", k_X0 + k_Face, k_X1 - k_Face, (a, b) => (new Vector3((a + b) * 0.5f, 0f, S), new Vector3(b - a, 0f, 0f)), Vector3.forward);
-            Run(room, "W", k_Z0 + k_Face, k_Z1 - k_Face, (a, b) => (new Vector3(W, 0f, (a + b) * 0.5f), new Vector3(0f, 0f, b - a)), Vector3.right);
-            // East: split around the door, with damask over the lintel.
-            Run(room, "E1", k_Z0 + k_Face, k_DoorFrom - 0.12f, (a, b) => (new Vector3(E, 0f, (a + b) * 0.5f), new Vector3(0f, 0f, b - a)), Vector3.left);
-            Run(room, "E2", k_DoorTo + 0.12f, k_Z1 - k_Face, (a, b) => (new Vector3(E, 0f, (a + b) * 0.5f), new Vector3(0f, 0f, b - a)), Vector3.left);
-            float mid = (k_DoorFrom + k_DoorTo) * 0.5f, span = k_DoorTo - k_DoorFrom + 0.24f;
-            Layer(room, "E_Lintel_Damask", new Vector3(E, (k_DoorHeight + 0.14f + k_Crown) * 0.5f, mid), new Vector3(0f, k_Crown - k_DoorHeight - 0.14f, span), 0.02f, Vector3.left, s_Damask);
-            Layer(room, "E_Crown_Door", new Vector3(E, k_Crown + 0.14f, mid), new Vector3(0f, 0.28f, span), 0.12f, Vector3.left, s_Plaster);
-            // Gilt architrave round the door.
-            Layer(room, "Door_Architrave_Top", new Vector3(E, k_DoorHeight + 0.07f, mid), new Vector3(0f, 0.14f, span), 0.05f, Vector3.left, s_Gilt);
-            Layer(room, "Door_Architrave_A", new Vector3(E, k_DoorHeight * 0.5f, k_DoorFrom - 0.06f), new Vector3(0f, k_DoorHeight, 0.12f), 0.05f, Vector3.left, s_Gilt);
-            Layer(room, "Door_Architrave_B", new Vector3(E, k_DoorHeight * 0.5f, k_DoorTo + 0.06f), new Vector3(0f, k_DoorHeight, 0.12f), 0.05f, Vector3.left, s_Gilt);
-        }
-
-        delegate (Vector3 centre, Vector3 length) Span(float a, float b);
-
-        static void Run(Transform room, string wall, float a, float b, Span span, Vector3 inward)
-        {
-            (Vector3 c, Vector3 len) = span(a, b);
-            Layer(room, $"{wall}_Wainscot", c + Vector3.up * (k_Wainscot * 0.5f), len + Vector3.up * k_Wainscot, 0.04f, inward, s_Panel);
-            Layer(room, $"{wall}_Skirting", c + Vector3.up * 0.09f, len + Vector3.up * 0.18f, 0.06f, inward, s_Wood);
-            Layer(room, $"{wall}_ChairRail", c + Vector3.up * k_Wainscot, len + Vector3.up * 0.07f, 0.07f, inward, s_Gilt);
-            Layer(room, $"{wall}_Damask", c + Vector3.up * ((k_Wainscot + k_Crown) * 0.5f), len + Vector3.up * (k_Crown - k_Wainscot), 0.02f, inward, s_Damask);
-            Layer(room, $"{wall}_PictureRail", c + Vector3.up * (k_Crown - 0.35f), len + Vector3.up * 0.04f, 0.04f, inward, s_Gilt);
-            Layer(room, $"{wall}_Crown", c + Vector3.up * (k_Crown + 0.14f), len + Vector3.up * 0.28f, 0.14f, inward, s_Plaster);
-            Layer(room, $"{wall}_CrownGilt", c + Vector3.up * k_Crown, len + Vector3.up * 0.04f, 0.16f, inward, s_Gilt);
-        }
-
-        /// <summary>A thin layer on a wall face: centre on the face plane, size along the wall and up, depth into the room.</summary>
-        static void Layer(Transform room, string name, Vector3 faceCentre, Vector3 size, float depth, Vector3 inward, Material m)
-        {
-            Vector3 s = size + new Vector3(Mathf.Abs(inward.x), 0f, Mathf.Abs(inward.z)) * depth;
-            MBox(room, name, faceCentre + inward * (depth * 0.5f), s, m, collider: false);
+            const float from = 1.1f, to = 5.8f;
+            float top = k_Height - 0.2f;
+            MBox(room, "Feature_Walnut", new Vector3(W + 0.02f, top * 0.5f + 0.05f, (from + to) * 0.5f), new Vector3(0.04f, top - 0.1f, to - from), s_Walnut, collider: false);
+            for (float z = from + 0.3f; z < to - 0.1f; z += 0.3f)
+                MBox(room, "Feature_Groove", new Vector3(W + 0.041f, top * 0.5f + 0.05f, z), new Vector3(0.004f, top - 0.1f, 0.012f), s_Groove, collider: false);
+            // A hidden warm strip washing down the panelling from the soffit.
+            MBox(room, "Feature_Wash", new Vector3(W + 0.08f, top - 0.01f, (from + to) * 0.5f), new Vector3(0.03f, 0.015f, to - from), s_Cove, collider: false);
         }
 
         // ── Bed ──────────────────────────────────────────────────────────────────
 
         static void Bed(Transform room)
         {
-            Transform bed = new GameObject("Four Poster Bed").transform;
+            Transform bed = new GameObject("King Bed").transform;
             bed.SetParent(room, false);
-            const float x0 = -11.78f, x1 = -9.45f, zc = 6f, half = 1.08f;
+            float x0 = W + 0.12f, x1 = x0 + 2.12f, half = 0.98f, z = k_BedZ;
             float xc = (x0 + x1) * 0.5f, len = x1 - x0;
-            MBox(bed, "Frame", new Vector3(xc, 0.27f, zc), new Vector3(len, 0.34f, half * 2f), s_Wood);
-            MBox(bed, "Mattress", new Vector3(xc + 0.03f, 0.56f, zc), new Vector3(len - 0.1f, 0.24f, half * 2f - 0.12f), s_Linen, collider: false);
-            MBox(bed, "Duvet", new Vector3(x1 - 0.82f, 0.7f, zc), new Vector3(1.58f, 0.07f, half * 2f - 0.04f), s_Velvet, collider: false);
-            MBox(bed, "Duvet_Fold", new Vector3(x1 - 1.58f, 0.74f, zc), new Vector3(0.18f, 0.08f, half * 2f - 0.06f), s_Linen, collider: false);
+            // Floating platform: a recessed plinth under a walnut base.
+            MBox(bed, "Plinth", new Vector3(xc, 0.1f, z), new Vector3(len - 0.3f, 0.1f, half * 2f - 0.3f), s_Groove);
+            MBox(bed, "Base", new Vector3(xc, 0.25f, z), new Vector3(len, 0.2f, half * 2f), s_Walnut);
+            MBox(bed, "Mattress", new Vector3(xc + 0.02f, 0.47f, z), new Vector3(len - 0.06f, 0.24f, half * 2f - 0.06f), s_Linen, collider: false);
+            MBox(bed, "Duvet", new Vector3(x1 - 0.78f, 0.61f, z), new Vector3(1.58f, 0.06f, half * 2f + 0.02f), s_Linen, collider: false);
+            MBox(bed, "Duvet_Turn", new Vector3(x1 - 1.52f, 0.645f, z), new Vector3(0.14f, 0.06f, half * 2f), s_Linen, collider: false);
+            MBox(bed, "Runner", new Vector3(x1 - 0.42f, 0.65f, z), new Vector3(0.5f, 0.025f, half * 2f + 0.08f), s_Throw, collider: false);
             foreach (float side in new[] { -1f, 1f })
             {
-                MBox(bed, "Duvet_Drop", new Vector3(x1 - 0.82f, 0.52f, zc + side * (half - 0.01f)), new Vector3(1.58f, 0.4f, 0.04f), s_Velvet, collider: false);
-                MBox(bed, "Pillow", new Vector3(x0 + 0.42f, 0.78f, zc + side * 0.47f), new Vector3(0.46f, 0.17f, 0.78f), s_Linen, collider: false);
-                MBox(bed, "Cushion", new Vector3(x0 + 0.7f, 0.82f, zc + side * 0.3f), new Vector3(0.14f, 0.36f, 0.42f), s_Velvet, collider: false);
-                foreach (float x in new[] { x0 + 0.08f, x1 - 0.08f })
-                {
-                    Cylinder(bed, "Post", new Vector3(x, 1.38f, zc + side * (half - 0.04f)), 0.075f, 2.76f, s_Wood);
-                    Cylinder(bed, "Post_Ring", new Vector3(x, 0.98f, zc + side * (half - 0.04f)), 0.1f, 0.06f, s_Gilt);
-                    Sphere(bed, "Finial", new Vector3(x, 2.84f, zc + side * (half - 0.04f)), 0.12f, s_Gilt);
-                }
-                // canopy rails and valance along the long sides
-                MBox(bed, "Canopy_Rail", new Vector3(xc, 2.72f, zc + side * (half - 0.04f)), new Vector3(len, 0.1f, 0.1f), s_Wood, collider: false);
-                MBox(bed, "Valance", new Vector3(xc, 2.52f, zc + side * (half + 0.02f)), new Vector3(len, 0.32f, 0.03f), s_Drape, collider: false);
-                // tied back curtains at the foot posts
-                MBox(bed, "Curtain", new Vector3(x1 - 0.12f, 1.5f, zc + side * (half + 0.08f)), new Vector3(0.24f, 2.3f, 0.08f), s_Drape, collider: false);
-                MBox(bed, "Curtain_Tie", new Vector3(x1 - 0.12f, 1.25f, zc + side * (half + 0.08f)), new Vector3(0.27f, 0.06f, 0.11f), s_Gilt, collider: false);
+                MBox(bed, "Duvet_Drop", new Vector3(x1 - 0.78f, 0.47f, z + side * (half + 0.015f)), new Vector3(1.58f, 0.3f, 0.03f), s_Linen, collider: false);
+                MBox(bed, "Runner_Drop", new Vector3(x1 - 0.42f, 0.52f, z + side * (half + 0.045f)), new Vector3(0.5f, 0.25f, 0.02f), s_Throw, collider: false);
+                MBox(bed, "Pillow_Back", new Vector3(x0 + 0.2f, 0.72f, z + side * 0.46f), new Vector3(0.18f, 0.48f, 0.82f), s_Linen, collider: false);
+                MBox(bed, "Pillow", new Vector3(x0 + 0.42f, 0.66f, z + side * 0.46f), new Vector3(0.42f, 0.16f, 0.76f), s_Linen, collider: false);
             }
-            MBox(bed, "Canopy_Rail_Foot", new Vector3(x1 - 0.08f, 2.72f, zc), new Vector3(0.1f, 0.1f, half * 2f), s_Wood, collider: false);
-            MBox(bed, "Valance_Foot", new Vector3(x1 + 0.02f, 2.52f, zc), new Vector3(0.03f, 0.32f, half * 2f), s_Drape, collider: false);
-            MBox(bed, "Canopy", new Vector3(xc, 2.79f, zc), new Vector3(len, 0.04f, half * 2f), s_Drape, collider: false);
-            MBox(bed, "Headboard", new Vector3(x0 + 0.05f, 1.35f, zc), new Vector3(0.1f, 1.7f, half * 2f - 0.1f), s_Panel);
-            MBox(bed, "Headboard_Cap", new Vector3(x0 + 0.06f, 2.23f, zc), new Vector3(0.14f, 0.08f, half * 2f - 0.04f), s_Gilt, collider: false);
-            MBox(bed, "Headboard_Tufted", new Vector3(x0 + 0.12f, 1.25f, zc), new Vector3(0.04f, 0.9f, half * 2f - 0.5f), s_Velvet, collider: false);
+            Place(bed, "throw_pillows_01", new Vector3(x0 + 0.62f, 0.56f, z), -90f);
+            // Upholstered headboard wider than the bed, nightstands tucked under its wings.
+            MBox(bed, "Headboard", new Vector3(W + 0.1f, 0.85f, z), new Vector3(0.1f, 1.2f, 3.5f), s_Leather);
+            for (float zz = z - 1.75f + 0.35f; zz < z + 1.74f; zz += 0.35f)
+                MBox(bed, "Headboard_Seam", new Vector3(W + 0.151f, 0.85f, zz), new Vector3(0.004f, 1.2f, 0.01f), s_Groove, collider: false);
+            MBox(bed, "Headboard_Ledge", new Vector3(W + 0.1f, 1.47f, z), new Vector3(0.14f, 0.04f, 3.54f), s_Walnut, collider: false);
         }
 
-        // ── Fireplace ────────────────────────────────────────────────────────────
+        // ── Window ───────────────────────────────────────────────────────────────
 
-        static void Fireplace(Transform room)
+        static void Window(Transform room)
         {
-            Transform fire = new GameObject("Fireplace").transform;
-            fire.SetParent(room, false);
-            const float xc = -6f;
-            float z = S;
-            MBox(fire, "Surround", new Vector3(xc, 0.68f, z + 0.2f), new Vector3(2.3f, 1.36f, 0.4f), s_Stone);
-            MBox(fire, "Opening", new Vector3(xc, 0.48f, z + 0.25f), new Vector3(1.0f, 0.86f, 0.32f), s_Soot, collider: false);
-            MBox(fire, "Embers", new Vector3(xc, 0.15f, z + 0.3f), new Vector3(0.7f, 0.08f, 0.22f), s_Embers, collider: false);
-            foreach (float s in new[] { -1f, 1f })
-                MBox(fire, "Pilaster", new Vector3(xc + s * 0.95f, 0.66f, z + 0.43f), new Vector3(0.22f, 1.32f, 0.08f), s_Stone, collider: false);
-            MBox(fire, "Mantel", new Vector3(xc, 1.4f, z + 0.25f), new Vector3(2.6f, 0.09f, 0.5f), s_Wood);
-            MBox(fire, "Mantel_Gilt", new Vector3(xc, 1.345f, z + 0.5f), new Vector3(2.6f, 0.03f, 0.02f), s_Gilt, collider: false);
-            MBox(fire, "Hearth", new Vector3(xc, 0.12f, z + 0.65f), new Vector3(2.5f, 0.04f, 0.6f), s_Stone, collider: false);
-            float top = 1.445f;
-            Place(fire, "brass_candleholders", new Vector3(xc, top, z + 0.28f), 180f);
-            Place(fire, "ceramic_vase_02", new Vector3(xc - 1.08f, top, z + 0.28f), 180f);
-            Place(fire, "mantel_clock_01", new Vector3(xc + 1.0f, top, z + 0.3f), 180f);
-            WallPiece(fire, "ornate_mirror_01", 'S', xc, 1.62f);
-            var light = PointLight(fire, "Fire Glow", new Vector3(xc, 0.45f, z + 0.7f), new Color(1f, 0.52f, 0.2f), 2.6f, 5f, LightShadows.None);
-            light.gameObject.AddComponent<Game.World.LightFlicker>();
+            Transform win = new GameObject("Window").transform;
+            win.SetParent(room, false);
+            float wc = (k_WinFrom + k_WinTo) * 0.5f, width = k_WinTo - k_WinFrom, hc = (k_Sill + k_Head) * 0.5f, height = k_Head - k_Sill;
+            MBox(win, "Glass", new Vector3(wc, hc, k_Z0), new Vector3(width, height, 0.02f), s_Glass);
+            foreach (float x in new[] { k_WinFrom + 0.03f, wc, k_WinTo - 0.03f })
+                MBox(win, "Mullion", new Vector3(x, hc, k_Z0), new Vector3(0.06f, height, 0.08f), s_Bronze, collider: false);
+            MBox(win, "Frame_Top", new Vector3(wc, k_Head - 0.03f, k_Z0), new Vector3(width, 0.06f, 0.08f), s_Bronze, collider: false);
+            MBox(win, "Frame_Sill", new Vector3(wc, k_Sill + 0.03f, k_Z0 + 0.05f), new Vector3(width + 0.1f, 0.05f, 0.24f), s_Walnut, collider: false);
+            // Curtain pocket in the soffit; full height sheers across, blackout drapes gathered at the sides.
+            float track = k_Height - 0.22f, cz = S + 0.16f, drop = track - 0.12f;
+            MBox(win, "Sheer", new Vector3(wc, 0.12f + drop * 0.5f, cz - 0.05f), new Vector3(width + 0.4f, drop, 0.01f), s_Sheer, collider: false);
+            for (float x = k_WinFrom - 0.2f + 0.1f; x < k_WinTo + 0.2f; x += 0.2f)
+                MBox(win, "Sheer_Fold", new Vector3(x, 0.12f + drop * 0.5f, cz - 0.04f), new Vector3(0.05f, drop, 0.02f), s_Sheer, collider: false);
+            foreach (float x in new[] { k_WinFrom - 0.45f, k_WinTo + 0.45f })
+            {
+                MBox(win, "Drape", new Vector3(x, 0.1f + drop * 0.5f, cz + 0.06f), new Vector3(0.6f, drop, 0.1f), s_Drape, collider: false);
+                for (int i = -1; i <= 1; i++)
+                    MBox(win, "Drape_Fold", new Vector3(x + i * 0.18f, 0.1f + drop * 0.5f, cz + 0.12f), new Vector3(0.08f, drop, 0.04f), s_Drape, collider: false);
+            }
         }
 
         // ── Decor ────────────────────────────────────────────────────────────────
@@ -224,65 +224,82 @@ namespace Game.EditorTools
         {
             Transform d = new GameObject("Decor").transform;
             d.SetParent(room, false);
-            // Persian rug under the bed end and the middle of the room.
-            MBoxUnit(d, "Persian Rug", new Vector3(-6.6f, 0.106f, 6f), new Vector3(5.4f, 0.012f, 3.7f), s_Rug);
+            MBoxUnit(d, "Wool Rug", new Vector3(-3.55f, 0.105f, k_BedZ), new Vector3(3.2f, 0.012f, 2.9f), s_Rug);
 
-            // West wall: bed (built above), nightstands with oil lamps, painting over the headboard.
-            foreach (float z in new[] { 4.45f, 7.55f })
+            // Bed wall: nightstands, bedside pendants (lights in Lights), the colour field canvas over the headboard.
+            foreach (float side in new[] { -1f, 1f })
             {
-                Vector3 stand = Against(d, "painted_wooden_nightstand", 'W', z);
-                Place(d, "vintage_oil_lamp", stand + Vector3.up * InteriorProps.Size("painted_wooden_nightstand").y, -90f);
+                Vector3 stand = Place(d, "side_table_01", new Vector3(W + 0.42f, 0f, k_BedZ + side * 1.42f), -90f);
+                float top = InteriorProps.Size("side_table_01").y;
+                Place(d, side < 0 ? "ceramic_vase_03" : "wooden_bowl_01", stand + new Vector3(0.05f, top, side * 0.08f), 0f);
+                if (side > 0) Place(d, "standing_picture_frame_02", stand + new Vector3(-0.08f, top, -0.1f), -110f);
+                Vector3 globe = new Vector3(W + 0.45f, 1.3f, k_BedZ + side * 1.42f);
+                Cylinder(d, "Pendant_Cable", new Vector3(globe.x, (globe.y + k_Height) * 0.5f, globe.z), 0.004f, k_Height - globe.y, s_Groove, collider: false);
+                Sphere(d, "Pendant_Globe", globe, 0.2f, s_Glow);
+                Cylinder(d, "Pendant_Cap", globe + Vector3.up * 0.1f, 0.035f, 0.05f, s_Bronze, collider: false);
             }
-            WallPiece(d, "fancy_picture_frame_02", 'W', 6f, 2.95f);
+            Canvas(d, "Colour Field", 'W', k_BedZ, 2.12f, 1.5f, 0.95f, s_ArtField);
 
-            // North wall: gothic cabinet, mounted bull, long case clock, console with sculpture and books, portrait.
-            Against(d, "GothicCabinet_01", 'N', -9.6f);
-            Trophy(d, "bull_head", 'N', -6.6f, 2.45f);
-            Against(d, "vintage_grandfather_clock_01", 'N', -4.85f);
-            Vector3 console = Against(d, "chinese_console_table", 'N', -2.35f);
-            float top = InteriorProps.Size("chinese_console_table").y;
-            Place(d, "horse_head", console + new Vector3(-0.5f, top, 0f), 0f);
-            Place(d, "book_encyclopedia_set_01", console + new Vector3(0.3f, top, 0.02f), 0f);
-            Place(d, "carved_wooden_elephant", console + new Vector3(0.72f, top, 0f), 20f);
-            WallPiece(d, "hanging_picture_frame_03", 'N', -2.35f, 2.05f);
-            Against(d, "antique_ceramic_vase_01", 'N', -11.35f, out_: 0.2f);
+            // North wall: a long walnut credenza with ceramics, the arcs canvas above it, a plant in the corner.
+            Vector3 credenza = Against(d, "modern_wooden_cabinet", 'N', -2.75f, out_: 0.02f);
+            float ct = InteriorProps.Size("modern_wooden_cabinet").y;
+            Place(d, "ceramic_vase_01", credenza + new Vector3(-0.85f, ct, 0f), 0f);
+            Place(d, "brass_vase_02", credenza + new Vector3(-0.62f, ct, 0.06f), 0f);
+            Place(d, "wooden_bowl_01", credenza + new Vector3(0.75f, ct, 0f), 0f);
+            Canvas(d, "Arcs", 'N', -2.75f, 1.75f, 0.78f, 1.04f, s_ArtArcs);
+            Place(d, "potted_plant_02", new Vector3(E - 0.45f, 0f, N - 0.45f), 0f);
 
-            // South wall: fireplace (built above), mounted lion, landscape painting, reading corner.
-            Trophy(d, "lion_head", 'S', -9.9f, 2.4f);
-            WallPiece(d, "fancy_picture_frame_01", 'S', -2.4f, 2.05f);
-            Place(d, "Rockingchair_01", new Vector3(-8.3f, 0f, 1.75f), 150f);
-            Place(d, "chinese_armchair", new Vector3(-7.15f, 0f, 2.75f), 25f);   // fireside pair facing the hearth
-            Place(d, "chinese_armchair", new Vector3(-4.85f, 0f, 2.75f), -25f);
-            Vector3 tea = Place(d, "chinese_tea_table", new Vector3(-6f, 0f, 2.55f), 0f);
-            Place(d, "ceramic_vase_02", tea + new Vector3(0.15f, InteriorProps.Size("chinese_tea_table").y, 0f), 0f);
-            Place(d, "chinese_sofa", new Vector3(-8.85f, 0f, 6f), -90f);       // bench at the foot of the bed
-            Vector3 corner = Place(d, "side_table_tall_01", new Vector3(-3.2f, 0f, 1.0f), 0f);
-            Place(d, "potted_plant_04", corner + Vector3.up * InteriorProps.Size("side_table_tall_01").y, 0f);
-            Vector3 lamp = Place(d, "side_table_tall_01", new Vector3(-9.3f, 0f, 1.0f), 0f);
-            Place(d, "brass_vase_01", lamp + Vector3.up * InteriorProps.Size("side_table_tall_01").y, 0f);
-            Against(d, "treasure_chest", 'S', -11.2f, out_: 0.05f, yawOffset: 0f);
+            // Window corner: lounge chair angled to the room, side table with a reading lamp, a plant.
+            Place(d, "mid_century_lounge_chair", new Vector3(-0.95f, 0f, 1.05f), 140f);
+            Vector3 reading = Place(d, "side_table_01", new Vector3(-0.42f, 0f, 1.95f), 90f);
+            Place(d, "desk_lamp_arm_01", reading + new Vector3(0f, InteriorProps.Size("side_table_01").y, 0f), 200f);
+            Place(d, "potted_plant_04", new Vector3(W + 0.35f, 0f, S + 0.4f), 0f);
+            Place(d, "Ottoman_01", new Vector3(-2.95f, 0f, k_BedZ), 90f);
+        }
 
-            // East wall: Chesterfield sofa under a painting, coffee table with a statue, bust on a pedestal.
-            Against(d, "sofa_03", 'E', 7.6f);
-            WallPiece(d, "hanging_picture_frame_02", 'E', 7.6f, 2.35f);
-            Vector3 table = Place(d, "gothic_coffee_table", new Vector3(-2.75f, 0f, 7.6f), 90f);
-            Place(d, "horse_statue_01", table + Vector3.up * InteriorProps.Size("gothic_coffee_table").y, 30f);
-            Vector3 pedestal = Against(d, "side_table_tall_01", 'E', 10.95f, out_: 0.25f);
-            Place(d, "marble_bust_01", pedestal + Vector3.up * InteriorProps.Size("side_table_tall_01").y, 90f);
-            Against(d, "potted_plant_01", 'E', 4.3f, out_: 0.1f);
-
-            // Chandeliers.
-            Ceiling(d, "lantern_chandelier_01", new Vector3(-6.6f, 0f, 6f));
-            Ceiling(d, "chinese_chandelier", new Vector3(-2.75f, 0f, 7.6f));
+        /// <summary>Canvas in a slim walnut float frame, centred on a wall at `along`, centre height y.</summary>
+        static void Canvas(Transform parent, string name, char wall, float along, float y, float width, float height, Material art)
+        {
+            Vector3 inward = wall switch { 'N' => Vector3.back, 'S' => Vector3.forward, 'W' => Vector3.right, _ => Vector3.left };
+            Vector3 face = wall switch
+            {
+                'N' => new Vector3(along, y, N), 'S' => new Vector3(along, y, S), 'W' => new Vector3(W + 0.05f, y, along), _ => new Vector3(E, y, along),
+            };
+            Quaternion rot = Quaternion.LookRotation(-inward); // the cube's -z face looks into the room
+            var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            frame.name = name + " Frame";
+            frame.transform.SetParent(parent, false);
+            frame.transform.SetLocalPositionAndRotation(face + inward * 0.03f, rot);
+            frame.transform.localScale = new Vector3(width + 0.07f, height + 0.07f, 0.05f);
+            Object.DestroyImmediate(frame.GetComponent<Collider>());
+            frame.GetComponent<Renderer>().sharedMaterial = s_Groove;
+            var canvas = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            canvas.name = name;
+            canvas.transform.SetParent(parent, false);
+            canvas.transform.SetLocalPositionAndRotation(face + inward * 0.04f, rot);
+            canvas.transform.localScale = new Vector3(width, height, 0.05f);
+            Object.DestroyImmediate(canvas.GetComponent<Collider>());
+            canvas.GetComponent<Renderer>().sharedMaterial = art;
+            PointLight(parent, name + " Art Light", face + inward * 0.9f + Vector3.up * (height * 0.5f + 0.35f), new Color(1f, 0.88f, 0.72f), 0.7f, 2.2f, LightShadows.None);
         }
 
         static void Lights(Transform room)
         {
-            PointLight(room, "Chandelier Light", new Vector3(-6.6f, 2.68f, 6f), new Color(1f, 0.78f, 0.52f), 5.5f, 11f, LightShadows.Soft);
-            PointLight(room, "Sitting Area Light", new Vector3(-2.75f, 2.95f, 7.6f), new Color(1f, 0.74f, 0.48f), 3f, 7f, LightShadows.None);
-            foreach (float z in new[] { 4.45f, 7.55f })
-                PointLight(room, "Bedside Lamp", new Vector3(W + 0.3f, 1.2f, z), new Color(1f, 0.66f, 0.36f), 1.6f, 3.5f, LightShadows.None);
-            PointLight(room, "Painting Light", new Vector3(W + 0.6f, 3.5f, 6f), new Color(1f, 0.85f, 0.65f), 1.2f, 3f, LightShadows.None);
+            PointLight(room, "Room Fill", new Vector3(-2.7f, 2.55f, 3.1f), new Color(1f, 0.84f, 0.66f), 2.2f, 8f, LightShadows.Soft);
+            PointLight(room, "Cove Glow", new Vector3(-2.7f, 2.78f, 3.1f), new Color(1f, 0.86f, 0.68f), 2f, 6f, LightShadows.None);
+            foreach (float side in new[] { -1f, 1f })
+                PointLight(room, "Bedside Pendant", new Vector3(W + 0.45f, 1.25f, k_BedZ + side * 1.42f), new Color(1f, 0.72f, 0.45f), 1.1f, 2.8f, LightShadows.None);
+            PointLight(room, "Reading Lamp", new Vector3(-0.55f, 1.25f, 1.75f), new Color(1f, 0.74f, 0.48f), 0.9f, 2.5f, LightShadows.None);
+            // Recessed downlights in the soffit.
+            foreach (Vector3 p in new[] { new Vector3(-2.75f, 0f, N - 0.25f), new Vector3(-0.5f, 0f, 4.6f), new Vector3(-0.5f, 0f, 1.2f), new Vector3(-4.4f, 0f, S + 0.25f) })
+            {
+                Cylinder(room, "Downlight", new Vector3(p.x, k_Height - 0.201f, p.z), 0.045f, 0.004f, s_Glow, collider: false);
+                var spot = PointLight(room, "Downlight Beam", new Vector3(p.x, k_Height - 0.25f, p.z), new Color(1f, 0.86f, 0.7f), 2.4f, 4f, LightShadows.None);
+                spot.type = LightType.Spot;
+                spot.spotAngle = 70f;
+                spot.innerSpotAngle = 30f;
+                spot.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
         }
 
         // ── Placement helpers ────────────────────────────────────────────────────
@@ -299,7 +316,7 @@ namespace Game.EditorTools
         static Vector3 Against(Transform parent, string id, char wall, float along, float out_ = 0.06f, float yawOffset = 0f)
         {
             Vector3 size = InteriorProps.Size(id);
-            float off = 0.04f + out_ + size.z * 0.5f; // clear the wainscot
+            float off = out_ + size.z * 0.5f;
             (Vector3 pos, float yaw) = wall switch
             {
                 'N' => (new Vector3(along, 0f, N - off), 0f),
@@ -308,43 +325,6 @@ namespace Game.EditorTools
                 _ => (new Vector3(E - off, 0f, along), 90f),
             };
             return Place(parent, id, pos, yaw + yawOffset);
-        }
-
-        /// <summary>Wall hanging: its back on the damask, base at height y.</summary>
-        static void WallPiece(Transform parent, string id, char wall, float along, float y)
-        {
-            float off = 0.025f + InteriorProps.Size(id).z * 0.5f;
-            (Vector3 pos, float yaw) = wall switch
-            {
-                'N' => (new Vector3(along, y, N - off), 0f),
-                'S' => (new Vector3(along, y, S + off), 180f),
-                'W' => (new Vector3(W + off, y, along), -90f),
-                _ => (new Vector3(E - off, y, along), 90f),
-            };
-            Place(parent, id, pos, yaw);
-        }
-
-        /// <summary>Mounted head: a carved dark wood shield with a gilt edge, the head in front of it.</summary>
-        static void Trophy(Transform parent, string id, char wall, float along, float y)
-        {
-            Vector3 size = InteriorProps.Size(id);
-            Vector3 inward = wall == 'N' ? Vector3.back : Vector3.forward;
-            float face = wall == 'N' ? N : S;
-            var c = new Vector3(along, y + size.y * 0.42f, face) + inward * 0.04f;
-            MBox(parent, $"{id} Plaque", c, new Vector3(0.62f, 0.8f, 0.06f), s_Oak, collider: false);
-            PointLight(parent, $"{id} Picture Light", c + inward * 0.7f + Vector3.up * 0.6f, new Color(1f, 0.86f, 0.66f), 1.1f, 2.6f, LightShadows.None);
-            MBox(parent, $"{id} Plaque Edge", c - inward * 0.005f, new Vector3(0.7f, 0.88f, 0.05f), s_Gilt, collider: false);
-            Place(parent, id, new Vector3(along, y, face) + inward * (0.07f + size.z * 0.5f), wall == 'N' ? 0f : 180f);
-        }
-
-        static void Ceiling(Transform parent, string id, Vector3 xz)
-        {
-            float h = InteriorProps.Size(id).y;
-            Place(parent, id, new Vector3(xz.x, k_Height - h - 0.02f, xz.z), 0f);
-            foreach (Renderer r in parent.GetChild(parent.childCount - 1).GetComponentsInChildren<Renderer>())
-                r.shadowCastingMode = ShadowCastingMode.Off; // the light hangs inside it
-            Cylinder(parent, $"{id} Rod", new Vector3(xz.x, k_Height - 0.01f, xz.z), 0.015f, 0.04f, s_Gilt, collider: false);
-            Cylinder(parent, $"{id} Rose", new Vector3(xz.x, k_Height - 0.015f, xz.z), 0.45f, 0.03f, s_Gilt, collider: false);
         }
 
         static Light PointLight(Transform parent, string name, Vector3 position, Color color, float intensity, float range, LightShadows shadows)

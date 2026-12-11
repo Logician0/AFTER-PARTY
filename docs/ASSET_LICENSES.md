@@ -132,3 +132,16 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Universal Animation Library 1 and 2 (Standard) | https://quaternius.itch.io/universal-animation-library | Quaternius | CC0 | none required | 2026-12-11 | 15 clips slimmed into Assets/_Game/Art/Characters/Zombies/Animations/ZMB_Animations.fbx |
 | Autumn Hill View (`autumn_hill_view`, preview image) | https://polyhaven.com/a/autumn_hill_view | Grzegorz Wronkowski | CC0 | none required | 2026-12-11 | mansion bedroom oil painting (painterly rendering) |
 | Blau River (`blau_river`, preview image) | https://polyhaven.com/a/blau_river | Andreas Mischok | CC0 | none required | 2026-12-11 | mansion bedroom oil painting (painterly rendering) |
+| American Walnut Veneer (`american_walnut_veneer`) | https://polyhaven.com/a/american_walnut_veneer | Jenelle van Heerden | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Leather White (`leather_white`) | https://polyhaven.com/a/leather_white | Rob Tuytel | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Mid Century Lounge Chair (`mid_century_lounge_chair`) | https://polyhaven.com/a/mid_century_lounge_chair | Kuutti Siitonen | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Modern Wooden Cabinet (`modern_wooden_cabinet`) | https://polyhaven.com/a/modern_wooden_cabinet | Patrik Pangerl | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Ottoman 01 (`Ottoman_01`) | https://polyhaven.com/a/Ottoman_01 | Caspian Fortune | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Side Table 01 (`side_table_01`) | https://polyhaven.com/a/side_table_01 | James Ray Cock | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Desk Lamp Arm 01 (`desk_lamp_arm_01`) | https://polyhaven.com/a/desk_lamp_arm_01 | Yann Kervran, Kuutti Siitonen | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Throw Pillows 01 (`throw_pillows_01`) | https://polyhaven.com/a/throw_pillows_01 | Serhii Khromov | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Ceramic Vase 01 (`ceramic_vase_01`) | https://polyhaven.com/a/ceramic_vase_01 | James Ray Cock | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Ceramic Vase 03 (`ceramic_vase_03`) | https://polyhaven.com/a/ceramic_vase_03 | James Ray Cock | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Brass Vase 02 (`brass_vase_02`) | https://polyhaven.com/a/brass_vase_02 | Rico Cilliers | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Wooden Bowl 01 (`wooden_bowl_01`) | https://polyhaven.com/a/wooden_bowl_01 | Oliver Harries | CC0 | none required | 2026-12-11 | modern wake-up bedroom |
+| Standing Picture Frame 02 (`standing_picture_frame_02`) | https://polyhaven.com/a/standing_picture_frame_02 | James Ray Cock | CC0 | none required | 2026-12-11 | modern wake-up bedroom |

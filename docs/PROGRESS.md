@@ -82,6 +82,12 @@
 * Grass: dense natural tufts (up to about 9 per m²) blended into the ground, clumped, thinning at roads.
 * Shots: `docs/screenshots/outdoor_contact.jpg`, `island_*`, `location_*`.
 
+## Milestone 6i (2026-12-11): zombie roster (D-130), modern wake-up suite (D-132)
+
+* 16 zombie outfits on Quaternius CC0 bodies (business, casual, guards, party, beach), humanoid animator, party zombies dance until alerted. 4 in the mansion, 138 in 12 themed island crowds woken within 170 m after the outbreak.
+* Wake-up bedroom rebuilt at the Owner's request as a 5.6 by 6 m modern hotel style suite (D-132); palatial D-131 finishes removed.
+* Tests: EditMode 72/72, PlayMode 22/22. Next: animal zombies, wrecked vehicles and helicopter, more locations, FPP polish (B-022).
+
 ## Milestone 6h (2026-12-11): mansion wake-up bedroom, denser grass (D-131)
 * The player wakes in a furnished master bedroom (west wing): four poster bed, fireplace, mounted heads, oil paintings, chandeliers, antiques, damask and panelling. Shots: `docs/screenshots/mansion_bedroom_*.png` (`tools/unity.sh mansion-shots`).
 * Grass about 4 to 5 times denser (more tufts per cell, twice the blades per tuft, wider cards).

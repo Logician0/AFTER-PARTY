@@ -138,10 +138,10 @@ namespace Game.EditorTools.World
             LoadAround(room.position);
             (string name, Vector3 eye, Vector3 target)[] views =
             {
-                ("wake", MansionBedroom.k_WakePosition + Vector3.up * 1.6f, new Vector3(-3.5f, 1.2f, 9f)),
-                ("bed", new Vector3(-2.2f, 1.7f, 3.2f), new Vector3(-11f, 1.3f, 6.6f)),
-                ("fireplace", new Vector3(-5.2f, 1.65f, 8.6f), new Vector3(-6.4f, 1.3f, 0f)),
-                ("north", new Vector3(-6.2f, 1.65f, 4.4f), new Vector3(-5.5f, 1.6f, 12f)),
+                ("wake", MansionBedroom.k_WakePosition + Vector3.up * 1.6f, MansionBedroom.k_WakePosition + new Vector3(2.4f, 1.25f, 2.6f)),
+                ("bed", new Vector3(-0.55f, 1.6f, 1.0f), new Vector3(-5.6f, 1.15f, 3.7f)),
+                ("credenza", new Vector3(-3.2f, 1.6f, 1.0f), new Vector3(-2.6f, 1.3f, 6f)),
+                ("window", new Vector3(-2.4f, 1.6f, 5.4f), new Vector3(-2.6f, 1.2f, 0f)),
             };
             foreach ((string name, Vector3 eye, Vector3 target) in views)
             {

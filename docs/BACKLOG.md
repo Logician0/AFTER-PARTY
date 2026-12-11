@@ -29,3 +29,4 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-022 | World | Minimap and full map from the island colour map, fog of war (Bible 7.8). | 16 |
 | B-022 | 2026-12-11 | Overnight request, in progress: animal zombies, wrecked vehicles and helicopters, new locations, FPP control polish. |
 | B-023 | 2026-12-11 | Island zombies steer straight at the player (no NavMesh outside the mansion pad); bake NavMesh per streamed tile so they path around buildings. Pooled ragdolls instead of the death clip (Phase 10). |
+| B-024 | 2026-12-11 | The D-131 antique and trophy models (Interior/: heads, chandeliers, gothic and Chinese furniture, clocks, bust) are no longer placed; use a few in the Party Hall or foyer, or delete them if the Owner prefers the modern look throughout. |

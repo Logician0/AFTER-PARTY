@@ -1,7 +1,7 @@
-"""Crown Mansion textures (D-131): a Persian rug and oil painting canvases for the bedroom.
+"""Crown Mansion textures (D-131, D-132): canvases and a rug for the wake-up room.
 
-* T_Damask.png: tileable green and gold damask wallpaper. Generated.
-* T_PersianRug.png: deep red field, ivory and navy medallion, lattice of small motifs, layered borders. Generated.
+* T_Art_ColourField.jpg, T_Art_Arcs.jpg: contemporary abstract canvases. Generated.
+* T_WoolRug.jpg: greige wool rug with a tonal grid and border. Generated.
 * The two Poly Haven picture frames ship with blank, smeared canvases; their artwork maps are replaced with oil
   painting renderings of CC0 Poly Haven landscape panoramas (the preview band of each HDRI's thumbnail).
 Deterministic. Run after blender_slim_interiors.py:  python3 tools/art/paint_mansion.py
@@ -49,78 +49,78 @@ def oil_painting(path, start, aspect, size=1024):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
-def persian_rug(w=2048, h=1408, seed=11):
-    rng = random.Random(seed)
-    red, navy, ivory, gold, green = (122, 20, 26), (24, 32, 62), (226, 212, 180), (196, 146, 60), (40, 70, 58)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    u, v = (xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)
-    img = np.zeros((h, w, 3), np.float32)
-    img[:] = red
-    # field lattice of small diamonds and dots
-    lx, ly = (xx % 64) - 32, (yy % 64) - 32
-    diamond = (np.abs(lx) + np.abs(ly)) < 9
-    img[diamond] = navy
-    img[(np.abs(lx) + np.abs(ly) < 4)] = gold
-    img[((np.abs(lx) == 31) | (np.abs(ly) == 31)) & ((xx + yy) % 6 < 3)] = (150, 40, 40)
-    # central medallion: lobed star with rings
-    r = np.hypot(u * 1.45, v)
-    ang = np.arctan2(v, u * 1.45)
-    lobe = 0.42 + 0.06 * np.cos(ang * 12) + 0.03 * np.cos(ang * 24)
-    img[r < lobe + 0.03] = ivory
-    img[r < lobe] = navy
-    img[(r < lobe * 0.72) & (np.cos(ang * 16) > 0.2)] = red
-    img[r < 0.2 + 0.02 * np.cos(ang * 8)] = ivory
-    img[r < 0.12] = gold
-    img[r < 0.05] = navy
-    # spandrels in the corners
-    for cx, cy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-        rc = np.hypot((u - cx * 0.86) * 1.45, v - cy * 0.82)
-        img[(rc < 0.34) & (np.abs(u) < 0.86) & (np.abs(v) < 0.82)] = navy
-        img[(rc < 0.3) & (rc > 0.26) & (np.abs(u) < 0.86) & (np.abs(v) < 0.82)] = gold
-    # borders: guard stripes and a main band with a running motif
-    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
-    img[edge < 150] = navy
-    run = ((np.where(np.minimum(xx, w - 1 - xx) < np.minimum(yy, h - 1 - yy), yy, xx)) % 90) - 45
-    img[(edge >= 40) & (edge < 110) & (np.abs(run) + np.abs(edge - 75) < 26)] = ivory
-    img[(edge >= 40) & (edge < 110) & (np.abs(run) + np.abs(edge - 75) < 12)] = red
-    for e0, col in ((0, (70, 14, 18)), (28, ivory), (34, green), (116, gold), (124, ivory), (130, green), (150, ivory)):
-        img[(edge >= e0) & (edge < e0 + 6)] = col
-    img[edge < 22] = (88, 16, 20)
-    # wool: knot grain, abrash (dye bands), wear
-    grain = np.asarray(Image.fromarray((np.random.default_rng(seed).random((h // 2, w // 2)) * 255).astype(np.uint8)).resize((w, h)), np.float32) / 255
-    abrash = 1 + 0.06 * np.sin(yy / h * 9 + rng.random() * 6)[..., None]
-    wear = np.asarray(Image.fromarray((np.random.default_rng(seed + 1).random((12, 16)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
-    img = img * abrash * (0.86 + 0.22 * grain[..., None]) * (0.82 + 0.25 * wear[..., None])
-    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+def grain(h, w, rng, amount):
+    """Canvas weave and fine noise, centred on 1."""
+    y, x = np.mgrid[0:h, 0:w]
+    weave = 0.5 + 0.25 * (np.sin(x * 1.9) + np.sin(y * 1.9))
+    return 1 + amount * (weave - 0.5) + amount * 0.8 * (rng.random((h, w)) - 0.5)
 
 
-def damask(size=1024, seed=5):
-    """Tileable damask wallpaper: deep green ground, muted gold ogee lattice and mirrored medallions."""
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32) / size
-    ground = np.array([22, 52, 40], np.float32)
-    gold = np.array([150, 120, 62], np.float32)
-    motif = np.zeros((size, size), bool)
-    for cx, cy in ((0.5, 0.5), (0, 0), (1, 0), (0, 1), (1, 1)):  # centre and corners (tile repeats)
-        u, v = (xx - cx) * 1.6, yy - cy
-        r, ang = np.hypot(u, v), np.arctan2(v, np.abs(u))  # mirrored left/right
-        petals = r < 0.16 * (1 + 0.45 * np.cos(5 * ang)) + 0.02 * np.cos(11 * ang)
-        hole = r < 0.06 * (1 + 0.3 * np.cos(4 * ang))
-        motif |= petals & ~hole
-        motif |= (np.abs(r - 0.2) < 0.008) & (np.cos(ang * 9) > 0)
-    ogee = np.abs((yy + 0.25) % 0.5 - 0.25 - 0.13 * np.sin(2 * np.pi * xx * 2) * np.sign(np.sin(2 * np.pi * yy))) < 0.006
-    motif |= ogee & (np.abs(((xx * 4) % 1) - 0.5) > 0.12)
-    img = np.where(motif[..., None], gold, ground)
+def smooth_noise(h, w, rng, cells):
+    small = Image.fromarray((rng.random((cells, max(2, cells * w // h))) * 255).astype(np.uint8))
+    return np.asarray(small.resize((w, h), Image.BICUBIC), dtype=np.float32) / 255
+
+
+def colour_field(w, h, seed, bands):
+    """Soft stacked colour fields with feathered, brushy edges (contemporary abstract)."""
     rng = np.random.default_rng(seed)
-    paper = np.asarray(Image.fromarray((rng.random((size // 8, size // 8)) * 255).astype(np.uint8)).resize((size, size), Image.BICUBIC), np.float32) / 255
-    fibre = rng.random((size, size)).astype(np.float32)
-    img = img * (0.9 + 0.12 * paper[..., None]) * (0.95 + 0.07 * fibre[..., None])
-    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).filter(ImageFilter.SMOOTH)
+    img = np.zeros((h, w, 3), np.float32)
+    y = np.linspace(0, 1, h)[:, None]
+    edge = (smooth_noise(h, w, rng, 18) - 0.5) * 0.05
+    base = np.array(bands[0][1], np.float32) / 255
+    img[:] = base
+    for top, colour in bands[1:]:
+        mask = np.clip((y + edge - top) / 0.025, 0, 1)[..., None]
+        tone = np.array(colour, np.float32) / 255
+        streak = (smooth_noise(h, w, rng, 6)[..., None] - 0.5) * 0.12
+        img = img * (1 - mask) + (tone * (1 + streak)) * mask
+    strokes = Image.fromarray((rng.random((h // 6, w)) * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR)
+    img *= (0.95 + 0.1 * np.asarray(strokes, np.float32)[..., None] / 255)
+    img *= grain(h, w, rng, 0.06)[..., None]
+    return Image.fromarray(np.clip(img * 255, 0, 255).astype(np.uint8))
+
+
+def arcs(w, h, seed):
+    """Warm mid-century composition: overlapping discs and arches on a chalk ground, one fine charcoal line."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    img = np.ones((h, w, 3), np.float32) * np.array([0.93, 0.9, 0.84])
+    shapes = [((0.34, 0.62), 0.27, (0.76, 0.44, 0.3)), ((0.62, 0.42), 0.2, (0.85, 0.74, 0.55)),
+              ((0.58, 0.78), 0.16, (0.55, 0.6, 0.5)), ((0.3, 0.3), 0.08, (0.18, 0.2, 0.22))]
+    for (cx, cy), r, colour in shapes:
+        d = np.sqrt((xx / w - cx) ** 2 + ((yy / h - cy) * h / w) ** 2)
+        mask = np.clip((r - d) * w / 2.5, 0, 1)[..., None]
+        tone = np.array(colour, np.float32) * (1 + (smooth_noise(h, w, rng, 8)[..., None] - 0.5) * 0.12)
+        img = img * (1 - mask * 0.92) + tone * mask * 0.92
+    # an arch outline
+    d = np.sqrt((xx / w - 0.5) ** 2 + ((yy / h - 0.55) * h / w) ** 2)
+    line = (np.abs(d - 0.33) < 0.0035) & (yy / h < 0.55)
+    img[line] = img[line] * 0.2 + np.array([0.12, 0.12, 0.13]) * 0.8
+    img *= grain(h, w, rng, 0.05)[..., None]
+    return Image.fromarray(np.clip(img * 255, 0, 255).astype(np.uint8))
+
+
+def wool_rug(w=1024, h=768, seed=21):
+    """Hand tufted wool: greige heather, a quiet tonal grid and a darker border band."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    base = np.array([0.66, 0.62, 0.56])
+    heather = 1 + (rng.random((h, w)) - 0.5) * 0.12 + (smooth_noise(h, w, rng, 30) - 0.5) * 0.08
+    grid = ((np.abs(((xx / w * 6) % 1) - 0.5) < 0.012) | (np.abs(((yy / h * 4.5) % 1) - 0.5) < 0.016)) * -0.06
+    border = (np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) < 0.05 * w)
+    band = (np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) < 0.065 * w) & ~border
+    tone = np.where(border[..., None], base * 0.8, np.where(band[..., None], base * 1.04, base))
+    img = tone * (heather + grid)[..., None]
+    return Image.fromarray(np.clip(img * 255, 0, 255).astype(np.uint8))
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    persian_rug().save(os.path.join(OUT, "T_PersianRug.png"))
-    damask().save(os.path.join(OUT, "T_Damask.png"))
+    # Modern wake-up room (D-132): two contemporary canvases and a wool rug.
+    colour_field(1536, 1024, 3, [(0, (196, 160, 118)), (0.42, (176, 104, 72)), (0.7, (64, 78, 82))]).save(
+        os.path.join(OUT, "T_Art_ColourField.jpg"), quality=92)
+    arcs(768, 1024, 9).save(os.path.join(OUT, "T_Art_Arcs.jpg"), quality=92)
+    wool_rug().save(os.path.join(OUT, "T_WoolRug.jpg"), quality=90)
     for frame, (scene, start, aspect) in CANVASES.items():
         painting = oil_painting(os.path.join(THUMBS, scene + ".png"), start, aspect)
         painting.save(os.path.join(INTERIOR, frame, f"{frame}_artwork_diff_1k.jpg"), quality=92)
