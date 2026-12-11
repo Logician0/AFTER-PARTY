@@ -15,6 +15,7 @@ using UnityEngine.TestTools;
 namespace Game.Tests
 {
     /// <summary>The generated Island scene: tiles stream around the player and the ground holds them.</summary>
+    [Timeout(600000)] // the Island scene holds the whole furnished city (D-147); loading it takes minutes
     public class IslandTests
     {
         static int s_SceneCounter;

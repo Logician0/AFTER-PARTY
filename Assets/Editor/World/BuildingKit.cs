@@ -635,6 +635,7 @@ namespace Game.EditorTools.World
             lod.SetLODs(new[] { new LOD(0.006f, renderers.ToArray()) });
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             PlaceProps(go.transform);
+            PlaceSwitches(go.transform);
             return go;
         }
     }

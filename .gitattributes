@@ -43,3 +43,6 @@ Assets/_Game/Data/World/Buildings/**/*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Art/World/Generated/*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Art/World/Terrain/Layers/*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/_Game/Data/World/Lighting/*.bytes filter=lfs diff=lfs merge=lfs -text
+
+# Generated Island scene holds the whole city (D-147) and exceeds GitHub's 100 MB file limit
+Assets/_Game/Scenes/World/Island.unity filter=lfs diff=lfs merge=lfs -text

@@ -109,6 +109,12 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-12 (later): a lived-in city (D-147)
+* 3014 city lots: street fronts plus infill, including parks, playgrounds, plazas and car parks; lots levelled to their streets with forecourts, steps where ground still drops.
+* Every city building enterable and furnished on every floor; homes with bathrooms, TV units, rugs, lamps; shops in four trades with designed products; a light switch in every room.
+* Lettered signs (trades, streets, metro, place names), posters, bins, benches, hydrants, bus stops, billboards, traffic lights, crossings; metro halls with name and direction boards, map, gates, ticket machines; signs in tunnels.
+* Tests: EditMode 93/93. PlayMode island tests now allowed 10 minutes each (scene load is slower).
+
 ## 2026-12-12: island city, 60% city and 40% jungle, metro (D-146)
 * Organic district borders; jungle belts between district cities with zombie animal packs on the roads through them.
 * 158 bending streets with sidewalks, lamps, street palms and abandoned cars; 829 modern buildings from 36 prefabs, open restaurant terraces; 10 metro stations and 9 lit tunnels, no trains.

@@ -4,13 +4,12 @@ using UnityEngine;
 namespace Game.World
 {
     /// <summary>Building types of the city lots (D-146).</summary>
-    public enum LotKind { Tower, Office, Hotel, MidRise, Apartment, Shophouse, Restaurant, Villa, Warehouse }
+    public enum LotKind { Tower, Office, Hotel, MidRise, Apartment, Shophouse, Restaurant, Villa, Warehouse, Park, Playground, Plaza, Parking }
 
     /// <summary>One building lot facing a city street.</summary>
     public struct CityLot
     {
-        public Vector3 Position;  // footprint centre; y is the floor (highest corner)
-        public float Drop;        // floor minus lowest corner (plinth depth)
+        public Vector3 Position;  // footprint centre; y is the floor, level with the street in front (D-147)
         public float Yaw;         // local -z faces the street
         public Vector2 Size;
         public LotKind Kind;
@@ -95,8 +94,19 @@ namespace Game.World
             LotKind.Shophouse => new Vector2(14f, 12f),
             LotKind.Restaurant => new Vector2(16f, 12f),
             LotKind.Villa => new Vector2(18f, 16f),
-            _ => new Vector2(32f, 22f),
+            LotKind.Warehouse => new Vector2(32f, 22f),
+            LotKind.Park => new Vector2(30f, 30f),
+            LotKind.Playground => new Vector2(24f, 20f),
+            LotKind.Plaza => new Vector2(26f, 26f),
+            _ => new Vector2(30f, 22f),
         };
+
+        /// <summary>Parks, playgrounds, plazas and car parks: open lots without a building.</summary>
+        public static bool IsOpen(LotKind kind) => kind >= LotKind.Park;
+
+        /// <summary>Angle of a district's street grid (each district its own, D-146).</summary>
+        public static float GridAngle(District d) =>
+            (10f + Hash01((uint)d + 1u, 7u, 3u) * 30f) * (Hash01((uint)d + 1u, 8u, 3u) < 0.5f ? -1f : 1f);
 
         /// <summary>
         /// Lays the street grid into the map (flattened, painted on the road mask). Called by WorldPlan after the
@@ -109,7 +119,7 @@ namespace Game.World
             {
                 if (d == District.NorthernAirfield || d == District.GolfResort || !DistrictMap.TryCore(d, out Rect core)) continue;
                 // Each district has its own grid angle, and every street bends gently (Owner: no straight splits).
-                float angle = (10f + Hash01((uint)d + 1u, 7u, 3u) * 30f) * (Hash01((uint)d + 1u, 8u, 3u) < 0.5f ? -1f : 1f);
+                float angle = GridAngle(d);
                 Quaternion rot = Quaternion.Euler(0f, angle, 0f);
                 Vector2 centre = core.center;
                 float reach = Mathf.Max(core.width, core.height) * 0.5f + 2f * DistrictMap.k_WarpAmplitude;
@@ -173,7 +183,11 @@ namespace Game.World
             if (piece.Count >= 7) plan.City.Streets.Add(piece);
         }
 
-        /// <summary>Fills both sides of every street with building lots (after the listed places are placed).</summary>
+        /// <summary>
+        /// Fills both sides of every street with building lots, then fills the rest of each district's city with
+        /// more buildings, parks, playgrounds, plazas and car parks (Owner: no empty land in the city, D-147). Every
+        /// lot is levelled to its street (front) or its own ground, so doors open at ground level.
+        /// </summary>
         public static void PlanLots(WorldPlan plan)
         {
             var taken = new List<(Vector2 c, float r)>();
@@ -187,6 +201,17 @@ namespace Game.World
                         foreach (int i in list)
                             if ((taken[i].c - p).sqrMagnitude < (taken[i].r + r + 1.5f) * (taken[i].r + r + 1.5f)) return false;
                 return true;
+            }
+            void Accept(Vector2 centre, float yaw, LotKind kind, District district, int variant, float floor)
+            {
+                Vector2 size = LotSize(kind);
+                float back = kind == LotKind.Villa ? 5f : 1f;
+                plan.Map.FlattenBox(centre, yaw, Rect.MinMaxRect(-size.x * 0.5f - 1f, -size.y * 0.5f - 4.3f, size.x * 0.5f + 1f, size.y * 0.5f + back), floor, 5f);
+                plan.City.Lots.Add(new CityLot { Position = new Vector3(centre.x, floor, centre.y), Yaw = yaw, Size = size, Kind = kind, Variant = variant, District = district });
+                taken.Add((centre, size.magnitude * 0.5f));
+                int key = Key(centre.x, centre.y);
+                if (!buckets.TryGetValue(key, out List<int> list)) buckets[key] = list = new List<int>();
+                list.Add(taken.Count - 1);
             }
 
             uint street = 0;
@@ -203,10 +228,7 @@ namespace Game.World
                         n++;
                         District district = plan.DistrictAt(At(path, s).x, At(path, s).z);
                         if (!k_Mix.TryGetValue(district, out var mix)) { s += 10f; continue; }
-                        float roll = Hash01(street, n, (uint)(side + 2));
-                        LotKind kind = mix[mix.Length - 1].kind;
-                        float acc = 0f;
-                        foreach ((LotKind k, float w) in mix) { acc += w; if (roll < acc) { kind = k; break; } }
+                        LotKind kind = Pick(mix, Hash01(street, n, (uint)(side + 2)));
                         Vector2 size = LotSize(kind);
                         float along = s + size.x * 0.5f;
                         if (along + size.x * 0.5f > total - 6f) break;
@@ -215,31 +237,81 @@ namespace Game.World
                         var normal = new Vector2(-dir3.z, dir3.x).normalized;
                         float setback = k_StreetHalf + k_Sidewalk + 4f + size.y * 0.5f;
                         var centre = new Vector2(at.x, at.z) + normal * side * setback;
-                        float radius = size.magnitude * 0.5f;
                         float yaw = Mathf.Atan2(normal.x * side, normal.y * side) * Mathf.Rad2Deg;
-                        if (TryLot(plan, centre, yaw, size, radius, Clear, out float floor, out float drop))
+                        if (TryLot(plan, centre, yaw, size, size.magnitude * 0.5f, Clear))
                         {
-                            plan.City.Lots.Add(new CityLot
-                            {
-                                Position = new Vector3(centre.x, floor, centre.y), Drop = drop, Yaw = yaw, Size = size, Kind = kind,
-                                Variant = (int)(Hash01(street, n, 9u) * 4f), District = district,
-                            });
-                            taken.Add((centre, radius));
-                            int key = Key(centre.x, centre.y);
-                            if (!buckets.TryGetValue(key, out List<int> list)) buckets[key] = list = new List<int>();
-                            list.Add(taken.Count - 1);
+                            Accept(centre, yaw, kind, district, (int)(Hash01(street, n, 9u) * 4f), at.y + 0.15f); // level with the sidewalk
                             s += size.x + 3f;
                         }
                         else s += 6f;
                     }
                 }
             }
+
+            // Infill: the land between the street fronts, facing the nearest street.
+            foreach (District d in System.Enum.GetValues(typeof(District)))
+            {
+                if (!k_Mix.TryGetValue(d, out var mix) || !DistrictMap.TryCore(d, out Rect core)) continue;
+                float angle = GridAngle(d);
+                Quaternion rot = Quaternion.Euler(0f, angle, 0f);
+                float reach = Mathf.Max(core.width, core.height) * 0.5f + 2f * DistrictMap.k_WarpAmplitude;
+                uint n = 0;
+                for (int pass = 0; pass < 2; pass++) // open spaces first on a coarse grid, then buildings everywhere else
+                {
+                    float step = pass == 0 ? 45f : 10f;
+                    for (float v = -reach; v < reach; v += step)
+                    for (float u = -reach; u < reach; u += step)
+                    {
+                        Vector3 w = rot * new Vector3(u, 0f, v);
+                        float x = core.center.x + w.x, z = core.center.y + w.z;
+                        if (x < 20f || z < 20f || x > WorldGrid.k_SizeX - 20f || z > WorldGrid.k_SizeZ - 20f) continue;
+                        if (!HasStreets(plan, x, z) || plan.DistrictAt(x, z) != d || plan.RoadMask.Sample(x, z) > 0.05f) continue;
+                        n++;
+                        float roll = Hash01(1000u + (uint)d, n, 1u);
+                        LotKind[] kinds;
+                        if (pass == 0)
+                        {
+                            if (roll > 0.5f) continue;
+                            kinds = new[] { roll < 0.15f ? LotKind.Park : roll < 0.3f ? LotKind.Playground : roll < 0.4f ? LotKind.Plaza : LotKind.Parking, LotKind.Playground };
+                        }
+                        else kinds = new[] { Pick(mix, roll), LotKind.Restaurant, LotKind.Shophouse };
+                        float yaw = FacingStreet(plan, new Vector2(x, z), angle, (int)(Hash01(1000u + (uint)d, n, 3u) * 4f));
+                        foreach (LotKind kind in kinds)
+                        {
+                            Vector2 size = LotSize(kind);
+                            var centre = new Vector2(x, z);
+                            if (!TryLot(plan, centre, yaw, size, size.magnitude * 0.5f, Clear, 5f)) continue;
+                            Accept(centre, yaw, kind, d, (int)(Hash01(1000u + (uint)d, n, 4u) * 4f), plan.Map.Sample(x, z));
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
-        static bool TryLot(WorldPlan plan, Vector2 c, float yaw, Vector2 size, float radius, System.Func<Vector2, float, bool> clear,
-            out float floor, out float drop)
+        static LotKind Pick((LotKind kind, float weight)[] mix, float roll)
         {
-            floor = drop = 0f;
+            float acc = 0f;
+            foreach ((LotKind k, float w) in mix) { acc += w; if (roll < acc) return k; }
+            return mix[mix.Length - 1].kind;
+        }
+
+        /// <summary>The grid direction (of four) whose front looks at the nearest street within 60 m; else a seeded one.</summary>
+        static float FacingStreet(WorldPlan plan, Vector2 at, float angle, int fallback)
+        {
+            float best = float.MaxValue, yaw = angle + fallback * 90f;
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 f = Quaternion.Euler(0f, angle + k * 90f, 0f) * Vector3.back;
+                for (float t = 6f; t < Mathf.Min(best, 60f); t += 3f)
+                    if (plan.RoadMask.Sample(at.x + f.x * t, at.y + f.z * t) > 0.5f) { best = t; yaw = angle + k * 90f; break; }
+            }
+            return yaw;
+        }
+
+        /// <summary>A lot fits: clear of other lots, on dry city land off roads, pads and places, and no steeper than slope (m) plus 10% of its radius.</summary>
+        static bool TryLot(WorldPlan plan, Vector2 c, float yaw, Vector2 size, float radius, System.Func<Vector2, float, bool> clear, float slope = 3f)
+        {
             if (!clear(c, radius)) return false;
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
             float hi = float.MinValue, lo = float.MaxValue;
@@ -250,14 +322,11 @@ namespace Game.World
                 float x = c.x + o.x, z = c.y + o.z;
                 float h = plan.Map.Sample(x, z);
                 if (h < 1.5f || plan.WetMask.Sample(x, z) > 0.1f || plan.RoadMask.Sample(x, z) > 0.6f) return false;
-                if (plan.TryGetPad(x, z, 3f, out _) || plan.InPlace(x, z, 3f)) return false;
+                if (plan.TryGetPad(x, z, 3f, out _) || plan.InPlace(x, z, 3f) || !DistrictMap.InCityCore(x, z)) return false;
                 hi = Mathf.Max(hi, h);
                 lo = Mathf.Min(lo, h);
             }
-            if (hi - lo > 3f + radius * 0.1f) return false;
-            floor = hi;
-            drop = hi - lo;
-            return true;
+            return hi - lo <= slope + radius * 0.1f;
         }
 
         /// <summary>Point at distance s along a street sampled every 10 m.</summary>

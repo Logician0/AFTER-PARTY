@@ -40,7 +40,10 @@ namespace Game.EditorTools.World
                 s_Root.SetPositionAndRotation(p.Position, Quaternion.Euler(0f, p.Yaw, 0f));
                 s_Random = new System.Random(WorldBuilder.StableHash(p.Entry.Id) ^ WorldBuilder.k_Seed);
                 int before = s_Count;
+                s_SignText = p.Entry.Name.ToUpperInvariant();
+                Furniture.ShopStyle = StyleFor(p.Entry.Name);
                 Place(p);
+                s_SignText = null;
                 meshes += s_Count - before;
                 counts[group] = s_Count;
                 Mark(s_Root.gameObject, p.Entry);
@@ -78,6 +81,7 @@ namespace Game.EditorTools.World
                 var plinth = new BuildingKit();
                 plinth.Box(M.Concrete, new Vector3(0f, -p.Drop - 0.6f, 0f), new Vector3(w + 1.2f, p.Drop + 0.6f, d + 1.2f));
                 Save(plinth, "Plinth", Vector3.zero);
+                FrontSteps(w + 1.2f, -d * 0.5f - 0.6f, -GroundAt(new Vector3(0f, 0f, -d * 0.5f - 3f))); // walk up from the ground in front
             }
             switch (p.Entry.Type)
             {
@@ -133,6 +137,7 @@ namespace Game.EditorTools.World
                     crown.Box(M.DarkTrim, new Vector3(0f, floors * 3.3f, 0f), new Vector3(w + 0.6f, 0.6f, d + 0.6f));
                     crown.Box(M.Glass, new Vector3(0f, floors * 3.3f + 0.6f, 0f), new Vector3(w * 0.6f, 3f, d * 0.6f));
                     Save(crown, "Crown", Vector3.zero);
+                    Sign(new Vector3(0f, 3.6f, -d * 0.5f - 0.2f), w * 0.5f);
                     Landscape(w, d, 4);
                     Lamps(w, d);
                     break;
@@ -144,10 +149,11 @@ namespace Game.EditorTools.World
                     for (int i = 0; i < 3; i++) yard.Box(Pick(M.RedPaint, M.YellowPaint, M.Steel), new Vector3(w * 0.5f + 3f, i * 1.3f, -d * 0.25f + i * 0.2f), new Vector3(2.4f, 1.3f, 6f)); // stacked containers
                     yard.Box(M.YellowPaint, new Vector3(0f, 0.02f, -d * 0.5f - 4f), new Vector3(w * 0.8f, 0.02f, 0.2f));
                     Save(yard, "ServiceYard", Vector3.zero);
+                    Sign(new Vector3(0f, 6.4f, -d * 0.5f - 0.15f), w * 0.45f);
                     Lamps(w, d);
                     break;
                 case Archetype.Hut:
-                    Building("Hut", Vector3.zero, 0f, w, d, F(Pick(M.WhitePlanks, M.Stucco, M.RedPlanks), 1, 3f, 2.5f, 1f, 1f), BuildingKit.Roof.Gable, M.ClayTiles, 0.5f);
+                    Building("Hut", Vector3.zero, 0f, w, d, F(Pick(M.WhitePlanks, M.Stucco, M.RedPlanks), 1, 3f, 2.5f, 1f, 1f), BuildingKit.Roof.Gable, M.ClayTiles, 0.5f, kind: RoomKind.House);
                     Landscape(w, d, 1);
                     break;
                 case Archetype.Kiosk:
@@ -260,13 +266,45 @@ namespace Game.EditorTools.World
             Save(kit, "Roof", Vector3.zero, 0f, collider: false);
         }
 
-        /// <summary>Lit sign board over a front.</summary>
-        static void Sign(Vector3 at, float width)
+        /// <summary>Name lettered on the next signs (the place's own name, or the city building's trade).</summary>
+        static string s_SignText;
+
+        /// <summary>Lit sign board over a front (at is its bottom centre), lettered with the text or s_SignText (D-147).</summary>
+        static void Sign(Vector3 at, float width, string text = null)
         {
+            text ??= s_SignText;
             var kit = new BuildingKit();
-            kit.Box(M.DarkTrim, at, new Vector3(width, 0.9f, 0.15f));
-            kit.Box(Pick(M.WhitePaint, M.YellowPaint, M.RedPaint), at + new Vector3(0f, 0.2f, -0.09f), new Vector3(width * 0.8f, 0.5f, 0.03f));
+            float h = Mathf.Clamp(width / 8f, 0.45f, 2f), bw = Mathf.Min(h * 8f, width * 1.3f);
+            kit.Box(M.DarkTrim, at, new Vector3(bw + 0.2f, h + 0.2f, 0.15f));
+            Vector3 face = at + new Vector3(0f, (h + 0.2f) * 0.5f, -0.08f);
+            if (text != null && SignArt.HasBoard(text)) kit.Board(SignArt.SignMaterial, face, bw, h, SignArt.Board(text));
+            else kit.Box(Pick(M.WhitePaint, M.YellowPaint, M.RedPaint), face - new Vector3(0f, h * 0.4f, 0.01f), new Vector3(bw * 0.9f, h * 0.8f, 0.03f));
             Save(kit, "Sign", Vector3.zero, 0f, collider: false);
+        }
+
+        /// <summary>A flight of steps across the front, from the floor down to the ground in front (rise metres below).</summary>
+        static void FrontSteps(float width, float frontZ, float rise)
+        {
+            if (rise < 0.2f) return;
+            int n = Mathf.CeilToInt(rise / 0.17f);
+            var kit = new BuildingKit();
+            for (int i = 0; i < n; i++)
+            {
+                float top = -rise * (i + 1) / (n + 0f) + rise / n; // first step one riser below the floor
+                kit.Box(M.Concrete, new Vector3(0f, -rise - 0.3f, frontZ - 0.15f - i * 0.3f), new Vector3(width, top + rise + 0.3f, 0.3f));
+            }
+            kit.SolidMesh = true; // each step collides, so the flight can be walked
+            Save(kit, "Steps", Vector3.zero);
+        }
+
+        /// <summary>The shop fit for a place or sign name: fashion, electronics, pharmacy or groceries.</summary>
+        static SignArt.Style StyleFor(string name)
+        {
+            string n = (name ?? "").ToUpperInvariant();
+            if (n.Contains("PHARM") || n.Contains("CHEMIST") || n.Contains("CLINIC") || n.Contains("DRUG") || n.Contains("HEALTH")) return SignArt.Style.Pharmacy;
+            if (n.Contains("FASHION") || n.Contains("BOUTIQUE") || n.Contains("CLOTH") || n.Contains("WEAR") || n.Contains("SHOE") || n.Contains("DENIM")) return SignArt.Style.Fashion;
+            if (n.Contains("ELECTRON") || n.Contains("PHONE") || n.Contains("TECH") || n.Contains("GADGET") || n.Contains("COMPUTER")) return SignArt.Style.Electronics;
+            return SignArt.Style.Grocery;
         }
 
         /// <summary>Palms and planters round a building, leaving the front door clear.</summary>

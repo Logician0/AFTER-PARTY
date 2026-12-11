@@ -13,7 +13,7 @@ namespace Game.EditorTools.World
     /// Built pieces are boxes in the building's combined mesh (colliding with its mesh collider); the rest are
     /// CC0 model props (InteriorProps) with their own colliders. Seeded by the caller's random.
     /// </summary>
-    public static class Furniture
+    public static partial class Furniture
     {
         /// <summary>A piece: footprint width (along the wall) and depth, drawn centred on the origin, front facing -z.</summary>
         readonly struct Piece
@@ -61,8 +61,10 @@ namespace Game.EditorTools.World
 
                 Rect front = interior.Room;
                 var lit = new List<Rect>();
+                Partitioned? rooms = null;
                 if (HasBackRooms(use) && kit.Partition(interior, floor, WallFinish(kind), out Partitioned layout))
                 {
+                    rooms = layout;
                     front = layout.Front;
                     for (int i = 0; i < layout.Doorways.Count; i++)
                     {
@@ -76,13 +78,14 @@ namespace Game.EditorTools.World
                         Rect cell = layout.Cells[i];
                         lit.Add(cell);
                         bool hall = interior.HasStairs && i == layout.Cells.Count - 1; // opens onto the stair landing
-                        if (!hall) AlongWalls(kit, cell, y, blocked, CellPieces(use, random), random);
+                        if (!hall) AlongWalls(kit, cell, y, blocked, use == RoomKind.House && i == 0 ? Bathroom() : CellPieces(use, random), random);
                     }
                 }
                 lit.Add(front);
                 AlongWalls(kit, front, y, blocked, WallPieces(use, interior.Floors), random);
                 if (CentrePiece(use, out Piece centre, out Vector2 spacing)) Rows(kit, front, y, blocked, centre, spacing);
                 foreach (Rect area in lit) Ceiling(kit, area, interior, floor, use);
+                Switches(kit, interior, floor, y, front, rooms); // every room has a light switch (D-147)
             }
             return doorways;
         }
@@ -172,17 +175,17 @@ namespace Game.EditorTools.World
             switch (use)
             {
                 case RoomKind.House:
-                    return floors == 1 ? new[] { Bed(), Wardrobe(), Kitchen(), Lounge("Sofa_01"), Dresser(), Plant(0) }
-                                       : new[] { Kitchen(), Fridge(), Lounge("sofa_02"), Bookshelf(), Plant(1), Armchair("ArmChair_01"), Dresser() };
+                    return floors == 1 ? new[] { Bed(), TvUnit(), Wardrobe(), Kitchen(), Lounge("Sofa_01"), FloorLamp(), Dresser(), Plant(0) }
+                                       : new[] { Kitchen(), Fridge(), Lounge("sofa_02"), TvUnit(), Bookshelf(), FloorLamp(), Plant(1), Armchair("ArmChair_01"), Dresser() };
                 case RoomKind.Hotel: return new[] { Counter(), Lounge("Sofa_01"), Armchair("modern_arm_chair_01"), Plant(0), Lounge("sofa_02"), Plant(1) };
-                case RoomKind.Shop: return new[] { Shelf(), Shelf(), Counter(), Fridge(), SteelShelves(), TrashCan(), Extinguisher() };
+                case RoomKind.Shop: return ShopWall();
                 case RoomKind.Office: return new[] { Desk(), Cabinet(), Bookshelf(), Desk(), Extinguisher(), Plant(1), TrashCan() };
                 case RoomKind.Ward: return new[] { HospitalBed(), HospitalBed(), Cabinet(), Wheelchair(), HospitalBed(), Extinguisher(), TrashCan() };
                 case RoomKind.Storage: return new[] { Rack(), MetalRack(), Crates(), Rack(), Barrels(), Boxes(), Extinguisher() };
                 case RoomKind.Hall: return new[] { Altar(), Plant(0), Plant(1) };
                 case RoomKind.Barracks: return new[] { Bunk(), Locker(), Bunk(), Locker(), Crates() };
                 case RoomKind.Lab: return new[] { LabBench(), Cabinet(), LabBench(), Fridge(), Extinguisher() };
-                case RoomKind.Bar: return new[] { BarCounter(), Shelf(), Fridge(), Plant(0) };
+                case RoomKind.Bar: return new[] { BarCounter(), BackBar(), Cooler(), Plant(0), BackBar() };
                 case RoomKind.Barn: return new[] { HayStack(), Workbench(), HayStack(), Pallet(), Barrels() };
                 case RoomKind.Garage: return new[] { Workbench(), ToolChest(), Rack(), Locker(), Tyres(), Barrels(), Extinguisher() };
                 default: return new Piece[0];
@@ -195,7 +198,7 @@ namespace Game.EditorTools.World
             {
                 case RoomKind.House: piece = DiningSet(); spacing = new Vector2(5f, 5f); return true;
                 case RoomKind.Hotel: piece = DiningSet(); spacing = new Vector2(6f, 5f); return true;
-                case RoomKind.Shop: piece = Gondola(); spacing = new Vector2(4.4f, 3.2f); return true;
+                case RoomKind.Shop: piece = ShopCentre(out spacing); return true;
                 case RoomKind.Office: piece = Desk(); spacing = new Vector2(3.4f, 3f); return true;
                 case RoomKind.Ward: piece = HospitalBed(); spacing = new Vector2(3.6f, 5.5f); return true;
                 case RoomKind.Storage: piece = Pallet(); spacing = new Vector2(3.6f, 3.6f); return true;
@@ -355,6 +358,7 @@ namespace Game.EditorTools.World
             float depth = s.z + 0.5f + t.z;
             return new Piece(Mathf.Max(s.x, t.x), depth, k =>
             {
+                k.Box(Pastel(1), new Vector3(0f, 0.005f, 0f), new Vector3(Mathf.Max(s.x, t.x) * 0.95f, 0.012f, depth * 0.9f)); // rug
                 k.Prop(sofa, new Vector3(0f, 0f, depth * 0.5f - s.z * 0.5f));
                 k.Prop("CoffeeTable_01", new Vector3(0f, 0f, -depth * 0.5f + t.z * 0.5f));
             });
@@ -409,30 +413,6 @@ namespace Game.EditorTools.World
                 k.Prop("plastic_crate_01", new Vector3(b.x * 0.5f + 0.05f, p.y, 0f), 180f);
             });
         }
-
-        static Piece Shelf() => new Piece(2f, 0.5f, k =>
-        {
-            k.Box(M.Steel, new Vector3(-0.97f, 0f, 0f), new Vector3(0.05f, 2f, 0.5f));
-            k.Box(M.Steel, new Vector3(0.97f, 0f, 0f), new Vector3(0.05f, 2f, 0.5f));
-            for (int i = 0; i < 4; i++)
-            {
-                float y = 0.1f + i * 0.5f;
-                k.Box(M.Steel, new Vector3(0f, y, 0f), new Vector3(1.9f, 0.03f, 0.48f), bottom: true);
-                k.Box(i % 2 == 0 ? M.Cardboard : M.Fabric(new Color(0.7f, 0.25f + 0.15f * i, 0.2f)), new Vector3(0f, y + 0.03f, 0f), new Vector3(1.8f, 0.3f - 0.04f * i, 0.36f));
-            }
-        });
-
-        static Piece Gondola() => new Piece(3f, 1f, k =>
-        {
-            k.Box(M.WhitePaint, Vector3.zero, new Vector3(3f, 1.5f, 0.12f));
-            for (int side = -1; side <= 1; side += 2)
-            for (int i = 0; i < 3; i++)
-            {
-                float y = 0.1f + i * 0.45f;
-                k.Box(M.WhitePaint, new Vector3(0f, y, side * 0.25f), new Vector3(2.9f, 0.03f, 0.38f), bottom: true);
-                k.Box(i == 1 ? M.Cardboard : M.Fabric(new Color(0.3f + 0.2f * i, 0.35f, 0.6f - 0.15f * i)), new Vector3(0f, y + 0.03f, side * 0.25f), new Vector3(2.8f, 0.25f, 0.32f), top: true);
-            }
-        });
 
         static Piece Counter() => new Piece(2.6f, 0.8f, k =>
         {

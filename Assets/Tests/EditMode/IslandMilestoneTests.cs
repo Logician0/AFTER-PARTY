@@ -168,5 +168,43 @@ namespace Game.Tests
                     Assert.That(p.y, Is.GreaterThanOrEqualTo(-50.01f));
                 }
         }
+
+        [Test]
+        public void CityLotsAreLevelAndTheCityIsBuiltUp()
+        {
+            var plan = new WorldPlan(20261210, 64);
+            plan.SetPlaces(new System.Collections.Generic.List<PlacedEntry>());
+            plan.PlanCity();
+            int level = plan.City.Lots.Count(l => Mathf.Abs(plan.Map.Sample(l.Position.x, l.Position.z) - l.Position.y) < 0.3f);
+            Assert.That(level, Is.GreaterThanOrEqualTo(plan.City.Lots.Count * 95 / 100), "lots are levelled, doors at ground level");
+            Assert.That(plan.City.Lots.Count(l => CityPlanner.IsOpen(l.Kind)), Is.GreaterThan(20), "parks, playgrounds, plazas and car parks");
+            int city = 0, built = 0;
+            for (float z = 10f; z < WorldGrid.k_SizeZ; z += 20f)
+            for (float x = 10f; x < WorldGrid.k_SizeX; x += 20f)
+            {
+                if (!CityPlanner.HasStreets(plan, x, z) || plan.Map.Sample(x, z) < 1.5f || plan.WetMask.Sample(x, z) > 0.1f) continue;
+                city++;
+                if (plan.InPlace(x, z, 4f) || plan.RoadMask.Sample(x, z) > 0.2f) built++;
+            }
+            float share = built / (float)city;
+            Assert.That(share, Is.GreaterThan(0.6f), $"city ground under buildings, open lots or streets: {share:P0} of {city} samples");
+        }
+
+        [Test]
+        public void LightSwitchTurnsTheRoomLightsOnAndOff()
+        {
+            var light = new GameObject("Room Light").AddComponent<Light>();
+            var room = new GameObject("Light Switch").AddComponent<Game.Interaction.LightSwitch>();
+            room.Configure(new[] { light }, null, false);
+            Assert.IsFalse(light.enabled);
+            Assert.AreEqual("Lights on", room.Prompt);
+            room.Interact(null);
+            Assert.IsTrue(light.enabled);
+            Assert.AreEqual("Lights off", room.Prompt);
+            room.Interact(null);
+            Assert.IsFalse(light.enabled);
+            Object.DestroyImmediate(light.gameObject);
+            Object.DestroyImmediate(room.gameObject);
+        }
     }
 }

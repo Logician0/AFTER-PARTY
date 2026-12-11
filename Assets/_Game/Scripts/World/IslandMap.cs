@@ -67,6 +67,30 @@ namespace Game.World
             }
         }
 
+        /// <summary>
+        /// Flattens a turned rectangle (local x across, z forward, after yaw degrees about centre) to a height with a
+        /// smooth border: city lots levelled to their street (D-147).
+        /// </summary>
+        public void FlattenBox(Vector2 centre, float yaw, Rect local, float height, float border)
+        {
+            float reach = Mathf.Sqrt(Mathf.Max(local.xMin * local.xMin, local.xMax * local.xMax) + Mathf.Max(local.yMin * local.yMin, local.yMax * local.yMax)) + border;
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((centre.x - reach) / Spacing)), i1 = Mathf.Min(Width - 1, Mathf.CeilToInt((centre.x + reach) / Spacing));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((centre.y - reach) / Spacing)), j1 = Mathf.Min(Depth - 1, Mathf.CeilToInt((centre.y + reach) / Spacing));
+            float r = -yaw * Mathf.Deg2Rad, cos = Mathf.Cos(r), sin = Mathf.Sin(r);
+            for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+            {
+                float wx = i * Spacing - centre.x, wz = j * Spacing - centre.y;
+                float x = wx * cos + wz * sin, z = -wx * sin + wz * cos; // into the lot frame
+                float dx = Mathf.Max(local.xMin - x, 0f, x - local.xMax);
+                float dz = Mathf.Max(local.yMin - z, 0f, z - local.yMax);
+                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d >= border) continue;
+                float t = Mathf.SmoothStep(0f, 1f, d / border);
+                Heights[j * Width + i] = Mathf.Lerp(height, Heights[j * Width + i], t);
+            }
+        }
+
         /// <summary>True if any sample in the tile is above the given height (tiles that need a terrain).</summary>
         public bool TileHasLand(Vector2Int tile, float above = -3f)
         {

@@ -305,7 +305,11 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>
-        /// <summary>The island city (D-146): district skylines, street level, a restaurant terrace, metro entrance, hall and tunnel.</summary>
+        /// <summary>
+        /// The island city (D-146, D-147): district skylines, a street, an open restaurant terrace, each kind of open
+        /// lot, shop interiors of every trade, a living room, a light switch, and the metro (entrance, hall, tunnel).
+        /// Room lights are switched on for the interior shots.
+        /// </summary>
         [MenuItem("Game/World/Capture City Screenshots")]
         public static void CaptureCity()
         {
@@ -313,18 +317,16 @@ namespace Game.EditorTools.World
             var plan = new WorldPlan(WorldBuilder.k_Seed, WorldBuilder.k_HeightSamplesPerTile);
             LocationBuilder.PlanCatalogue(plan);
             plan.PlanCity();
-            var done = new System.Collections.Generic.HashSet<District>();
-            foreach (CityLot lot in plan.City.Lots)
+            foreach (District d in new[] { District.EntertainmentDistrict, District.YachtMarina, District.ServiceDistrict, District.MillionaireVillas })
             {
-                if (!done.Add(lot.District)) continue;
-                // Aerial over the district's lots: look at the centroid of its buildings.
                 Vector3 sum = Vector3.zero;
                 int n = 0;
-                foreach (CityLot l in plan.City.Lots) if (l.District == lot.District) { sum += l.Position; n++; }
+                foreach (CityLot l in plan.City.Lots) if (l.District == d) { sum += l.Position; n++; }
+                if (n == 0) continue;
                 Vector3 centre = sum / n;
                 LoadAround(centre);
-                Vector3 eye = centre + new Vector3(-160f, 120f, -200f);
-                Shot("city_" + lot.District.ToString().ToLowerInvariant() + "_aerial", eye, Quaternion.LookRotation(centre - eye), 55f);
+                Vector3 eye = centre + new Vector3(-140f, 95f, -170f);
+                Shot("city_" + d.ToString().ToLowerInvariant() + "_aerial", eye, Quaternion.LookRotation(centre - eye), 55f);
             }
             // Street level along the longest street.
             List<Vector3> longest = plan.City.Streets[0];
@@ -334,30 +336,69 @@ namespace Game.EditorTools.World
             LoadAround(a);
             Vector3 street = a + side * 7.5f + Vector3.up * 1.8f;
             Shot("city_street_level", street, Quaternion.LookRotation(b + side * 2f + Vector3.up * 4f - street), 70f);
-            // A restaurant terrace.
-            foreach (CityLot lot in plan.City.Lots)
+
+            bool Lot(LotKind kind, int variant, out CityLot found)
             {
-                if (lot.Kind != LotKind.Restaurant) continue;
-                Quaternion q = Quaternion.Euler(0f, lot.Yaw, 0f);
-                LoadAround(lot.Position);
-                Vector3 e = lot.Position + q * new Vector3(9f, 3f, -lot.Size.y * 0.5f - 9f);
-                Shot("city_restaurant_terrace", e, Quaternion.LookRotation(lot.Position + q * new Vector3(0f, 1.2f, -lot.Size.y * 0.5f - 2f) - e), 65f);
-                break;
+                foreach (CityLot l in plan.City.Lots)
+                    if (l.Kind == kind && (variant < 0 || l.Variant == variant)) { found = l; return true; }
+                found = default;
+                return false;
             }
-            // Metro: entrance from the street, the hall, a tunnel.
+            Vector3 P(CityLot l, Vector3 local) => l.Position + Quaternion.Euler(0f, l.Yaw, 0f) * local;
+            void Look(string name, CityLot l, Vector3 eye, Vector3 at, float fov, bool lights)
+            {
+                LoadAround(l.Position);
+                if (lights) LightsOn(l.Position, Mathf.Max(l.Size.x, l.Size.y));
+                Vector3 e = P(l, eye);
+                Shot(name, e, Quaternion.LookRotation(P(l, at) - e), fov);
+            }
+            if (Lot(LotKind.Restaurant, -1, out CityLot r))
+                Look("city_restaurant_terrace", r, new Vector3(8f, 2.6f, -r.Size.y * 0.5f - 9f), new Vector3(0f, 1.2f, -r.Size.y * 0.5f - 2f), 65f, false);
+            foreach (LotKind open in new[] { LotKind.Park, LotKind.Playground, LotKind.Plaza, LotKind.Parking })
+                if (Lot(open, -1, out CityLot o))
+                    Look("city_" + open.ToString().ToLowerInvariant(), o, new Vector3(-o.Size.x * 0.55f, 7f, -o.Size.y * 0.75f), new Vector3(0f, 0.5f, 0f), 60f, false);
+            for (int v = 0; v < 4; v++)
+                if (Lot(LotKind.Shophouse, v, out CityLot shop))
+                    Look("city_shop_" + ((SignArt.Style)v).ToString().ToLowerInvariant(), shop, new Vector3(-shop.Size.x * 0.32f, 1.65f, -shop.Size.y * 0.5f + 0.9f),
+                        new Vector3(shop.Size.x * 0.2f, 0.9f, shop.Size.y * 0.3f), 75f, true);
+            if (Lot(LotKind.Restaurant, -1, out CityLot bar))
+                Look("city_restaurant_inside", bar, new Vector3(-bar.Size.x * 0.32f, 1.65f, -bar.Size.y * 0.5f + 0.9f), new Vector3(bar.Size.x * 0.2f, 1f, bar.Size.y * 0.35f), 75f, true);
+            if (Lot(LotKind.Apartment, -1, out CityLot home))
+            {
+                Look("city_home_living", home, new Vector3(-home.Size.x * 0.35f, 1.6f, -home.Size.y * 0.5f + 0.9f), new Vector3(home.Size.x * 0.15f, 0.8f, home.Size.y * 0.1f), 75f, true);
+                foreach (Game.Interaction.LightSwitch sw in Object.FindObjectsByType<Game.Interaction.LightSwitch>(FindObjectsSortMode.None))
+                {
+                    if ((sw.transform.position - home.Position).sqrMagnitude > 20f * 20f) continue;
+                    Vector3 face = -sw.transform.forward; // the plate faces -z
+                    Vector3 e = sw.transform.position + face * 0.9f + Vector3.up * 0.15f;
+                    Shot("city_light_switch", e, Quaternion.LookRotation(sw.transform.position - e), 60f);
+                    break;
+                }
+            }
+            // Metro: entrance from the street, the hall from two sides, a tunnel.
             MetroStation st = plan.City.Stations[0];
             foreach (MetroStation m in plan.City.Stations) if (m.District == District.EntertainmentDistrict) st = m;
             LoadAround(st.Entrance);
             float yaw = st.EntranceYaw * Mathf.Deg2Rad;
             var dir = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
-            Vector3 top = st.Entrance - dir * 9f + Vector3.up * 3f + Vector3.Cross(Vector3.up, dir) * 4f;
-            Shot("metro_entrance", top, Quaternion.LookRotation(st.Entrance + dir * 4f - top), 65f);
-            Vector3 hall = new Vector3(st.Surface.x, st.Floor + 1.7f, st.Surface.z) + dir * 12f;
-            Shot("metro_station_hall", hall, Quaternion.LookRotation(-dir + Vector3.down * 0.05f), 80f);
+            Vector3 top = st.Entrance - dir * 16f + Vector3.up * 7f - Vector3.Cross(Vector3.up, dir) * 10f;
+            Shot("metro_entrance", top, Quaternion.LookRotation(st.Entrance + dir * 3f - top), 65f);
+            Vector3 hallCentre = new Vector3(st.Surface.x, st.Floor, st.Surface.z);
+            Vector3 hall = hallCentre - dir * 14f + Vector3.up * 1.7f;
+            Shot("metro_station_hall", hall, Quaternion.LookRotation(dir + Vector3.down * 0.05f), 80f);
+            Vector3 hall2 = hallCentre + dir * 8f + Vector3.up * 1.7f;
+            Shot("metro_station_gates", hall2, Quaternion.LookRotation(-dir + Vector3.down * 0.05f), 80f);
             MetroTunnel tunnel = plan.City.Tunnels[0];
             Vector3 t0 = tunnel.Path[3] + Vector3.up * 1.8f, t1 = tunnel.Path[12] + Vector3.up * 1.6f;
             Shot("metro_tunnel", t0, Quaternion.LookRotation(t1 - t0), 75f);
             Debug.Log("[WorldScreenshots] Wrote city shots to " + k_Folder);
+        }
+
+        /// <summary>Turns on the room lights of buildings around a point (for interior shots).</summary>
+        static void LightsOn(Vector3 near, float radius)
+        {
+            foreach (Game.Interaction.LightSwitch sw in Object.FindObjectsByType<Game.Interaction.LightSwitch>(FindObjectsSortMode.None))
+                if (!sw.IsOn && (sw.transform.position - near).sqrMagnitude < radius * radius) sw.Interact(null);
         }
 
         static Vector3 Shore(WorldPlan plan, Vector3 from, Vector3 direction)

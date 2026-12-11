@@ -192,14 +192,33 @@ namespace Game.EditorTools.World
             return count;
         }
 
-        static bool Put(WorldPlan plan, GameObject prefab, Transform parent, Vector3 spot, float yaw, string name)
+        /// <summary>Abandoned cars left in car park bays (D-147).</summary>
+        public static int PlaceParked(WorldPlan plan, Transform city, List<(Vector3 at, float yaw)> bays)
         {
-            float y = plan.Map.Sample(spot.x, spot.z);
+            Dictionary<string, GameObject> prefabs = BuildPrefabs();
+            var random = new System.Random(k_Seed + 29);
+            var parent = new GameObject("Parked Cars").transform;
+            parent.SetParent(city, false);
+            int count = 0;
+            foreach ((Vector3 at, float yaw) in bays)
+            {
+                string id = k_RoadWrecks[random.Next(k_RoadWrecks.Length)];
+                if (Put(plan, prefabs[id], parent, at, yaw + (float)(random.NextDouble() - 0.5) * 6f, $"{id} parked {count}", at.y + 0.02f)) count++;
+            }
+            return count;
+        }
+
+        /// <summary>Places a wreck on the ground (or on a given surface height, skipping the clearance check: car park bays).</summary>
+        static bool Put(WorldPlan plan, GameObject prefab, Transform parent, Vector3 spot, float yaw, string name, float surface = float.NaN)
+        {
+            bool bay = !float.IsNaN(surface);
+            float y = bay ? surface + 0.06f : plan.Map.Sample(spot.x, spot.z);
             if (y < 0.6f) return false;                                                      // beach edge and sea
             if ((spot - plan.MansionSite).sqrMagnitude < 70f * 70f) return false;            // the mansion grounds stay clean
             spot.y = y - 0.06f; // settle the tyres into the road surface, never above it
-            if (Physics.CheckSphere(spot + Vector3.up * 1.2f, 2.8f, ~0, QueryTriggerInteraction.Ignore)) return false; // buildings, other wrecks
+            if (!bay && Physics.CheckSphere(spot + Vector3.up * 1.2f, 2.8f, ~0, QueryTriggerInteraction.Ignore)) return false; // buildings, other wrecks
             Vector3 n = Normal(plan.Map, spot.x, spot.z);
+            if (bay) n = Vector3.up;
             if (n.y < 0.9f) return false;                                                    // too steep
             GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.name = name;
