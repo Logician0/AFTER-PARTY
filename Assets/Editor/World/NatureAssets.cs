@@ -89,17 +89,12 @@ namespace Game.EditorTools.World
                 minWidth = w0, maxWidth = w1, minHeight = h0, maxHeight = h1,
                 noiseSpread = spread,
             };
-            // The scans' colour is a pale, sunlit olive; these tints bring it to a living tropical green (fresh)
-            // and a straw tone (dry) under the island's strong sun.
-            var fresh = new Color(0.5f, 0.66f, 0.34f);
-            var dry = new Color(0.68f, 0.64f, 0.4f);
-            // The lawn balances low continuous turf (Grass) with bushier scanned clumps (GrassB) in patches; tall
-            // wild tufts stand in drifts (GrassTall). Turf alone looks like a mown lawn, clumps alone like a crop.
-            var turfFresh = new Color(0.78f, 0.88f, 0.62f);
-            var turfDry = new Color(0.92f, 0.84f, 0.6f);
-            details[(int)DetailKind.Grass] = Clump("T_GrassScan_Turf", 1.1f, 1.7f, 0.2f, 0.34f, turfFresh, turfDry, 0.25f);
-            details[(int)DetailKind.GrassB] = Clump("T_GrassScan_Clump", 0.6f, 1.0f, 0.3f, 0.52f, fresh, dry, 0.3f);
-            details[(int)DetailKind.GrassShort] = Clump("T_GrassScan_Turf2", 0.8f, 1.2f, 0.1f, 0.19f, turfFresh * 0.95f, turfDry, 0.35f);
+            // Grass is real blade geometry drawn by the Game/Grass shader (D-141): a lush lawn patch, a clumpy taller
+            // patch mixed with it in soft patches, and a short patch for edges; scanned wild tufts stay as accents.
+            Material blades = GrassMaterial();
+            details[(int)DetailKind.Grass] = MeshDetail("GrassLawn", BladePatch("GrassLawn", 11, 68, 0.5f, 0.2f, 0.48f, 1, 0.12f), blades, 0.8f, 1.25f);
+            details[(int)DetailKind.GrassB] = MeshDetail("GrassClumps", BladePatch("GrassClumps", 23, 48, 0.45f, 0.28f, 0.68f, 3, 0.3f), blades, 0.8f, 1.2f);
+            details[(int)DetailKind.GrassShort] = MeshDetail("GrassShort", BladePatch("GrassShort", 37, 44, 0.5f, 0.08f, 0.22f, 1, 0.1f), blades, 0.8f, 1.3f);
             details[(int)DetailKind.GrassTall] = Clump("T_GrassScan_Tall", 0.45f, 0.8f, 0.5f, 0.95f, new Color(0.56f, 0.68f, 0.38f), new Color(0.74f, 0.66f, 0.42f), 0.18f);
             details[(int)DetailKind.Fern] = MeshDetail("Fern", Scan("fern_02_b", 1f), ScanMaterial("fern_02", "fern_02", true), 1.4f, 2.4f);
             details[(int)DetailKind.Calathea] = MeshDetail("Calathea", Scan("calathea_orbifolia_01_a", 1f), ScanMaterial("calathea_orbifolia_01", "calathea_orbifolia_01", true), 1.6f, 2.6f);
@@ -441,6 +436,101 @@ namespace Game.EditorTools.World
             Object.DestroyImmediate(root);
             Debug.Log($"[NatureAssets] {id}: {manifest.tris} tris near, far copy for distance, {manifest.size[1]:F1} m tall");
             return prefab;
+        }
+
+        /// <summary>Material for the blade grass (Game/Grass shader); fades blades out at the terrain detail distance.</summary>
+        static Material GrassMaterial()
+        {
+            string path = $"{k_Folder}/M_GrassBlades.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Game/Grass"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = Shader.Find("Game/Grass");
+            material.SetFloat("_FadeEnd", 90f);
+            material.SetColor("_RootColor", new Color(0.17f, 0.23f, 0.08f));
+            material.SetColor("_MidColor", new Color(0.29f, 0.41f, 0.13f));
+            material.SetColor("_TipColor", new Color(0.47f, 0.54f, 0.23f));
+            material.SetColor("_DryColor", new Color(0.66f, 0.6f, 0.35f));
+            material.SetFloat("_DryAmount", 0.45f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>
+        /// A patch of grass blades (seeded): blades grow in clumps and lean away from each clump's centre, each a tapered,
+        /// curved strip of three segments and a tip (5 triangles). Writes the per-vertex data Game/Grass expects.
+        /// </summary>
+        static Mesh BladePatch(string name, int seed, int count, float radius, float minHeight, float maxHeight, int clumps, float clumpSpread)
+        {
+            var rng = new System.Random(seed);
+            float R() => (float)rng.NextDouble();
+            var centres = new Vector2[clumps];
+            for (int c = 0; c < clumps; c++)
+            {
+                float a = R() * Mathf.PI * 2f, d = clumps == 1 ? 0f : radius * 0.55f * Mathf.Sqrt(R());
+                centres[c] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+            }
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uv0 = new List<Vector4>();
+            var uv1 = new List<Vector4>();
+            var tris = new List<int>();
+            float[] rows = { 0f, 0.38f, 0.72f };
+            for (int b = 0; b < count; b++)
+            {
+                Vector2 centre = centres[b % clumps];
+                float spread = clumps == 1 ? radius : clumpSpread;
+                float a = R() * Mathf.PI * 2f, d = spread * Mathf.Sqrt(R());
+                Vector2 root2 = centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                if (root2.magnitude > radius) root2 = root2.normalized * radius * R();
+                Vector2 away = (root2 - centre).sqrMagnitude > 1e-4f ? (root2 - centre).normalized : new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                float yaw = R() * Mathf.PI * 2f;
+                var side = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw));
+                var lean = (new Vector3(away.x, 0f, away.y) * 0.7f + new Vector3(R() - 0.5f, 0f, R() - 0.5f)).normalized;
+                float h = Mathf.Lerp(minHeight, maxHeight, Mathf.Pow(R(), 0.8f));
+                float bend = Mathf.Lerp(0.18f, 0.75f, R() * R() * 0.6f + R() * 0.4f) * h;
+                float halfWidth = Mathf.Lerp(0.0045f, 0.009f, R());
+                float rnd = R();
+                var root = new Vector3(root2.x, 0f, root2.y);
+                Vector3 At(float t) => root + Vector3.up * (h * t * (1f - 0.18f * t * t * bend / h)) + lean * (bend * t * t);
+                int start = verts.Count;
+                for (int r = 0; r <= rows.Length; r++)
+                {
+                    float t = r < rows.Length ? rows[r] : 1f;
+                    Vector3 centreLine = At(t);
+                    Vector3 tangent = (At(Mathf.Min(t + 0.05f, 1f)) - At(Mathf.Max(t - 0.05f, 0f))).normalized;
+                    Vector3 normal = Vector3.Cross(side, tangent).normalized;
+                    float w = r < rows.Length ? halfWidth * Mathf.Pow(1f - t, 0.6f) : 0f;
+                    int sides = r < rows.Length ? 2 : 1;
+                    for (int k = 0; k < sides; k++)
+                    {
+                        float sgn = sides == 1 ? 0f : (k == 0 ? -1f : 1f);
+                        verts.Add(centreLine + side * (sgn * w));
+                        normals.Add(normal);
+                        uv0.Add(new Vector4(sgn, t, rnd, h));
+                        uv1.Add(new Vector4(side.x, side.z, w, 0f));
+                    }
+                }
+                for (int r = 0; r < rows.Length - 1; r++)
+                {
+                    int i = start + r * 2;
+                    tris.AddRange(new[] { i, i + 2, i + 1, i + 1, i + 2, i + 3 });
+                }
+                int last = start + (rows.Length - 1) * 2;
+                tris.AddRange(new[] { last, last + 2, last + 1 });
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uv0);
+            mesh.SetUVs(1, uv1);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static DetailPrototype MeshDetail(string name, Mesh mesh, Material material, float minScale, float maxScale)

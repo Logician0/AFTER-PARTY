@@ -21,6 +21,7 @@ namespace Game.EditorTools.World
         public const int k_Seed = 20261210;
         public const int k_HeightSamplesPerTile = 256;   // 257 heightmap, about 1.95 m spacing
         const int k_AlphamapResolution = 256;     // about 2 m per splat texel
+        const float k_BladePatchShare = 0.35f;    // blade grass patches per painted density unit (D-141)
         const int k_DetailResolution = 512;       // 1 m per grass and plant cell (Unity draws at most 16 per cell, D-129)
         const int k_FarStep = 8;                  // far proxy: every 8th sample, about 15.6 m
         const float k_HeightRange = WorldGrid.k_MaxHeight - WorldGrid.k_MinHeight;
@@ -44,7 +45,7 @@ namespace Game.EditorTools.World
             ("Sand", "coast_sand_01", 5f, new Color(1.5f, 1.45f, 1.55f), new Color(0.76f, 0.66f, 0.55f)),
             ("WetSand", "damp_beach_sand", 5f, new Color(1.1f, 1.08f, 1.02f), new Color(0.52f, 0.47f, 0.39f)),
             ("JungleFloor", "brown_mud_leaves_01", 4f, new Color(0.95f, 1.05f, 0.85f), new Color(0.37f, 0.35f, 0.17f)),
-            ("Grass", "leafy_grass", 4f, new Color(0.62f, 0.98f, 0.46f), new Color(0.37f, 0.50f, 0.16f)),
+            ("Grass", "leafy_grass", 4f, new Color(0.48f, 0.74f, 0.33f), new Color(0.30f, 0.41f, 0.14f)),
             ("Rock", "mossy_rock", 6f, new Color(1f, 1f, 1f), new Color(0.42f, 0.42f, 0.34f)),
             ("Mud", "forest_leaves_04", 4f, new Color(0.6f, 0.55f, 0.5f), new Color(0.31f, 0.21f, 0.12f)),
             ("Laterite", "red_laterite_soil_stones", 5f, new Color(1f, 1f, 1f), new Color(0.40f, 0.24f, 0.18f)),
@@ -323,12 +324,13 @@ namespace Game.EditorTools.World
                 float fringe = 1f - Smooth(0.35f, 0.8f, edge);
                 // The main grass splits between two clump shapes in patches; wild tall tufts stand in drifts.
                 float inner = density * (1f - fringe);
+                float blades = k_BladePatchShare; // blade patches carry about 50 blades each (D-141)
                 float mix = Mathf.PerlinNoise(x * 0.07f + 3.1f, z * 0.07f + 7.7f);
                 float tall = Smooth(0.62f, 0.85f, Mathf.PerlinNoise(x * 0.045f + 8.2f, z * 0.045f + 1.4f)) * 0.25f;
-                layers[(int)DetailKind.Grass][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * mix * (1f - tall)), 0, 16);
-                layers[(int)DetailKind.GrassB][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * (1f - mix) * (1f - tall)), 0, 16);
+                layers[(int)DetailKind.Grass][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * blades * mix * (1f - tall)), 0, 16);
+                layers[(int)DetailKind.GrassB][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * blades * (1f - mix) * (1f - tall)), 0, 16);
                 layers[(int)DetailKind.GrassTall][j, i] = Mathf.Clamp(Mathf.RoundToInt(inner * tall + (roll > 0.992f ? 1f : 0f)), 0, 16);
-                layers[(int)DetailKind.GrassShort][j, i] = Mathf.Clamp(Mathf.RoundToInt(density * fringe * 0.8f + (roll < 0.25f * edge ? 1f : 0f)), 0, 16);
+                layers[(int)DetailKind.GrassShort][j, i] = Mathf.Clamp(Mathf.RoundToInt(density * blades * fringe * 0.8f + (roll < 0.25f * edge ? 1f : 0f)), 0, 16);
                 if (edge < 0.4f) continue; // no plants or pebbles in the fringe
                 bool forest = biome == Biome.Jungle || biome == Biome.Highland || biome == Biome.Mangrove;
                 if (forest && roll < (biome == Biome.Mangrove ? 0.05f : 0.11f))
@@ -374,7 +376,7 @@ namespace Game.EditorTools.World
                     float d = Vector2.Distance(new Vector2(x, z), new Vector2(s.Position.x, s.Position.z));
                     float ragged = radius * (0.75f + 0.5f * Hash01(Mathf.FloorToInt(x / cell), Mathf.FloorToInt(z / cell), 5));
                     if (d > ragged) continue;
-                    int want = Mathf.RoundToInt(Mathf.Lerp(12f, 5f, d / ragged));
+                    int want = Mathf.RoundToInt(Mathf.Lerp(12f, 5f, d / ragged) * k_BladePatchShare);
                     if (want > layers[(int)DetailKind.Grass][j, i]) layers[(int)DetailKind.Grass][j, i] = want;
                     if (d < 1.2f) layers[(int)DetailKind.GrassTall][j, i] = Mathf.Max(layers[(int)DetailKind.GrassTall][j, i], 1); // a few tall tufts hug the trunk
                     layers[(int)DetailKind.GrassShort][j, i] = Mathf.Max(layers[(int)DetailKind.GrassShort][j, i], d < 1.2f ? 3 : 1);
