@@ -46,10 +46,11 @@ INTERIOR_MODELS = [
 # Modern hotel style wake-up room (D-132): contemporary furniture and finishes.
 HOTEL_MODELS = [
     "mid_century_lounge_chair", "modern_wooden_cabinet", "Ottoman_01",
-    "side_table_01", "desk_lamp_arm_01", "throw_pillows_01", "ceramic_vase_01", "ceramic_vase_03", "brass_vase_02",
+    "side_table_01", "desk_lamp_arm_01", "ceramic_vase_01", "ceramic_vase_03", "brass_vase_02",
     "wooden_bowl_01", "standing_picture_frame_02", "hanging_picture_frame_01",
 ]
-HOTEL_TEXTURES = ["laminate_floor_02", "american_walnut_veneer", "leather_white"]
+BED_TEXTURES = ["rough_linen", "waffle_pique_cotton", "knitted_fleece"]  # soft bed fabrics (D-134), 1k
+HOTEL_TEXTURES = ["laminate_floor_02", "american_walnut_veneer"]
 
 MANSION_MODELS = [
     "bull_head", "horse_head", "lion_head", "fancy_picture_frame_01", "fancy_picture_frame_02", "hanging_picture_frame_02",
@@ -125,7 +126,7 @@ def license_rows(date="2026-12-11"):
     elif "--mansion" in sys.argv:
         chosen = MANSION_TEXTURES + MANSION_MODELS
     elif "--hotel" in sys.argv:
-        chosen = HOTEL_TEXTURES + HOTEL_MODELS
+        chosen = HOTEL_TEXTURES + HOTEL_MODELS + BED_TEXTURES
     elif "--skies" in sys.argv:
         chosen = SKIES
     else:
@@ -136,7 +137,7 @@ def license_rows(date="2026-12-11"):
         use = ("location buildings" if asset in BUILDING_TEXTURES else
                "building interiors" if asset in INTERIOR_TEXTURES + INTERIOR_MODELS else
                "island sky and ambient light" if asset in SKIES else
-               "modern wake-up bedroom" if asset in HOTEL_TEXTURES + HOTEL_MODELS else "island terrain and props")
+               "modern wake-up bedroom" if asset in HOTEL_TEXTURES + HOTEL_MODELS + BED_TEXTURES else "island terrain and props")
         print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | {use} |")
     for asset in ([] if any(a in sys.argv for a in ("--buildings", "--interiors", "--skies", "--mansion", "--hotel")) else AMBIENTCG):
         print(f"| {asset} | https://ambientcg.com/view?id={asset} | Lennart Demes (ambientCG) | CC0 | none required | {date} | terrain grass |")
@@ -168,4 +169,6 @@ if __name__ == "__main__":
         print("hotel texture", a); polyhaven_texture(a, "2k")
     for a in HOTEL_MODELS:
         print("hotel model", a); polyhaven_model(a)
+    for a in BED_TEXTURES:
+        print("bed texture", a); polyhaven_texture(a, "1k")
     print("done:", os.path.abspath(ROOT))

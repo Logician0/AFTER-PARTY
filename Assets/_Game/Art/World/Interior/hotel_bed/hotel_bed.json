@@ -1,0 +1,51 @@
+{
+ "materials": [
+  {
+   "name": "hotel_bed_runner",
+   "diff": "hotel_bed_runner_diff_1k.jpg",
+   "nor": "hotel_bed_runner_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hotel_bed_walnut",
+   "diff": "hotel_bed_walnut_diff_1k.jpg",
+   "nor": "hotel_bed_walnut_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hotel_bed_linen",
+   "diff": "hotel_bed_linen_diff_1k.jpg",
+   "nor": "hotel_bed_linen_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hotel_bed_duvet",
+   "diff": "hotel_bed_duvet_diff_1k.jpg",
+   "nor": "hotel_bed_duvet_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hotel_bed_cushion",
+   "diff": "hotel_bed_cushion_diff_1k.jpg",
+   "nor": "hotel_bed_cushion_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hotel_bed_boucle",
+   "diff": "hotel_bed_boucle_diff_1k.jpg",
+   "nor": "hotel_bed_boucle_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  3.56,
+  1.478,
+  2.349
+ ]
+}

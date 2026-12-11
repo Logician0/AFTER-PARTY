@@ -8,7 +8,7 @@ namespace Game.EditorTools
     /// <summary>
     /// The Crown Mansion master bedroom where the player wakes up (D-132): a modern suite in the style of a five
     /// star hotel room, 5.6 by 6 m with a 3 m ceiling, entered through a door in the foyer's west wall.
-    /// Oak floor, warm plaster walls, a walnut feature wall behind an upholstered king bed, bedside pendants, a
+    /// Oak floor, warm plaster walls, a walnut feature wall behind a soft king bed with a channel tufted velvet headboard (modelled in Blender), bedside pendants, a
     /// floating credenza, a lounge chair by a tall window with sheer and blackout curtains, a wool rug, a tray
     /// ceiling with cove light and downlights, and two contemporary canvases (tools/art/paint_mansion.py).
     /// Furniture is Poly Haven CC0 (InteriorProps); the shell, bed and canvases are built here with metre scaled
@@ -29,7 +29,7 @@ namespace Game.EditorTools
         const float k_Sill = 0.45f, k_Head = 2.6f;
         const float k_BedZ = 3.45f;                       // bed centre line (z)
 
-        static Material s_Floor, s_Wall, s_Ceiling, s_Walnut, s_Groove, s_Leather, s_Linen, s_Throw, s_Sheer, s_Drape,
+        static Material s_Floor, s_Wall, s_Ceiling, s_Walnut, s_Groove, s_Sheer, s_Drape,
             s_Bronze, s_Glass, s_Glow, s_Cove, s_Rug, s_ArtField, s_ArtArcs;
 
         // inner faces: walls are centred on x0, x1, z0, z1
@@ -59,9 +59,6 @@ namespace Game.EditorTools
             s_Ceiling = BuildingMaterials.Plain(m + "Ceiling", new Color(0.96f, 0.94f, 0.9f), 0.05f); // smooth painted, no texture
             s_Walnut = BuildingMaterials.Textured(m + "Walnut", "american_walnut_veneer", Color.white, 1.2f, 0.45f, 2048);
             s_Groove = BuildingMaterials.Plain(m + "Groove", new Color(0.06f, 0.04f, 0.03f), 0.1f);
-            s_Leather = BuildingMaterials.Textured(m + "Headboard", "leather_white", new Color(0.72f, 0.64f, 0.56f), 0.6f, 0.3f, 2048);
-            s_Linen = BuildingMaterials.Plain(m + "Linen", new Color(0.95f, 0.94f, 0.91f), 0.1f);
-            s_Throw = BuildingMaterials.Textured(m + "Throw", "velour_velvet", new Color(0.3f, 0.36f, 0.38f), 0.6f, 0.25f, 2048);
             s_Drape = BuildingMaterials.Textured(m + "Drape", "velour_velvet", new Color(0.5f, 0.45f, 0.4f), 0.8f, 0.2f, 2048);
             s_Sheer = BuildingMaterials.Plain(m + "Sheer", new Color(0.97f, 0.95f, 0.9f, 0.55f), 0.1f);
             s_Sheer.SetFloat("_Surface", 1f);
@@ -165,33 +162,8 @@ namespace Game.EditorTools
 
         // ── Bed ──────────────────────────────────────────────────────────────────
 
-        static void Bed(Transform room)
-        {
-            Transform bed = new GameObject("King Bed").transform;
-            bed.SetParent(room, false);
-            float x0 = W + 0.12f, x1 = x0 + 2.12f, half = 0.98f, z = k_BedZ;
-            float xc = (x0 + x1) * 0.5f, len = x1 - x0;
-            // Floating platform: a recessed plinth under a walnut base.
-            MBox(bed, "Plinth", new Vector3(xc, 0.1f, z), new Vector3(len - 0.3f, 0.1f, half * 2f - 0.3f), s_Groove);
-            MBox(bed, "Base", new Vector3(xc, 0.25f, z), new Vector3(len, 0.2f, half * 2f), s_Walnut);
-            MBox(bed, "Mattress", new Vector3(xc + 0.02f, 0.47f, z), new Vector3(len - 0.06f, 0.24f, half * 2f - 0.06f), s_Linen, collider: false);
-            MBox(bed, "Duvet", new Vector3(x1 - 0.78f, 0.61f, z), new Vector3(1.58f, 0.06f, half * 2f + 0.02f), s_Linen, collider: false);
-            MBox(bed, "Duvet_Turn", new Vector3(x1 - 1.52f, 0.645f, z), new Vector3(0.14f, 0.06f, half * 2f), s_Linen, collider: false);
-            MBox(bed, "Runner", new Vector3(x1 - 0.42f, 0.65f, z), new Vector3(0.5f, 0.025f, half * 2f + 0.08f), s_Throw, collider: false);
-            foreach (float side in new[] { -1f, 1f })
-            {
-                MBox(bed, "Duvet_Drop", new Vector3(x1 - 0.78f, 0.47f, z + side * (half + 0.015f)), new Vector3(1.58f, 0.3f, 0.03f), s_Linen, collider: false);
-                MBox(bed, "Runner_Drop", new Vector3(x1 - 0.42f, 0.52f, z + side * (half + 0.045f)), new Vector3(0.5f, 0.25f, 0.02f), s_Throw, collider: false);
-                MBox(bed, "Pillow_Back", new Vector3(x0 + 0.2f, 0.72f, z + side * 0.46f), new Vector3(0.18f, 0.48f, 0.82f), s_Linen, collider: false);
-                MBox(bed, "Pillow", new Vector3(x0 + 0.42f, 0.66f, z + side * 0.46f), new Vector3(0.42f, 0.16f, 0.76f), s_Linen, collider: false);
-            }
-            Place(bed, "throw_pillows_01", new Vector3(x0 + 0.62f, 0.56f, z), -90f);
-            // Upholstered headboard wider than the bed, nightstands tucked under its wings.
-            MBox(bed, "Headboard", new Vector3(W + 0.1f, 0.85f, z), new Vector3(0.1f, 1.2f, 3.5f), s_Leather);
-            for (float zz = z - 1.75f + 0.35f; zz < z + 1.74f; zz += 0.35f)
-                MBox(bed, "Headboard_Seam", new Vector3(W + 0.151f, 0.85f, zz), new Vector3(0.004f, 1.2f, 0.01f), s_Groove, collider: false);
-            MBox(bed, "Headboard_Ledge", new Vector3(W + 0.1f, 1.47f, z), new Vector3(0.14f, 0.04f, 3.54f), s_Walnut, collider: false);
-        }
+        /// <summary>The soft king bed modelled and cloth draped in Blender (tools/art/blender_bed.py, D-134).</summary>
+        static void Bed(Transform room) => Against(room, "hotel_bed", 'W', k_BedZ, out_: 0f);
 
         // ── Window ───────────────────────────────────────────────────────────────
 
@@ -254,7 +226,7 @@ namespace Game.EditorTools
             Vector3 reading = Place(d, "side_table_01", new Vector3(-0.42f, 0f, 1.95f), 90f);
             Place(d, "desk_lamp_arm_01", reading + new Vector3(0f, InteriorProps.Size("side_table_01").y, 0f), 200f);
             Place(d, "potted_plant_04", new Vector3(W + 0.35f, 0f, S + 0.4f), 0f);
-            Place(d, "Ottoman_01", new Vector3(-2.95f, 0f, k_BedZ), 90f);
+            Place(d, "Ottoman_01", new Vector3(-2.6f, 0f, k_BedZ), 90f);
         }
 
         /// <summary>Canvas in a slim walnut float frame, centred on a wall at `along`, centre height y.</summary>

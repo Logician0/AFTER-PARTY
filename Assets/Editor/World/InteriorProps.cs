@@ -46,7 +46,6 @@ namespace Game.EditorTools.World
             ["cardboard_box_01"] = new Spec(solid: true),
             // Modern wake-up room (D-132): small pieces stand on furniture and do not collide.
             ["desk_lamp_arm_01"] = new Spec(solid: false),
-            ["throw_pillows_01"] = new Spec(width: 0.9f, solid: false),
             ["ceramic_vase_01"] = new Spec(height: 0.34f, solid: false),
             ["ceramic_vase_03"] = new Spec(height: 0.4f, solid: false),
             ["brass_vase_02"] = new Spec(height: 0.3f, solid: false),

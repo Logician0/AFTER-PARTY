@@ -72,7 +72,7 @@ def buildings():
             copy(os.path.join(SRC, "polyhaven", t, name), os.path.join(ART, "Buildings", t, name))
 
 
-MANSION = ["velour_velvet", "laminate_floor_02", "american_walnut_veneer", "leather_white"]  # modern wake-up room (D-132)
+MANSION = ["velour_velvet", "laminate_floor_02", "american_walnut_veneer"]  # modern wake-up room (D-132)
 
 
 def mansion():
