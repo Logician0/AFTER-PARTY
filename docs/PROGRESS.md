@@ -108,3 +108,10 @@
 1. Outdoor zombies on the island.
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
+
+## 2026-12-11 (late): grass, trees, sea
+* Trees, palms and understory plants from CC-BY Sketchfab models (D-139); dense grass at tree bases.
+* Moving sea (Game/Water shader) and underwater view (UnderwaterView) (D-140).
+* Grass rebuilt as instanced blade geometry with the Game/Grass shader after AAA references (D-141); scanned tufts as accents.
+* Tests: EditMode 72/72, PlayMode 22/22. Commits a0f701a, 7c31ec2.
+* Next: measure blade grass frame time (BACKLOG), lay out districts from docs/ISLAND_LOCATIONS.md.
