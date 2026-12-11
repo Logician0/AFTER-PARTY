@@ -38,6 +38,8 @@ namespace Game.AI
         [Header("Body")]
         [Tooltip("Dances while unaware of the player (zombies who were party guests).")]
         [SerializeField] bool m_DancesWhenIdle;
+        [Tooltip("Roll the body onto its side when it dies (animals without a death animation).")]
+        [SerializeField] bool m_ToppleOnDeath;
 
         static readonly int k_Speed = Animator.StringToHash("Speed");
         static readonly int k_Attack = Animator.StringToHash("Attack");
@@ -70,6 +72,17 @@ namespace Game.AI
 
         /// <summary>Party zombies dance until they notice the player.</summary>
         public void SetDancesWhenIdle(bool dances) => m_DancesWhenIdle = dances;
+
+        /// <summary>Body tuning for non human zombies (animals): chase speed, reach, bite damage, eye height.</summary>
+        public void ConfigureBody(float chaseSpeed, float attackRange, float damage, float eyeHeight, float windup, bool toppleOnDeath)
+        {
+            m_ChaseSpeed = chaseSpeed;
+            m_AttackRange = attackRange;
+            m_AttackDamage = damage;
+            m_EyeHeight = eyeHeight;
+            m_Windup = windup;
+            m_ToppleOnDeath = toppleOnDeath;
+        }
 
         /// <summary>Makes the zombie aware of the target now, as if it heard a noise.</summary>
         public void Alert() => m_LastSensed = Time.time;
@@ -233,6 +246,7 @@ namespace Game.AI
             if (m_Animator != null)
             {
                 m_Animator.SetBool(k_Dead, true); // death animation; pooled ragdolls come in Phase 10
+                if (m_ToppleOnDeath) StartCoroutine(Topple(m_Animator.transform, damage.Direction));
             }
             else
             {
@@ -241,6 +255,29 @@ namespace Game.AI
                 transform.position += Vector3.up * 0.3f;
             }
             Destroy(gameObject, m_CorpseSeconds);
+        }
+
+        /// <summary>Rolls the body 90 degrees onto its side, away from the killing blow, and lets it settle on the ground.</summary>
+        System.Collections.IEnumerator Topple(Transform body, Vector3 blow)
+        {
+            Renderer[] parts = body.GetComponentsInChildren<Renderer>();
+            if (parts.Length == 0) yield break;
+            Bounds bounds = parts[0].bounds;
+            foreach (Renderer r in parts) bounds.Encapsulate(r.bounds);
+            float ground = bounds.min.y;
+            Vector3 pivot = bounds.center;
+            Vector3 axis = Vector3.Dot(blow, transform.right) >= 0f ? transform.forward : -transform.forward;
+            float turned = 0f;
+            while (turned < 90f)
+            {
+                float step = Mathf.Min(90f - turned, (40f + turned * 6f) * Time.deltaTime);
+                body.RotateAround(pivot, axis, step);
+                turned += step;
+                yield return null;
+            }
+            bounds = parts[0].bounds;
+            foreach (Renderer r in parts) bounds.Encapsulate(r.bounds);
+            body.position += Vector3.up * (ground - bounds.min.y);
         }
 
         void Stop()

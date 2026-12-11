@@ -1,0 +1,123 @@
+{
+ "kind": "vehicle",
+ "size": [
+  3.424403429031372,
+  2.9797072410583496,
+  11.524263381958008
+ ],
+ "materials": [
+  {
+   "name": "vehbus_05",
+   "diff": "bus_destroyed_Image_8.jpg",
+   "nor": "bus_destroyed_Image_9.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "vehbus_01",
+   "diff": "bus_destroyed_Image_0.jpg",
+   "nor": "bus_destroyed_Image_1.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "vehbus_02",
+   "diff": "bus_destroyed_Image_2.jpg",
+   "nor": "bus_destroyed_Image_3.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "vehbus_03",
+   "diff": "bus_destroyed_Image_4.jpg",
+   "nor": "bus_destroyed_Image_5.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "vehbus_04",
+   "diff": "bus_destroyed_Image_6.jpg",
+   "nor": "bus_destroyed_Image_7.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "metalmetal_tile",
+   "diff": "bus_destroyed_Image_10.jpg",
+   "nor": "bus_destroyed_Image_11.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "materialsrustedmetal",
+   "diff": "bus_destroyed_Image_12.jpg",
+   "nor": "bus_destroyed_Image_13.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 30000
+}

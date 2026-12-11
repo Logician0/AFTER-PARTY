@@ -1,0 +1,43 @@
+{
+ "kind": "vehicle",
+ "size": [
+  2.5521795749664307,
+  2.450348377227783,
+  6.199999809265137
+ ],
+ "materials": [
+  {
+   "name": "Material_84",
+   "diff": "ambulance_Image_0.jpg",
+   "nor": "ambulance_Image_1.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.6526775360107422,
+   "rough": 0.4728977382183075,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "Material_243",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.8929713368415833,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 4069
+}

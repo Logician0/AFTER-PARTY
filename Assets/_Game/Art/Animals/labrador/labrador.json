@@ -1,0 +1,54 @@
+{
+ "kind": "animal",
+ "scale": 103.32558538124185,
+ "ground": 0.04517022721829004,
+ "size": [
+  0.5596455589408883,
+  0.42138356603947236,
+  1.1
+ ],
+ "root": "GLTF_created_0_rootJoint",
+ "clips": [
+  "Idle",
+  "Walk",
+  "Run",
+  "Attack",
+  "Hit",
+  "Death"
+ ],
+ "materials": [
+  {
+   "name": "Coat",
+   "diff": "labrador_Image_0.jpg",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.8040410280227661,
+   "alpha": "OPAQUE",
+   "zdiff": "Z_labrador_Image_0.jpg"
+  },
+  {
+   "name": "Labrador_Retriever_Whiskers.002",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 15163
+}

@@ -1,0 +1,75 @@
+{
+ "kind": "vehicle",
+ "size": [
+  2.1588351726531982,
+  2.142332077026367,
+  4.199999809265137
+ ],
+ "materials": [
+  {
+   "name": "Jeep_details",
+   "diff": "jeep_offroad_Image_4.jpg",
+   "nor": "jeep_offroad_Image_7.png",
+   "mr": "jeep_offroad_Image_5_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "Jeep_body",
+   "diff": "jeep_offroad_Image_0.png",
+   "nor": "jeep_offroad_Image_3.png",
+   "mr": "jeep_offroad_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "CLIP",
+   "zdiff": null
+  },
+  {
+   "name": "Jeep_interior",
+   "diff": "jeep_offroad_Image_8.jpg",
+   "nor": "jeep_offroad_Image_9.png",
+   "mr": "jeep_offroad_Image_5_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "Jeep_tires",
+   "diff": "jeep_offroad_Image_10.jpg",
+   "nor": "jeep_offroad_Image_12.png",
+   "mr": "jeep_offroad_Image_11_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 29999
+}

@@ -1,0 +1,37 @@
+{
+ "kind": "animal",
+ "scale": 0.2840326187209572,
+ "ground": 0.006394684077245315,
+ "size": [
+  0.2688080602804365,
+  0.9062672936511055,
+  1.05
+ ],
+ "root": "_rootJoint",
+ "clips": [
+  "Idle",
+  "Walk",
+  "Run",
+  "Attack",
+  "Death"
+ ],
+ "materials": [
+  {
+   "name": "default4.019",
+   "diff": "pitbull_Image_0.jpg",
+   "nor": "pitbull_Image_1.png",
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": "Z_pitbull_Image_0.jpg"
+  }
+ ],
+ "tris": 12168
+}

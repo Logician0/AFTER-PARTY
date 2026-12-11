@@ -1,0 +1,38 @@
+{
+ "kind": "animal",
+ "scale": 1.1300264865253844,
+ "ground": 0.6962030693290625,
+ "size": [
+  1.3297212909391332,
+  1.2982093349792827,
+  1.55
+ ],
+ "root": "GLTF_created_0_rootJoint",
+ "clips": [
+  "Idle",
+  "Walk",
+  "Run",
+  "Attack",
+  "Hit",
+  "Death"
+ ],
+ "materials": [
+  {
+   "name": "BoarMale",
+   "diff": "boar_coat.jpg",
+   "nor": null,
+   "mr": null,
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 1.0,
+   "alpha": "OPAQUE",
+   "zdiff": "Z_boar_coat.jpg"
+  }
+ ],
+ "tris": 12000
+}

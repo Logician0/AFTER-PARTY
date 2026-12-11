@@ -1,0 +1,27 @@
+{
+ "kind": "vehicle",
+ "size": [
+  2.7748191356658936,
+  1.7581380605697632,
+  5.0
+ ],
+ "materials": [
+  {
+   "name": "Material_99",
+   "diff": "wreck_police_burnt2_Image_3.jpg",
+   "nor": "wreck_police_burnt2_Image_4.png",
+   "mr": "wreck_police_burnt2_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 10349
+}

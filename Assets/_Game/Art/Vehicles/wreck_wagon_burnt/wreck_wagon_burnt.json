@@ -1,0 +1,27 @@
+{
+ "kind": "vehicle",
+ "size": [
+  2.041825771331787,
+  1.341933012008667,
+  4.799999237060547
+ ],
+ "materials": [
+  {
+   "name": "Material_26",
+   "diff": "wreck_wagon_burnt_Image_3.jpg",
+   "nor": "wreck_wagon_burnt_Image_5.png",
+   "mr": "wreck_wagon_burnt_Image_4_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 1494
+}

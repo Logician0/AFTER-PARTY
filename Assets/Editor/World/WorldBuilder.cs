@@ -386,6 +386,7 @@ namespace Game.EditorTools.World
             BuildRivers(plan, ripples);
             int buildings = LocationBuilder.Build(plan);
             Debug.Log($"[WorldBuilder] {buildings} location buildings");
+            VehicleAssets.Place(plan);
             List<GameObject> proxies = BuildFarProxies(plan, landTiles);
 
             // Mansion site on the pad; the house centre (16, 11) sits on the site point.

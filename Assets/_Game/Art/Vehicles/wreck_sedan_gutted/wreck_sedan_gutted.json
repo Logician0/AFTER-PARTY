@@ -1,0 +1,27 @@
+{
+ "kind": "vehicle",
+ "size": [
+  2.7596354484558105,
+  1.6106067895889282,
+  5.300000190734863
+ ],
+ "materials": [
+  {
+   "name": "caprice_low_Material_u1_v1",
+   "diff": "wreck_sedan_gutted_Image_0.jpg",
+   "nor": "wreck_sedan_gutted_Image_2.png",
+   "mr": "wreck_sedan_gutted_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 9995
+}

@@ -37,6 +37,17 @@ namespace Game.EditorTools.World
             LoadAround(r0);
             Shot("island_road_view", Eye(plan, r0), Quaternion.LookRotation(Flat(r1 - r0) + Vector3.down * 0.05f), 75f);
 
+            // A roadside wreck (D-138), seen from the road 10 m back.
+            GameObject wrecks = GameObject.Find("Road Wrecks");
+            if (wrecks != null && wrecks.transform.childCount > 0)
+            {
+                Transform wreck = wrecks.transform.GetChild(wrecks.transform.childCount / 3);
+                Vector3 at = wreck.position;
+                Vector3 back = at - wreck.forward * 8f + wreck.right * 5f;
+                LoadAround(at);
+                Shot("island_wreck_view", Eye(plan, back), Quaternion.LookRotation(Flat(at - back) + Vector3.down * 0.12f), 70f);
+            }
+
             River river = plan.Rivers[0];
             Vector3 w0 = river.Path[river.Path.Count * 2 / 3], w1 = river.Path[river.Path.Count * 2 / 3 + 4];
             Vector3 side = Vector3.Cross(Vector3.up, Flat(w1 - w0)) * 28f;
@@ -186,6 +197,52 @@ namespace Game.EditorTools.World
             Shot("zombie_roster_close", new Vector3(-3.2f, 1.55f, -2.6f), Quaternion.Euler(4f, 0f, 0f), 40f);
             AnimationMode.StopAnimationMode();
             Debug.Log("[WorldScreenshots] Wrote zombie roster shots to " + k_Folder);
+        }
+
+        /// <summary>Animal zombies mid walk and the vehicle set, side by side (D-138), for review.</summary>
+        public static void CaptureAnimalsAndVehicles()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.6f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(40f, 30f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.6f, 0.7f);
+            RenderSettings.ambientEquatorColor = new Color(0.45f, 0.45f, 0.45f);
+            RenderSettings.ambientGroundColor = new Color(0.2f, 0.18f, 0.15f);
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.localScale = Vector3.one * 12f;
+            ground.GetComponent<Renderer>().sharedMaterial = BuildingMaterials.Textured("M_B_Deck", "brown_planks_05", new Color(0.85f, 0.72f, 0.58f), 2.5f);
+
+            Game.EditorTools.Characters.AnimalAssets.Build();
+            var kinds = Game.EditorTools.Characters.AnimalAssets.k_Kinds;
+            AnimationMode.StartAnimationMode();
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                string folder = $"Assets/_Game/Art/Animals/{kinds[i].Id}";
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/Prefabs/ZMB_animal_{kinds[i].Id}.prefab");
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.transform.SetPositionAndRotation(new Vector3((i - 2f) * 2.6f, 0f, 0f), Quaternion.Euler(0f, 270f, 0f));
+                AnimationClip walk = AssetDatabase.LoadAllAssetsAtPath($"{folder}/{kinds[i].Id}.fbx").OfType<AnimationClip>().First(c => c.name == "Walk");
+                AnimationMode.SampleAnimationClip(go.GetComponentInChildren<Animator>().gameObject, walk, walk.length * 0.3f);
+            }
+            Shot("animal_zombies", new Vector3(0f, 1.9f, -8.5f), Quaternion.Euler(9f, 0f, 0f), 55f);
+            Shot("animal_zombies", new Vector3(0f, 1.9f, -8.5f), Quaternion.Euler(9f, 0f, 0f), 55f);
+            AnimationMode.StopAnimationMode();
+
+            Dictionary<string, GameObject> vehicles = VehicleAssets.BuildPrefabs();
+            int n = 0;
+            foreach (GameObject prefab in vehicles.Values.Distinct())
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                int row = n / 5, col = n % 5;
+                go.transform.SetPositionAndRotation(new Vector3((col - 2f) * 7f, 0f, 14f + row * 13f), Quaternion.Euler(0f, 130f, 0f));
+                n++;
+            }
+            Shot("vehicles", new Vector3(0f, 14f, -12f), Quaternion.Euler(28f, 0f, 0f), 55f);
+            Debug.Log("[WorldScreenshots] Wrote animal and vehicle shots to " + k_Folder);
         }
 
         /// <summary>Walks from a point in a direction until the ground drops to beach height (about 1.5 m above the sea).</summary>

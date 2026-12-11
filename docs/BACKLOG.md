@@ -33,3 +33,7 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-025 | 2026-12-11 | Character LODs: the MakeHuman people are 27k to 39k triangles each; add a decimated LOD1 and LOD2 (Blender decimate in blender_humans.py) before crowds of 18 are on screen at once. |
 | B-026 | 2026-12-11 | Done (D-136): bikinis and dresses from the Owner approved CC-BY packs. |
 | B-027 | 2026-12-11 | In-game credits screen showing CREDITS.md (CC BY attribution for the MakeHuman community clothes) before any public build. |
+| B-028 | 2026-12-11 | police_dog.fbx is 26 MB with 839 bones (fur strands are rigged); simplify the rig or swap the model before crowds of dogs are on screen. |
+| B-029 | 2026-12-11 | Animal LODs: add decimated LOD1 and LOD2 for the five animal zombies (blender_sketchfab.py). |
+| B-030 | 2026-12-11 | The chimp has no hit or death clip (it topples on death); find or author those clips. |
+| B-031 | 2026-12-11 | Drivable vehicles: the wrecks are static props; the jeep and golf cart could become drivable later. |

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.AI;
 using Game.Characters;
 using Game.Combat;
@@ -34,6 +35,23 @@ namespace Game.EditorTools.Characters
             { "Helipad", new[] { Group.Guard, Group.Business } },
         };
 
+        /// <summary>Animal zombies by location (D-138): strays and guard dogs in town, K9 units at secured sites, farm stock.</summary>
+        static readonly Dictionary<string, string[]> k_Animals = new Dictionary<string, string[]>
+        {
+            { "Main Resort", new[] { "labrador", "pitbull" } },
+            { "Yacht Marina", new[] { "labrador" } },
+            { "Reef Bay", new[] { "chimp", "chimp" } },
+            { "Coastal Town", new[] { "pitbull", "pitbull", "labrador" } },
+            { "Island Medical Center", new[] { "police_dog" } },
+            { "Shopping District", new[] { "pitbull", "labrador" } },
+            { "Industrial Complex", new[] { "police_dog", "pitbull" } },
+            { "Power Plant", new[] { "police_dog" } },
+            { "Rural Farm", new[] { "boar", "boar", "labrador" } },
+            { "Survivor Settlement", new[] { "boar", "chimp" } },
+            { "Research Lab", new[] { "police_dog", "police_dog", "chimp" } },
+            { "Helipad", new[] { "police_dog" } },
+        };
+
         /// <summary>Spawns the crowds; returns the (inactive) root.</summary>
         public static GameObject Build(WorldPlan plan)
         {
@@ -67,9 +85,62 @@ namespace Game.EditorTools.Characters
                     total++;
                 }
             }
+            total += SpawnAnimals(plan, root.transform, random);
             root.SetActive(false);
             Debug.Log($"[ZombiePopulation] {total} zombies in {root.transform.childCount} crowds");
             return root;
+        }
+
+        static int SpawnAnimals(WorldPlan plan, Transform root, System.Random random)
+        {
+            int total = 0;
+            foreach (Location location in plan.Locations)
+            {
+                if (!k_Animals.TryGetValue(location.Name, out string[] kinds)) continue;
+                Transform crowd = root.Find("Crowd " + location.Name);
+                if (crowd == null) continue;
+                for (int i = 0; i < kinds.Length; i++)
+                {
+                    Rect pad = location.Pad;
+                    var point = new Vector3(pad.xMin + 6f + (float)random.NextDouble() * (pad.width - 12f), location.Position.y,
+                        pad.yMin + 6f + (float)random.NextDouble() * (pad.height - 12f));
+                    if (Physics.SphereCast(point + Vector3.up * 40f, 0.8f, Vector3.down, out RaycastHit hit, 39.4f, ~0, QueryTriggerInteraction.Ignore)
+                        && hit.point.y > location.Position.y + 0.3f) continue;
+                    SpawnAnimal(crowd, kinds[i], point, (float)random.NextDouble() * 360f, $"Animal {kinds[i]} {i + 1}");
+                    total++;
+                }
+            }
+            return total;
+        }
+
+        /// <summary>One animal zombie: the same brain and health as a walker, tuned for its body (D-138).</summary>
+        public static GameObject SpawnAnimal(Transform parent, string id, Vector3 position, float yaw, string name)
+        {
+            AnimalAssets.Kind kind = AnimalAssets.Find(id);
+            CharacterDefinition definition = AnimalAssets.Get(id);
+            var zombie = new GameObject(name);
+            zombie.transform.SetParent(parent, true);
+            zombie.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            float height = definition.Height;
+            var agent = zombie.AddComponent<NavMeshAgent>();
+            agent.radius = Mathf.Clamp(height * 0.4f, 0.3f, 0.7f);
+            agent.height = height;
+            agent.acceleration = 14f;
+            agent.enabled = false; // direct steering outdoors until the island NavMesh (B-023)
+            var capsule = zombie.AddComponent<CapsuleCollider>();
+            capsule.direction = 2; // lying along the body
+            capsule.radius = Mathf.Clamp(height * 0.35f, 0.25f, 0.6f);
+            capsule.height = Mathf.Max(capsule.radius * 2f, height * 1.6f);
+            capsule.center = new Vector3(0f, height * 0.55f, 0f);
+            zombie.AddComponent<Health>().Configure(kind.Health);
+            zombie.AddComponent<ZombieBrain>().ConfigureBody(kind.Chase, kind.Reach, kind.Damage, Mathf.Max(0.5f, height * 0.85f), kind.Windup,
+                toppleOnDeath: definition.Animator is UnityEditor.Animations.AnimatorController c && c.layers[0].stateMachine.states
+                    .Any(s => s.state.name == "Death" && s.state.speed == 0f));
+            zombie.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(zombie.transform, false);
+            visual.AddComponent<CharacterVisual>().Configure(definition, false);
+            return zombie;
         }
 
         /// <summary>One zombie with brain, health, collider and its outfit (shared with the mansion's zombies).</summary>

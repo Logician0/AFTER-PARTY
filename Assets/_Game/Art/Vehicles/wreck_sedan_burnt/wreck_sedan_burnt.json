@@ -1,0 +1,27 @@
+{
+ "kind": "vehicle",
+ "size": [
+  1.9734477996826172,
+  1.363373041152954,
+  4.699999809265137
+ ],
+ "materials": [
+  {
+   "name": "Material_25",
+   "diff": "wreck_sedan_burnt_Image_0.jpg",
+   "nor": "wreck_sedan_burnt_Image_2.png",
+   "mr": "wreck_sedan_burnt_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 1957
+}

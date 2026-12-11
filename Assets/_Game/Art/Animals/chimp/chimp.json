@@ -1,0 +1,100 @@
+{
+ "kind": "animal",
+ "scale": 0.5680618906923087,
+ "ground": 4.99796180354611e-07,
+ "size": [
+  0.7075123313248324,
+  0.9999999999999999,
+  1.1135568085388925
+ ],
+ "root": "GLTF_created_0_rootJoint",
+ "clips": [
+  "Idle",
+  "Walk",
+  "Run",
+  "Attack"
+ ],
+ "materials": [
+  {
+   "name": "ChimpEye_v3",
+   "diff": "chimp_Image_9.jpg",
+   "nor": null,
+   "mr": null,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.30000001192092896,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "ChimpTongue_v5",
+   "diff": "chimp_Image_10.jpg",
+   "nor": "chimp_Image_12.png",
+   "mr": "chimp_Image_11_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  },
+  {
+   "name": "ChimpBody_v5",
+   "diff": "chimp_Image_0.jpg",
+   "nor": "chimp_Image_2.png",
+   "mr": "chimp_Image_1_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": "Z_chimp_Image_0.jpg"
+  },
+  {
+   "name": "ChimpHead_v5",
+   "diff": "chimp_Image_3.jpg",
+   "nor": "chimp_Image_5.png",
+   "mr": "chimp_Image_4_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": "Z_chimp_Image_3.jpg"
+  },
+  {
+   "name": "ChimpMouth_v5",
+   "diff": "chimp_Image_6.jpg",
+   "nor": "chimp_Image_8.png",
+   "mr": "chimp_Image_7_ms.png",
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "alpha": "OPAQUE",
+   "zdiff": null
+  }
+ ],
+ "tris": 21566
+}
