@@ -114,8 +114,8 @@
 * Cans, bottles, plates, papers and other small items on tables, bars, counters and desks. Posters on inside and outside walls, roof hoardings, street, lamp and entrance banners; about one print in three is blood stained.
 * Front doors: 3153 of 3161 could be walked through, the 8 shut in infill buildings were removed. 2940 city lots and buildings remain. All 483 listed places built.
 * Tests: EditMode 100/100, PlayMode 31/31 (new: chapters 6 to 8 play through without videos).
-* Not verified: not hand played; frame rate not measured on hardware. Generated world data is not on GitHub yet (D-151).
-* Next: Owner answers on world data storage (B-049) and the building mix (B-047), then story M09 onward.
+* Not verified: not hand played; frame rate not measured on hardware. The generated world stays on the project drive, not on GitHub (D-151).
+* Next: Owner answer on the building mix (B-047), then story M09 onward.
 
 ## 2026-12-12 (later): a lived-in city (D-147)
 * 3014 city lots: street fronts plus infill, including parks, playgrounds, plazas and car parks; lots levelled to their streets with forecourts, steps where ground still drops.

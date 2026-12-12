@@ -54,5 +54,5 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-046 | 2026-12-12 | Survivors at the hotel and Marcus use placeholder bodies, and infected ignore Marcus; needs final character models and companion combat. |
 | B-047 | 2026-12-12 | About 85% of city buildings are shops and restaurants, also in the villa districts, because small kinds fill the gaps. Rebalance the mix per district (waiting for the Owner's answer). |
 | B-048 | 2026-12-12 | Cans and other table items are part of the furniture mesh: they cannot be picked up or knocked over yet. |
-| B-049 | 2026-12-12 | Generated building meshes take 3.7 GB (Island Plaza 727 MB, 6.6 million vertices): furniture is merged into one mesh per building and saved as text. Share furniture as instanced prefabs and save meshes as binary, then decide whether generated data belongs in git at all (D-151). |
+| B-049 | 2026-12-12 | Generated building meshes take 3.7 GB (Island Plaza 727 MB, 6.6 million vertices): furniture is merged into one mesh per building and saved as text. For memory and download size, share furniture as instanced prefabs and save meshes as binary, with no visible change (Owner: never reduce map quality, D-151). |
 | B-050 | 2026-12-12 | On some shophouses the canopy hides the lower half of the name board when seen from close by. |

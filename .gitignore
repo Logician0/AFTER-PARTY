@@ -39,3 +39,19 @@ sysinfo.txt
 /ServerData/
 /Assets/StreamingAssets/aa/
 /Assets/StreamingAssets/aa.meta
+# Generated world (Owner, D-151): stays on the drive, rebuilt by tools/unity.sh world, audit-access, bake-island
+/Assets/_Game/Data/World/Buildings/
+/Assets/_Game/Data/World/Buildings.meta
+/Assets/_Game/Data/World/City/
+/Assets/_Game/Data/World/City.meta
+/Assets/_Game/Data/World/Terrain/
+/Assets/_Game/Data/World/Terrain.meta
+/Assets/_Game/Data/World/Story/
+/Assets/_Game/Data/World/Story.meta
+/Assets/_Game/Data/World/Far/*.asset
+/Assets/_Game/Data/World/Far/*.asset.meta
+/Assets/_Game/Data/World/Water/*.asset
+/Assets/_Game/Data/World/Water/*.asset.meta
+/Assets/_Game/Data/World/Lighting/APV_*
+/Assets/_Game/Scenes/World/*
+!/Assets/_Game/Scenes/World/.gitkeep
