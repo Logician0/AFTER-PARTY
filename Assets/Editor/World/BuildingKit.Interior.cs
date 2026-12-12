@@ -17,6 +17,7 @@ namespace Game.EditorTools.World
         public float BackDoorX;    // centre of the ground floor back doorway on the +z wall, NaN when there is none
         public float[] Piers;      // x of the solid wall between window bays on the front and back walls
         public float[] SidePiers;  // z of the same on the side walls
+        public float PierWidth, SidePierWidth, FrontPierWidth; // solid wall at those points (front: ground floor only), 0 where the glass runs through
 
         /// <summary>Underside of the ceiling over a storey.</summary>
         public float CeilingY(int floor) => floor < Floors - 1 ? (floor + 1) * FloorHeight - BuildingKit.SlabThickness : Floors * FloorHeight - 0.02f;
@@ -39,11 +40,28 @@ namespace Game.EditorTools.World
         public const float SlabThickness = k_Slab;
 
         bool m_Enterable;
+        readonly List<(Matrix4x4 frame, float depth, Interior rooms)> m_Entrances = new List<(Matrix4x4, float, Interior)>();
         readonly List<(string id, Matrix4x4 at)> m_Props = new List<(string, Matrix4x4)>();
 
         /// <summary>A model prop (InteriorProps) standing at a point of the current frame, turned by yaw.</summary>
         public void Prop(string id, Vector3 position, float yaw = 0f) =>
             m_Props.Add((id, m_Matrix * Matrix4x4.TRS(position, Quaternion.Euler(0f, yaw, 0f), Vector3.one)));
+
+        /// <summary>Records each block's front door and rooms on the building (access audit, missions).</summary>
+        void PlaceEntrances(GameObject building)
+        {
+            foreach ((Matrix4x4 frame, float depth, Interior rooms) in m_Entrances)
+            {
+                var entrance = building.AddComponent<Game.World.BuildingEntrance>();
+                entrance.Door = frame.MultiplyPoint3x4(new Vector3(rooms.DoorX, 0f, -depth * 0.5f));
+                entrance.Out = frame.MultiplyVector(Vector3.back);
+                entrance.Room = rooms.Room;
+                entrance.Floors = rooms.Floors;
+                entrance.FloorHeight = rooms.FloorHeight;
+                entrance.HasStairs = rooms.HasStairs;
+                entrance.Stairs = rooms.Stairs;
+            }
+        }
 
         /// <summary>Instantiates the recorded props under a "Props" child of the building.</summary>
         public void PlaceProps(Transform building)
@@ -103,12 +121,15 @@ namespace Game.EditorTools.World
             for (int i = 1; i < bays; i++) piers[i - 1] = -hw + i * width / bays;
             var sidePiers = new float[sideBays - 1];
             for (int i = 1; i < sideBays; i++) sidePiers[i - 1] = -hd + i * depth / sideBays;
-            return new Interior
+            var interior = new Interior
             {
                 Enterable = true, Room = room, Floors = f.Floors, FloorHeight = fh, DoorX = doorX, HasStairs = stairs,
                 Stairs = stairs ? new Rect(laneB.xMin, laneA.yMin - k_Landing, 2f * k_Lane, run + 2f * k_Landing) : Rect.zero,
                 BackDoorX = backDoor ? hw - (bays / 2 + 0.5f) * (width / bays) : float.NaN, Piers = piers, SidePiers = sidePiers,
+                PierWidth = f.PierWidth(width), SidePierWidth = f.PierWidth(depth), FrontPierWidth = f.GroundShopfront ? 0.6f : f.PierWidth(width),
             };
+            m_Entrances.Add((m_Matrix, depth, interior));
+            return interior;
         }
 
         /// <summary>Horizontal surface over a rectangle (x, z) at height y, facing up or down, with an optional hole.</summary>

@@ -524,6 +524,7 @@ namespace Game.EditorTools
             go.AddComponent<RepairChecklistHud>().Configure(Object.FindAnyObjectByType<VehicleRepair>(), player.GetComponent<PlayerItems>());
             go.AddComponent<StoryFlagActivator>().Configure(k_FlagCctvReviewed, zombies);
             go.AddComponent<ObjectiveTracker>().Configure(MissionObjectives());
+            go.AddComponent<ObjectiveMarkerHud>();
             go.AddComponent<Game.Save.SaveManager>().Configure(player, site.Weapons.Values, k_CheckpointFlags);
             go.SetActive(true);
         }

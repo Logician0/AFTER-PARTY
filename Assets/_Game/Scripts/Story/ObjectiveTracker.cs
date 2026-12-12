@@ -14,6 +14,9 @@ namespace Game.Story
         public string RequiredFlag = "";
         [Tooltip("Hidden once this flag is set.")]
         public string DoneFlag = "";
+        [Tooltip("Where to go, shown on screen and on the map.")]
+        public bool HasTarget;
+        public Vector3 Target;
     }
 
     /// <summary>
@@ -28,7 +31,14 @@ namespace Game.Story
 
         public string Current => m_Shown;
 
+        /// <summary>The active step, or null.</summary>
+        public ObjectiveStep CurrentStep { get; private set; }
+
         public void Configure(IEnumerable<ObjectiveStep> steps) => m_Steps = new List<ObjectiveStep>(steps);
+
+        void Awake() => Services.Register(this);
+
+        void OnDestroy() => Services.Unregister(this);
 
         void OnEnable() => GameEvents.StoryFlagSet += OnFlagSet;
 
@@ -41,21 +51,25 @@ namespace Game.Story
         /// <summary>Re-evaluates the steps and publishes the active one.</summary>
         public void Refresh()
         {
-            string text = Evaluate(Services.Get<StoryState>(), m_Steps);
+            CurrentStep = Active(Services.Get<StoryState>(), m_Steps);
+            string text = CurrentStep?.Text;
             if (text == m_Shown) return;
             m_Shown = text;
             GameEvents.RaiseObjectiveChanged(text);
         }
 
         /// <summary>Pure selection rule, public for tests.</summary>
-        public static string Evaluate(StoryState state, IReadOnlyList<ObjectiveStep> steps)
+        public static string Evaluate(StoryState state, IReadOnlyList<ObjectiveStep> steps) => Active(state, steps)?.Text;
+
+        /// <summary>The first unfinished step whose requirement is met, or null.</summary>
+        public static ObjectiveStep Active(StoryState state, IReadOnlyList<ObjectiveStep> steps)
         {
             if (state == null) return null;
             foreach (ObjectiveStep step in steps)
             {
                 bool available = string.IsNullOrEmpty(step.RequiredFlag) || state.Has(step.RequiredFlag);
                 bool done = !string.IsNullOrEmpty(step.DoneFlag) && state.Has(step.DoneFlag);
-                if (available && !done) return step.Text;
+                if (available && !done) return step;
             }
             return null;
         }

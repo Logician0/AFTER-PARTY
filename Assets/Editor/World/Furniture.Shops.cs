@@ -81,6 +81,47 @@ namespace Game.EditorTools.World
             }
         }
 
+        // ── Casino ───────────────────────────────────────────────────────────────
+
+        /// <summary>A bank of three slot machines with stools, lit screens and pull handles.</summary>
+        static Piece SlotMachines() => new Piece(2.7f, 1.5f, k =>
+        {
+            Material screen = M.Plain("M_B_SlotScreen", new Color(0.95f, 0.75f, 0.2f), 0.8f), body = M.Plain("M_B_SlotBody", new Color(0.45f, 0.06f, 0.1f), 0.6f);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -0.9f + i * 0.9f;
+                k.Box(body, new Vector3(x, 0f, 0.45f), new Vector3(0.75f, 1.7f, 0.6f));
+                k.Box(M.DarkTrim, new Vector3(x, 0.78f, 0.1f), new Vector3(0.7f, 0.06f, 0.2f));
+                k.Box(M.DarkTrim, new Vector3(x, 0.98f, 0.145f), new Vector3(0.6f, 0.45f, 0.02f));
+                for (int r = 0; r < 3; r++) k.Box(M.WhitePaint, new Vector3(x - 0.18f + r * 0.18f, 1.05f, 0.13f), new Vector3(0.15f, 0.3f, 0.02f));
+                k.Box(screen, new Vector3(x, 1.5f, 0.14f), new Vector3(0.65f, 0.16f, 0.02f));
+                k.Cylinder(M.Steel, new Vector3(x + 0.41f, 0.95f, 0.35f), 0.02f, 0.4f, 6);
+                k.Prop("bar_chair_round_01", new Vector3(x, 0f, -0.4f), i * 50f);
+            }
+        });
+
+        /// <summary>A card table: green felt top with a wooden rim, card places, chips and six stools.</summary>
+        static Piece CardTable() => new Piece(3.4f, 2.9f, k =>
+        {
+            Material felt = M.Plain("M_B_Felt", new Color(0.04f, 0.32f, 0.16f), 0.05f), red = M.Plain("M_B_ChipRed", new Color(0.75f, 0.08f, 0.1f), 0.4f);
+            k.Box(M.Wood, Vector3.zero, new Vector3(1.1f, 0.74f, 0.6f));
+            k.Box(M.Wood, new Vector3(0f, 0.74f, 0f), new Vector3(2.3f, 0.08f, 1.3f), bottom: true);
+            k.Box(felt, new Vector3(0f, 0.82f, 0f), new Vector3(2.1f, 0.012f, 1.1f));
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -0.8f + i * 0.4f;
+                k.Box(M.WhitePaint, new Vector3(x, 0.832f, -0.3f), new Vector3(0.07f, 0.003f, 0.1f));
+                k.Box(M.WhitePaint, new Vector3(x + 0.08f, 0.832f, -0.3f), new Vector3(0.07f, 0.003f, 0.1f));
+                k.Cylinder(i % 2 == 0 ? red : M.DarkTrim, new Vector3(x, 0.832f, -0.05f), 0.022f, 0.02f + i * 0.008f, 8);
+            }
+            Clutter(k, new Vector3(0f, 0.832f, 0.32f), 0.85f, 0.12f, 4, Mess.Cafe);
+            for (int i = 0; i < 3; i++)
+            {
+                k.Prop("bar_chair_round_01", new Vector3(-0.8f + i * 0.8f, 0f, -1.05f), i * 40f);
+                k.Prop("bar_chair_round_01", new Vector3(-0.8f + i * 0.8f, 0f, 1.05f), i * 70f);
+            }
+        });
+
         static int[] ShelfGoods => ShopStyle switch
         {
             SignArt.Style.Pharmacy => new[] { 6, 6, 6, 4 },

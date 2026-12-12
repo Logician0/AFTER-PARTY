@@ -34,10 +34,22 @@ namespace Game.Story
         public const string EstateGateOpen = "estateGateOpen";
         public const string EstateExitCrossed = "estateExitCrossed"; // CS_017
         public const string IslandUnlocked = "islandUnlocked";
+        // Chapter 6 and 7: the casino
+        public const string CasinoMarked = "casinoMarked";           // CS_019
+        public const string CasinoReached = "casinoReached";
+        public const string CasinoCleared = "casinoCleared";
+        public const string VipPowerOn = "vipPowerOn";
+        public const string VipCardTaken = "vipCardTaken";
+        public const string MarcusJoined = "marcusJoined";           // CS_020
+        // Chapter 8: the hotel
+        public const string SurvivorsMet = "survivorsMet";           // CS_021
+        public const string HotelSecured = "hotelSecured";
+        public const string FoodFound = "hotelFoodFound";
+        public const string WaterFound = "hotelWaterFound";
+        public const string MedicineFound = "hotelMedicineFound";
+        public const string HotelSupplied = "hotelSupplied";
+        public const string HotelSafehouseReady = "hotelSafehouseReady"; // CS_022
         // Later chapters (flags referenced by the manifest; missions arrive with milestone 5)
-        public const string CasinoMarked = "casinoMarked";
-        public const string MarcusJoined = "marcusJoined";
-        public const string HotelSafehouseReady = "hotelSafehouseReady";
         public const string PowerOn = "powerOn";
         public const string WaterSafe = "waterSafe";
         public const string ConfessionMaya = "confessionMaya";

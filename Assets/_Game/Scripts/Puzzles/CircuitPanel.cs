@@ -13,6 +13,7 @@ namespace Game.Puzzles
         [SerializeField] Renderer[] m_Lamps = new Renderer[0];
 
         CircuitPuzzle m_Puzzle;
+        Vector3[] m_LampScales;
 
         public CircuitPuzzle Puzzle => m_Puzzle ??= Create();
         public string Label => CircuitPuzzle.Label(m_Target);
@@ -22,6 +23,7 @@ namespace Game.Puzzles
             m_Target = target;
             m_SolvedFlag = solvedFlag;
             m_Lamps = lamps;
+            m_LampScales = null;
             m_Puzzle = null;
         }
 
@@ -43,8 +45,9 @@ namespace Game.Puzzles
 
         void Refresh()
         {
+            m_LampScales ??= System.Array.ConvertAll(m_Lamps, lamp => lamp != null ? lamp.transform.localScale : Vector3.one);
             for (int i = 0; i < m_Lamps.Length && i < Puzzle.Count; i++)
-                if (m_Lamps[i] != null) m_Lamps[i].transform.localScale = new Vector3(1f, Puzzle.IsOn(i) ? 1f : 0.3f, 1f);
+                if (m_Lamps[i] != null) m_Lamps[i].transform.localScale = Vector3.Scale(m_LampScales[i], new Vector3(1f, Puzzle.IsOn(i) ? 1f : 0.4f, 1f));
         }
     }
 }

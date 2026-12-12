@@ -177,6 +177,7 @@ namespace Game.Tests
             plan.PlanCity();
             int level = plan.City.Lots.Count(l => Mathf.Abs(plan.Map.Sample(l.Position.x, l.Position.z) - l.Position.y) < 0.3f);
             Assert.That(level, Is.GreaterThanOrEqualTo(plan.City.Lots.Count * 95 / 100), "lots are levelled, doors at ground level");
+            Assert.That(plan.City.Lots.All(l => CityPlanner.IsOpen(l.Kind) || CityPlanner.FrontWalkable(plan, l)), "no building faces a bank it cannot be left over");
             Assert.That(plan.City.Lots.Count(l => CityPlanner.IsOpen(l.Kind)), Is.GreaterThan(20), "parks, playgrounds, plazas and car parks");
             int city = 0, built = 0;
             for (float z = 10f; z < WorldGrid.k_SizeZ; z += 20f)

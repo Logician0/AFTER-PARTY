@@ -45,6 +45,9 @@ case "$CMD" in
   island-preview) run -quit -executeMethod Game.EditorTools.World.IslandPreview.Write ;;
   zombies)   run -quit -executeMethod Game.EditorTools.Characters.ZombieAssets.Build ;;  # character roster (D-135)
   world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
+  story)     run -quit -executeMethod Game.EditorTools.World.IslandStory.Run ;;  # chapters 6 to 8 only (D-149)
+  prints)    run -quit -executeMethod Game.EditorTools.World.SignArt.Redraw ;;  # redraw signs, posters, hoardings in place (D-150)
+  audit-access) run -quit -executeMethod Game.EditorTools.World.AccessAudit.Run ;;  # can every front door be walked through
   shots)     "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.Capture ;;  # needs graphics
   location-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLocations ;;  # needs graphics
   bake-island) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.Pipeline.InteriorLighting.BakeIsland ;;  # GPU baker needs graphics
@@ -54,7 +57,7 @@ case "$CMD" in
   city-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureCity ;;  # D-146, needs graphics
   place-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CapturePlaces ;;  # D-145, needs graphics
   interior-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureInteriors ;;  # needs graphics
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|city-shots>" >&2; exit 64 ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|city-shots|story|prints|audit-access>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e

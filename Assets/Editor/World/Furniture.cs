@@ -5,7 +5,7 @@ using M = Game.EditorTools.World.BuildingMaterials;
 namespace Game.EditorTools.World
 {
     /// <summary>What a building's rooms are used for; picks the floor finish and the furniture.</summary>
-    public enum RoomKind { None, House, Hotel, Shop, Office, Ward, Storage, Hall, Barracks, Lab, Bar, Barn, Garage }
+    public enum RoomKind { None, House, Hotel, Shop, Office, Ward, Storage, Hall, Barracks, Lab, Bar, Barn, Garage, Casino }
 
     /// <summary>
     /// Furnishes an enterable building (D-127, D-128): back rooms behind a partition for homes, offices and wards,
@@ -22,6 +22,9 @@ namespace Game.EditorTools.World
             public readonly System.Action<BuildingKit> Draw;
             public Piece(float width, float depth, System.Action<BuildingKit> draw) { Width = width; Depth = depth; Draw = draw; }
         }
+
+        /// <summary>Ground floor area (x, z) of the next building left empty for a mission to build in.</summary>
+        public static Rect? KeepClear;
 
         /// <summary>Inner finish (walls and ceilings) for a kind of building.</summary>
         public static Material WallFinish(RoomKind kind) =>
@@ -56,6 +59,7 @@ namespace Game.EditorTools.World
                 if (interior.HasStairs) blocked.Add(Grow(interior.Stairs, 0.4f));
                 if (floor == 0) blocked.Add(new Rect(interior.DoorX - 1.4f, interior.Room.yMin - 0.1f, 2.8f, 3.2f));
                 if (floor == 0 && !float.IsNaN(interior.BackDoorX)) blocked.Add(new Rect(interior.BackDoorX - 1.4f, interior.Room.yMax - 3.1f, 2.8f, 3.2f));
+                if (floor == 0 && KeepClear.HasValue) blocked.Add(KeepClear.Value);
                 RoomKind use = FloorUse(kind, floor);
                 kit.Skirting(interior, floor);
 
@@ -82,6 +86,7 @@ namespace Game.EditorTools.World
                     }
                 }
                 lit.Add(front);
+                WallPosters(kit, interior, floor, y, front, use, blocked);
                 AlongWalls(kit, front, y, blocked, WallPieces(use, interior.Floors), random);
                 if (CentrePiece(use, out Piece centre, out Vector2 spacing)) Rows(kit, front, y, blocked, centre, spacing);
                 foreach (Rect area in lit) Ceiling(kit, area, interior, floor, use);
@@ -133,7 +138,7 @@ namespace Game.EditorTools.World
             switch (use)
             {
                 case RoomKind.House: case RoomKind.Hotel: id = "modern_ceiling_lamp_01"; break;
-                case RoomKind.Bar: case RoomKind.Hall: case RoomKind.Barracks: id = "ceiling_fan"; break;
+                case RoomKind.Bar: case RoomKind.Casino: case RoomKind.Hall: case RoomKind.Barracks: id = "ceiling_fan"; break;
                 case RoomKind.Barn: return;
                 default: id = "mounted_fluorescent_lights"; break;
             }
@@ -165,7 +170,7 @@ namespace Game.EditorTools.World
             switch (kind)
             {
                 case RoomKind.Hotel: return RoomKind.House; // guest rooms
-                case RoomKind.Bar: return RoomKind.Office;
+                case RoomKind.Bar: case RoomKind.Casino: return RoomKind.Office;
                 default: return kind;
             }
         }
@@ -186,6 +191,7 @@ namespace Game.EditorTools.World
                 case RoomKind.Barracks: return new[] { Bunk(), Locker(), Bunk(), Locker(), Crates() };
                 case RoomKind.Lab: return new[] { LabBench(), Cabinet(), LabBench(), Fridge(), Extinguisher() };
                 case RoomKind.Bar: return new[] { BarCounter(), BackBar(), Cooler(), Plant(0), BackBar() };
+                case RoomKind.Casino: return new[] { SlotMachines(), SlotMachines(), BarCounter(), BackBar(), SlotMachines(), Plant(0) };
                 case RoomKind.Barn: return new[] { HayStack(), Workbench(), HayStack(), Pallet(), Barrels() };
                 case RoomKind.Garage: return new[] { Workbench(), ToolChest(), Rack(), Locker(), Tyres(), Barrels(), Extinguisher() };
                 default: return new Piece[0];
@@ -205,6 +211,7 @@ namespace Game.EditorTools.World
                 case RoomKind.Hall: piece = Pew(); spacing = new Vector2(4.2f, 1.6f); return true;
                 case RoomKind.Lab: piece = LabBench(); spacing = new Vector2(4f, 3.2f); return true;
                 case RoomKind.Bar: piece = CafeTable(); spacing = new Vector2(4.5f, 4f); return true;
+                case RoomKind.Casino: piece = CardTable(); spacing = new Vector2(5f, 4.5f); return true;
                 case RoomKind.Barn: piece = HayStack(); spacing = new Vector2(4f, 4f); return true;
                 default: piece = default; spacing = default; return false;
             }
@@ -336,6 +343,8 @@ namespace Game.EditorTools.World
             k.Box(M.Steel, new Vector3(0.6f, 0.9f, 0f), new Vector3(0.6f, 0.02f, 0.42f));
             k.Box(M.Wood, new Vector3(0f, 1.5f, 0.12f), new Vector3(2.6f, 0.7f, 0.35f), bottom: true);
             k.Prop("vintage_microwave", new Vector3(-0.75f, 0.9f, 0.05f));
+            Clutter(k, new Vector3(-0.08f, 0.9f, -0.05f), 0.26f, 0.16f, 4, Mess.Home);
+            Clutter(k, new Vector3(1.1f, 0.9f, 0f), 0.12f, 0.18f, 2, Mess.Home);
         });
 
         static Piece Fridge() => new Piece(0.75f, 0.7f, k =>
@@ -361,6 +370,7 @@ namespace Game.EditorTools.World
                 k.Box(Pastel(1), new Vector3(0f, 0.005f, 0f), new Vector3(Mathf.Max(s.x, t.x) * 0.95f, 0.012f, depth * 0.9f)); // rug
                 k.Prop(sofa, new Vector3(0f, 0f, depth * 0.5f - s.z * 0.5f));
                 k.Prop("CoffeeTable_01", new Vector3(0f, 0f, -depth * 0.5f + t.z * 0.5f));
+                Clutter(k, new Vector3(0f, t.y, -depth * 0.5f + t.z * 0.5f), t.x * 0.36f, t.z * 0.28f, 4, Mess.Home);
             });
         }
 
@@ -419,6 +429,7 @@ namespace Game.EditorTools.World
             k.Box(M.Wood, Vector3.zero, new Vector3(2.6f, 1f, 0.8f));
             k.Box(M.DarkTrim, new Vector3(0f, 1f, 0f), new Vector3(2.66f, 0.04f, 0.86f));
             k.Prop("CashRegister_01", new Vector3(0.7f, 1.04f, 0.1f));
+            Clutter(k, new Vector3(-0.45f, 1.04f, 0f), 0.65f, 0.25f, 5, Mess.Desk);
         });
 
         static Piece BarCounter() => new Piece(3.2f, 1.6f, k =>
@@ -426,6 +437,7 @@ namespace Game.EditorTools.World
             k.Box(M.Wood, new Vector3(0f, 0f, 0.3f), new Vector3(3.2f, 1.1f, 0.6f));
             k.Box(M.DarkTrim, new Vector3(0f, 1.1f, 0.3f), new Vector3(3.3f, 0.05f, 0.7f));
             for (int i = 0; i < 4; i++) k.Prop("bar_chair_round_01", new Vector3(-1.2f + i * 0.8f, 0f, -0.5f), i * 37f);
+            Clutter(k, new Vector3(0f, 1.15f, 0.3f), 1.45f, 0.22f, 9, Mess.Cafe);
         });
 
         /// <summary>Office desk with a chair behind it and a laptop facing the chair.</summary>
@@ -438,6 +450,7 @@ namespace Game.EditorTools.World
                 float z = depth * 0.5f - desk.z * 0.5f;
                 k.Prop("metal_office_desk", new Vector3(0f, 0f, z));
                 k.Prop("classic_laptop", new Vector3(0.3f, desk.y, z + 0.05f));
+                Clutter(k, new Vector3(-desk.x * 0.26f, desk.y, z), desk.x * 0.15f, desk.z * 0.3f, 4, Mess.Desk);
                 k.Prop("SchoolChair_01", new Vector3(0.15f, 0f, -depth * 0.5f + chair.z * 0.5f), 180f);
             });
         }
@@ -485,6 +498,7 @@ namespace Game.EditorTools.World
             k.Box(M.Wood, new Vector3(0f, 0.85f, 0f), new Vector3(2f, 0.08f, 0.8f), bottom: true);
             k.Box(M.Steel, new Vector3(-0.7f, 0.93f, -0.2f), new Vector3(0.25f, 0.18f, 0.2f));
             k.Box(M.Wood, new Vector3(0f, 0.2f, 0f), new Vector3(1.9f, 0.04f, 0.7f));
+            Clutter(k, new Vector3(0.3f, 0.93f, 0f), 0.6f, 0.28f, 4, Mess.Work);
         });
 
         /// <summary>Old tyres standing in a row, propped on edge.</summary>
@@ -508,6 +522,7 @@ namespace Game.EditorTools.World
             return new Piece(Mathf.Max(t.x, 2f * c.x + 0.05f), depth, k =>
             {
                 k.Prop("wooden_table_02", Vector3.zero);
+                Clutter(k, new Vector3(0f, t.y, 0f), t.x * 0.38f, t.z * 0.32f, 7, Mess.Home);
                 for (int x = -1; x <= 1; x += 2)
                 {
                     k.Prop("plastic_monobloc_chair_01", new Vector3(x * (c.x * 0.5f + 0.03f), 0f, -t.z * 0.5f - c.z * 0.5f + 0.15f), 180f);
@@ -524,6 +539,7 @@ namespace Game.EditorTools.World
             return new Piece(span, span, k =>
             {
                 k.Prop("round_wooden_table_01", Vector3.zero);
+                Clutter(k, new Vector3(0f, t.y, 0f), t.x * 0.28f, t.x * 0.28f, 5, Mess.Cafe);
                 for (int i = 0; i < 4; i++)
                 {
                     float yaw = i * 90f;

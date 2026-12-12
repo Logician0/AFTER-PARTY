@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** master spec milestone 4 (island districts, gates, day and night, weather, map, vehicle saves; D-144) done as blockouts. Next: every place of docs/ISLAND_LOCATIONS.md as a district blockout (D-145), then milestone 5.
+**Current milestone:** master spec milestone 5 (story M06 to M15). Chapters 6 to 8 done with placeholders (D-149); next M09 onward.
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice
@@ -108,6 +108,14 @@
 1. Outdoor zombies on the island.
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
+
+## 2026-12-12 (night): chapters 6 to 8, small items, posters, reachable doors (D-149 to D-151)
+* Story chapters 6 to 8 (casino, VIP lounge, hotel safe house) with objective marker, placeholder bodies and caption cards.
+* Cans, bottles, plates, papers and other small items on tables, bars, counters and desks. Posters on inside and outside walls, roof hoardings, street, lamp and entrance banners; about one print in three is blood stained.
+* Front doors: 3153 of 3161 could be walked through, the 8 shut in infill buildings were removed. 2940 city lots and buildings remain. All 483 listed places built.
+* Tests: EditMode 100/100, PlayMode 31/31 (new: chapters 6 to 8 play through without videos).
+* Not verified: not hand played; frame rate not measured on hardware. Generated world data is not on GitHub yet (D-151).
+* Next: Owner answers on world data storage (B-049) and the building mix (B-047), then story M09 onward.
 
 ## 2026-12-12 (later): a lived-in city (D-147)
 * 3014 city lots: street fronts plus infill, including parks, playgrounds, plazas and car parks; lots levelled to their streets with forecourts, steps where ground still drops.

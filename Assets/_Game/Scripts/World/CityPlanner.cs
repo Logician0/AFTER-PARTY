@@ -287,6 +287,53 @@ namespace Game.World
                     }
                 }
             }
+            OpenFronts(plan);
+        }
+
+        /// <summary>
+        /// Every building must be reachable on foot (Owner). Levelling a lot can leave a bank in front of its
+        /// neighbour or over a listed place: banks over listed places are cut back, a lot that faces a bank turns
+        /// round to its open side, and one shut in on both sides is dropped.
+        /// </summary>
+        static void OpenFronts(WorldPlan plan)
+        {
+            foreach (PlacedEntry p in plan.Places)
+            {
+                if (p.Entry.Type == Archetype.Interior || p.Entry.Type == Archetype.Waterfront || p.Entry.Type == Archetype.Natural || p.Entry.Type == Archetype.Route) continue;
+                plan.Map.FlattenBox(new Vector2(p.Position.x, p.Position.z), p.Yaw, Rect.MinMaxRect(-p.Footprint.x * 0.5f - 1f, -p.Footprint.y * 0.5f - 5f, p.Footprint.x * 0.5f + 1f, p.Footprint.y * 0.5f + 1f),
+                    p.Position.y - 0.1f, 8f, onlyLower: true, keep: plan.RoadMask);
+            }
+            List<CityLot> lots = plan.City.Lots;
+            for (int round = 0; round < 2; round++)
+                for (int i = 0; i < lots.Count; i++)
+                {
+                    CityLot lot = lots[i];
+                    if (IsOpen(lot.Kind) || FrontWalkable(plan, lot)) continue;
+                    lot.Yaw += 180f;
+                    if (!FrontWalkable(plan, lot, 4.5f)) continue;
+                    var centre = new Vector2(lot.Position.x, lot.Position.z);
+                    plan.Map.FlattenBox(centre, lot.Yaw, Rect.MinMaxRect(-lot.Size.x * 0.5f - 1f, -lot.Size.y * 0.5f - 4.3f, lot.Size.x * 0.5f + 1f, lot.Size.y * 0.5f + 1f), lot.Position.y, 5f);
+                    lots[i] = lot;
+                }
+            int dropped = lots.RemoveAll(lot => !IsOpen(lot.Kind) && !FrontWalkable(plan, lot));
+            Debug.Log($"[CityPlanner] {lots.Count} lots, {dropped} dropped because no side can be walked to");
+        }
+
+        /// <summary>
+        /// Can a person walk off this lot's forecourt, straight out of the front? The ground may fall (steps
+        /// are built) but not stand over the floor near the door or climb steeper than about 35 degrees after it.
+        /// The few this misses are found on the built world by AccessAudit.
+        /// </summary>
+        public static bool FrontWalkable(WorldPlan plan, CityLot lot, float from = 0.5f)
+        {
+            Quaternion q = Quaternion.Euler(0f, lot.Yaw, 0f);
+            foreach (float x in new[] { -1f, 1f }) // both edges of a path 2 m wide
+                for (float t = from; t <= 12f; t += 0.5f)
+                {
+                    Vector3 p = lot.Position + q * new Vector3(x, 0f, -lot.Size.y * 0.5f - t);
+                    if (plan.Map.Sample(p.x, p.z) - lot.Position.y > 0.3f + Mathf.Max(0f, t - 4f) * 0.65f) return false;
+                }
+            return true;
         }
 
         static LotKind Pick((LotKind kind, float weight)[] mix, float roll)
@@ -313,6 +360,12 @@ namespace Game.World
         static bool TryLot(WorldPlan plan, Vector2 c, float yaw, Vector2 size, float radius, System.Func<Vector2, float, bool> clear, float slope = 3f)
         {
             if (!clear(c, radius)) return false;
+            foreach (PlacedEntry p in plan.Places) // leave room for the steps down from a listed place's door
+            {
+                if (p.Entry.Type == Archetype.Interior || p.Entry.Type == Archetype.Natural || p.Entry.Type == Archetype.Route) continue;
+                Vector3 front = p.Position + Quaternion.Euler(0f, p.Yaw, 0f) * new Vector3(0f, 0f, -p.Footprint.y * 0.5f - 5f);
+                if ((new Vector2(front.x, front.z) - c).sqrMagnitude < (radius + 4.5f) * (radius + 4.5f)) return false;
+            }
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
             float hi = float.MinValue, lo = float.MaxValue;
             for (int cx = -1; cx <= 1; cx++)

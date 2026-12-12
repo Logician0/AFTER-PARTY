@@ -69,9 +69,10 @@ namespace Game.World
 
         /// <summary>
         /// Flattens a turned rectangle (local x across, z forward, after yaw degrees about centre) to a height with a
-        /// smooth border: city lots levelled to their street (D-147).
+        /// smooth border: city lots levelled to their street (D-147). With onlyLower it cuts banks away but fills nothing; ground
+        /// under the keep mask (roads) stays as it is.
         /// </summary>
-        public void FlattenBox(Vector2 centre, float yaw, Rect local, float height, float border)
+        public void FlattenBox(Vector2 centre, float yaw, Rect local, float height, float border, bool onlyLower = false, FeatureMask keep = null)
         {
             float reach = Mathf.Sqrt(Mathf.Max(local.xMin * local.xMin, local.xMax * local.xMax) + Mathf.Max(local.yMin * local.yMin, local.yMax * local.yMax)) + border;
             int i0 = Mathf.Max(0, Mathf.FloorToInt((centre.x - reach) / Spacing)), i1 = Mathf.Min(Width - 1, Mathf.CeilToInt((centre.x + reach) / Spacing));
@@ -86,6 +87,8 @@ namespace Game.World
                 float dz = Mathf.Max(local.yMin - z, 0f, z - local.yMax);
                 float d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d >= border) continue;
+                if (onlyLower && Heights[j * Width + i] <= height) continue;
+                if (keep != null && keep.Sample(i * Spacing, j * Spacing) > 0.2f) continue;
                 float t = Mathf.SmoothStep(0f, 1f, d / border);
                 Heights[j * Width + i] = Mathf.Lerp(height, Heights[j * Width + i], t);
             }

@@ -90,6 +90,7 @@ namespace Game.EditorTools.World
         static GameObject Save(BuildingKit kit, string name, Vector3 position, float yaw = 0f, bool collider = true)
         {
             s_Count++;
+            kit.SolidMesh = true; // the shape itself collides: a box round a canopy or porch would seal the door behind it
             string folder = $"{k_MeshFolder}/{s_Location.Name.Replace(" ", "")}";
             return kit.Save($"{s_Location.Name.Replace(" ", "")}_{s_Count:00}_{name}", folder, s_Root, position, yaw, collider);
         }
@@ -99,6 +100,7 @@ namespace Game.EditorTools.World
         {
             var kit = new BuildingKit();
             Rooms(kit, kit.Block(width, depth, Enter(f, kind), roof, roofMaterial, pitch), kind);
+            OutsidePosters(kit, width, depth, f, kind);
             return Save(kit, name, position, yaw);
         }
 
@@ -129,7 +131,11 @@ namespace Game.EditorTools.World
         }
 
         /// <summary>Ground height under a local point, relative to the pad.</summary>
-        static float GroundAt(Vector3 local) => s_Plan.Map.Sample(s_Root.position.x + local.x, s_Root.position.z + local.z) - s_Root.position.y;
+        static float GroundAt(Vector3 local)
+        {
+            Vector3 p = s_Root.TransformPoint(local);
+            return s_Plan.Map.Sample(p.x, p.z) - s_Root.position.y;
+        }
 
         /// <summary>
         /// The nearest shore (ground below 0.6 m above the sea) from the pad edge, searched in 32 directions out to

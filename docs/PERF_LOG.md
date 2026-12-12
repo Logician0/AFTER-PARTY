@@ -51,3 +51,6 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-12 Lived-in city (D-147)
 * World build 1017 s (was about 300), light bake 1176 s. 3014 city lots from 52 prefabs (City data 77 MB); Island scene file 120 MB. Island scene load in PlayMode about 90 to 200 s.
 * Thousands of furnished rooms and switchable (off by default) point lights all live in the Island scene; interior streaming is B-045. Frame time not measured on hardware yet (Owner playtest).
+
+## 2026-12-12 Small items, posters and story chapters 6 to 8 (D-149, D-150)
+* Building meshes 3.7 GB on disk as text (Island Plaza 727 MB, 6.6 million vertices), terrain 214 MB, light bake data 66 MB, Island scene file 119 MB. Mesh memory is a risk: see B-049. Frame time not measured on hardware yet (Owner playtest).

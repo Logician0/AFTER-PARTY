@@ -28,10 +28,11 @@ namespace Game.EditorTools
         static readonly bool[] k_CircuitPattern = { true, false, true, true };
 
         /// <summary>Autosave checkpoints (master spec section 9: load in bedroom, security, after title, armed, SUV, exit).</summary>
-        static readonly string[] k_CheckpointFlags =
+        internal static readonly string[] k_CheckpointFlags =
         {
             StoryFlags.BedroomReady, StoryFlags.SecurityRoomReached, StoryFlags.TitleShown, StoryFlags.WeaponUnlocked,
             StoryFlags.SuvInspected, StoryFlags.SuvRepaired, StoryFlags.EstateExitCrossed,
+            StoryFlags.CasinoMarked, StoryFlags.CasinoCleared, StoryFlags.MarcusJoined, StoryFlags.SurvivorsMet, StoryFlags.HotelSafehouseReady,
         };
 
         /// <summary>The ten mission items (master spec section 6). Position is where the pickup lies.</summary>
@@ -307,7 +308,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>Objective chain for M01 to M05 (shown by ObjectiveTracker; first unfinished available step).</summary>
-        static ObjectiveStep[] MissionObjectives()
+        internal static ObjectiveStep[] MissionObjectives()
         {
             ObjectiveStep S(string text, string required, string done) => new ObjectiveStep { Text = text, RequiredFlag = required, DoneFlag = done };
             return new[]
@@ -329,7 +330,6 @@ namespace Game.EditorTools
                 S("Start the engine", StoryFlags.SuvRepaired, StoryFlags.EngineStarted),
                 S("Open the garage gate", StoryFlags.EngineStarted, StoryFlags.EstateGateOpen),
                 S("Drive out of the estate", StoryFlags.EstateGateOpen, StoryFlags.EstateExitCrossed),
-                S("Head for the casino and find Marcus (chapter 6 is next)", StoryFlags.EstateExitCrossed, ""),
             };
         }
 

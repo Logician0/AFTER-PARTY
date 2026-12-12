@@ -24,7 +24,7 @@ namespace Game.EditorTools.World
             Save(runway, "RunwayAndApron", Vector3.zero, 0f, collider: false);
 
             foreach (float x in new[] { -60f, 0f, 60f })
-                Building("Hangar", new Vector3(x - 120f, 0f, runwayZ + 112f), 180f, 44f, 34f, F(M.Corrugated, 1, 11f, 6f, 4f, 2f, 7f, M.DarkTrim),
+                Building("Hangar", new Vector3(x - 120f, 0f, runwayZ + 112f), 0f, 44f, 34f, F(M.Corrugated, 1, 11f, 6f, 4f, 2f, 7f, M.DarkTrim),
                     BuildingKit.Roof.Gable, M.Corrugated, 0.2f, kind: RoomKind.Garage);
 
             var tower = new BuildingKit();
@@ -115,7 +115,14 @@ namespace Game.EditorTools.World
                     kit.Box(M.RedPaint, new Vector3(6f, 0f, 3f), new Vector3(0.15f, 3.2f, 0.15f));
                     kit.Box(M.WhitePaint, new Vector3(6f, 2.2f, 3f), new Vector3(3f, 1.2f, 0.08f)); // QUARANTINE sign board
                     Save(kit, "Barrier", Vector3.zero);
-                    Building("Booth", new Vector3(-8f, 0f, -4f), 90f, 4f, 3f, F(M.WhitePaint, 1, 2.8f, 2.2f, 1.2f, 1.1f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
+                    float booth = -99f; // the booth stands level on the highest ground under it, with steps from its door
+                    foreach (float x in new[] { -9.8f, -8f, -6.2f }) foreach (float z in new[] { -6.2f, -4f, -1.8f }) booth = Mathf.Max(booth, GroundAt(new Vector3(x, 0f, z)));
+                    booth += 0.05f;
+                    var plinth = new BuildingKit();
+                    plinth.Box(M.Concrete, new Vector3(-8f, booth - 4f, -4f), new Vector3(3.6f, 4f, 4.6f));
+                    Save(plinth, "Plinth", Vector3.zero);
+                    FrontSteps(new Vector3(-9.8f, booth, -4f), 90f, 3f);
+                    Building("Booth", new Vector3(-8f, booth, -4f), 90f, 4f, 3f, F(M.WhitePaint, 1, 2.8f, 2.2f, 1.2f, 1.1f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
                     break; // one checkpoint per road
                 }
             return count;

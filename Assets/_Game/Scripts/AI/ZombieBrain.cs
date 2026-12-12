@@ -194,12 +194,23 @@ namespace Game.AI
             {
                 // Fallback steering when there is no NavMesh (Bible 16.5).
                 Face(m_Target.position, dt);
-                Vector3 next = transform.position + transform.forward * (m_ChaseSpeed * dt);
+                Vector3 next = transform.position + Slide(transform.forward * (m_ChaseSpeed * dt));
                 if (Physics.Raycast(next + Vector3.up * 1.5f, Vector3.down, out RaycastHit ground, 4f, ~0, QueryTriggerInteraction.Ignore)
                     && !ground.transform.IsChildOf(transform))
                     next.y = ground.point.y; // follow terrain when there is no NavMesh
                 transform.position = next;
             }
+        }
+
+        /// <summary>Keeps direct steering out of walls: what is left of a step after sliding along whatever it runs into.</summary>
+        Vector3 Slide(Vector3 step)
+        {
+            Vector3 chest = transform.position + Vector3.up;
+            if (!Physics.SphereCast(chest, 0.25f, step.normalized, out RaycastHit hit, step.magnitude + 0.1f, m_SightBlockers, QueryTriggerInteraction.Ignore)
+                || hit.normal.y > 0.6f || hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(m_Target) || hit.collider.GetComponentInParent<ZombieBrain>() != null) return step;
+            Vector3 along = Vector3.ProjectOnPlane(step, new Vector3(hit.normal.x, 0f, hit.normal.z).normalized);
+            along.y = 0f;
+            return Physics.SphereCast(chest, 0.25f, along.normalized, out _, along.magnitude + 0.05f, m_SightBlockers, QueryTriggerInteraction.Ignore) ? Vector3.zero : along;
         }
 
         void Attack(float dt, float distance)

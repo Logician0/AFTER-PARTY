@@ -42,8 +42,10 @@ namespace Game.EditorTools.World
                 int before = s_Count;
                 s_SignText = p.Entry.Name.ToUpperInvariant();
                 Furniture.ShopStyle = StyleFor(p.Entry.Name);
+                Furniture.KeepClear = p.Entry.Id == IslandStory.k_CasinoId ? IslandStory.k_VipLounge : (Rect?)null;
                 Place(p);
                 s_SignText = null;
+                Furniture.KeepClear = null;
                 meshes += s_Count - before;
                 counts[group] = s_Count;
                 Mark(s_Root.gameObject, p.Entry);
@@ -76,12 +78,17 @@ namespace Game.EditorTools.World
         static void Place(PlacedEntry p)
         {
             float w = p.Footprint.x, d = p.Footprint.y;
-            if (p.Drop > 0.15f && p.Entry.Type != Archetype.Waterfront && p.Entry.Type != Archetype.Natural && p.Entry.Type != Archetype.Route)
+            if (p.Entry.Type != Archetype.Waterfront && p.Entry.Type != Archetype.Natural && p.Entry.Type != Archetype.Route)
             {
-                var plinth = new BuildingKit();
-                plinth.Box(M.Concrete, new Vector3(0f, -p.Drop - 0.6f, 0f), new Vector3(w + 1.2f, p.Drop + 0.6f, d + 1.2f));
-                Save(plinth, "Plinth", Vector3.zero);
-                FrontSteps(w + 1.2f, -d * 0.5f - 0.6f, -GroundAt(new Vector3(0f, 0f, -d * 0.5f - 3f))); // walk up from the ground in front
+                float drop = p.Drop; // levelled neighbours may have lowered the ground since it was planned
+                foreach (float x in new[] { -0.5f, 0.5f }) foreach (float z in new[] { -0.5f, 0.5f }) drop = Mathf.Max(drop, -GroundAt(new Vector3(x * w, 0f, z * d)));
+                if (drop > 0.15f)
+                {
+                    var plinth = new BuildingKit();
+                    plinth.Box(M.Concrete, new Vector3(0f, -drop - 0.6f, 0f), new Vector3(w + 1.2f, drop + 0.6f, d + 1.2f));
+                    Save(plinth, "Plinth", Vector3.zero);
+                    FrontSteps(new Vector3(0f, 0f, -d * 0.5f - 0.6f), 0f, Mathf.Min(w + 1.2f, 10f));
+                }
             }
             switch (p.Entry.Type)
             {
@@ -114,10 +121,14 @@ namespace Game.EditorTools.World
                 case Archetype.Hall:
                 {
                     d = 24f; // the footprint also holds the entrance canopy and lamps in front
-                    Building("Hall", Vector3.zero, 0f, w, d, F(Pick(M.Stucco, M.Concrete), 2, 5f, 5f, 3.2f, 2.8f, 1.1f, M.DarkTrim, ribbon: true, shopfront: true),
+                    GameObject hall = Building("Hall", Vector3.zero, 0f, w, d, F(Pick(M.Stucco, M.Concrete), 2, 5f, 5f, 3.2f, 2.8f, 1.1f, M.DarkTrim, ribbon: true, shopfront: true),
                         BuildingKit.Roof.Flat, M.RoofFlat, kind: KindFor(p.Entry, RoomKind.Bar));
                     var front = new BuildingKit();
-                    front.Box(M.Glass, new Vector3(0f, 0f, -d * 0.5f - 0.3f), new Vector3(14f, 9.6f, 0.12f)); // glass atrium wall
+                    // Glass atrium wall, open 5 m wide and 3 m high in front of the door.
+                    float door = hall.TryGetComponent(out BuildingEntrance entrance) ? entrance.Door.x : 0f;
+                    foreach ((float x0, float x1) in new[] { (-7f, door - 2.5f), (door + 2.5f, 7f) })
+                        if (x1 - x0 > 0.2f) front.Box(M.Glass, new Vector3((x0 + x1) * 0.5f, 0f, -d * 0.5f - 0.3f), new Vector3(x1 - x0, 9.6f, 0.12f));
+                    front.Box(M.Glass, new Vector3(door, 3f, -d * 0.5f - 0.3f), new Vector3(5f, 6.6f, 0.12f), bottom: true);
                     front.Box(M.WhitePaint, new Vector3(0f, 9.6f, -d * 0.5f - 4f), new Vector3(18f, 0.5f, 8f), bottom: true); // cantilever canopy
                     foreach (float x in new[] { -7.5f, 7.5f }) front.Box(M.Steel, new Vector3(x, 0f, -d * 0.5f - 7.5f), new Vector3(0.4f, 9.6f, 0.4f));
                     Save(front, "Entrance", Vector3.zero);
@@ -227,7 +238,8 @@ namespace Game.EditorTools.World
             string n = e.Name.ToLowerInvariant();
             bool Has(params string[] words) { foreach (string w in words) if (n.Contains(w)) return true; return false; }
             if (Has("clinic", "medical", "pharmacy", "first aid", "hospital", "veterinary")) return RoomKind.Ward;
-            if (Has("casino", "club", "bar", "lounge", "restaurant", "café", "cafe", "coffee", "bistro", "grill", "canteen", "cinema", "arcade", "pizza", "tea")) return RoomKind.Bar;
+            if (Has("casino")) return RoomKind.Casino;
+            if (Has("club", "bar", "lounge", "restaurant", "café", "cafe", "coffee", "bistro", "grill", "canteen", "cinema", "arcade", "pizza", "tea")) return RoomKind.Bar;
             if (Has("hotel", "lodge", "accommodation", "quarters", "suite", "residence", "guest", "dormitor")) return RoomKind.Hotel;
             if (Has("office", "administration", "security", "control", "reception", "headquarters", "station", "centre", "center")) return RoomKind.Office;
             if (Has("shop", "store", "market", "boutique", "mall", "supermarket", "pro shop")) return RoomKind.Shop;
@@ -282,17 +294,36 @@ namespace Game.EditorTools.World
             Save(kit, "Sign", Vector3.zero, 0f, collider: false);
         }
 
-        /// <summary>A flight of steps across the front, from the floor down to the ground in front (rise metres below).</summary>
-        static void FrontSteps(float width, float frontZ, float rise)
+        /// <summary>
+        /// A flight of steps from a floor edge down to wherever the ground is, following the terrain (D-149). The foot
+        /// is the middle of the edge at floor height; the flight runs towards local -z after the yaw.
+        /// </summary>
+        static void FrontSteps(Vector3 foot, float yaw, float width)
         {
-            if (rise < 0.2f) return;
-            int n = Mathf.CeilToInt(rise / 0.17f);
+            const float rise = 0.17f, going = 0.3f;
+            Quaternion q = Quaternion.Euler(0f, yaw, 0f);
+            float Ground(float t, float across) => GroundAt(foot + q * new Vector3(across * width, 0f, -t)) - foot.y;
             var kit = new BuildingKit();
-            for (int i = 0; i < n; i++)
+            kit.Push(foot, yaw);
+            float top = 0f;
+            bool any = false;
+            for (int i = 0; i < 60; i++)
             {
-                float top = -rise * (i + 1) / (n + 0f) + rise / n; // first step one riser below the floor
-                kit.Box(M.Concrete, new Vector3(0f, -rise - 0.3f, frontZ - 0.15f - i * 0.3f), new Vector3(width, top + rise + 0.3f, 0.3f));
+                float t = (i + 0.5f) * going, ground = Ground(t, 0f);
+                Vector3 at = s_Root.TransformPoint(foot + q * new Vector3(0f, 0f, -t));
+                if (s_Plan.InPlace(at.x, at.z, 0.2f)) break; // never across a neighbour's front
+                top = Mathf.Max(ground, top - rise); // down the flight, or along the ground where that is gentler
+                if (top <= ground + 0.04f)
+                {
+                    if (i > 22) break; // past the bank
+                    continue;
+                }
+                float low = Mathf.Min(ground, Mathf.Min(Ground(t, -0.5f), Ground(t, 0.5f))) - 0.6f;
+                kit.Box(M.Concrete, new Vector3(0f, low, -t), new Vector3(width, top - low, going));
+                any = true;
             }
+            kit.Pop();
+            if (!any) return;
             kit.SolidMesh = true; // each step collides, so the flight can be walked
             Save(kit, "Steps", Vector3.zero);
         }

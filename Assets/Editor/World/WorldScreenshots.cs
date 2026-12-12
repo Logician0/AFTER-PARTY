@@ -363,6 +363,22 @@ namespace Game.EditorTools.World
                         new Vector3(shop.Size.x * 0.2f, 0.9f, shop.Size.y * 0.3f), 75f, true);
             if (Lot(LotKind.Restaurant, -1, out CityLot bar))
                 Look("city_restaurant_inside", bar, new Vector3(-bar.Size.x * 0.32f, 1.65f, -bar.Size.y * 0.5f + 0.9f), new Vector3(bar.Size.x * 0.2f, 1f, bar.Size.y * 0.35f), 75f, true);
+            if (Lot(LotKind.Restaurant, -1, out CityLot cafe)) // things left on a terrace table
+                Look("city_table_items", cafe, new Vector3(-cafe.Size.x * 0.5f + 2.75f, 1.45f, -cafe.Size.y * 0.5f - 2.75f), new Vector3(-cafe.Size.x * 0.5f + 2f, 0.82f, -cafe.Size.y * 0.5f - 1.9f), 42f, false);
+            if (Lot(LotKind.Shophouse, 1, out CityLot pasted)) // posters on a side wall, the roof hoarding
+            {
+                Look("city_wall_posters", pasted, new Vector3(pasted.Size.x * 0.5f + 3.4f, 1.6f, -pasted.Size.y * 0.5f - 1.2f), new Vector3(pasted.Size.x * 0.5f, 1.5f, 1.2f), 70f, false);
+                Look("city_roof_hoarding", pasted, new Vector3(-5f, 2f, -pasted.Size.y * 0.5f - 17f), new Vector3(0f, 8f, -pasted.Size.y * 0.5f), 65f, false);
+            }
+            StainedPoster();
+            foreach (List<Vector3> way in plan.City.Streets) // a street banner with lamp banners behind it
+            {
+                if (way.Count < 24) continue;
+                LoadAround(way[9]);
+                Vector3 from = way[6] + Vector3.up * 1.8f;
+                Shot("city_street_banner", from, Quaternion.LookRotation(way[10] + Vector3.up * 5f - from), 70f);
+                break;
+            }
             if (Lot(LotKind.Apartment, -1, out CityLot home))
             {
                 Look("city_home_living", home, new Vector3(-home.Size.x * 0.35f, 1.6f, -home.Size.y * 0.5f + 0.9f), new Vector3(home.Size.x * 0.15f, 0.8f, home.Size.y * 0.1f), 75f, true);
@@ -392,6 +408,35 @@ namespace Game.EditorTools.World
             Vector3 t0 = tunnel.Path[3] + Vector3.up * 1.8f, t1 = tunnel.Path[12] + Vector3.up * 1.6f;
             Shot("metro_tunnel", t0, Quaternion.LookRotation(t1 - t0), 75f);
             Debug.Log("[WorldScreenshots] Wrote city shots to " + k_Folder);
+        }
+
+        /// <summary>A blood stained poster on an outside wall of the loaded tiles, seen at an angle.</summary>
+        static void StainedPoster()
+        {
+            Physics.SyncTransforms();
+            Material paper = SignArt.PaperMaterial;
+            foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                int sub = System.Array.IndexOf(r.sharedMaterials, paper);
+                if (sub < 0 || !r.name.StartsWith("CityLibrary")) continue;
+                Mesh mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                if (sub >= mesh.subMeshCount) continue;
+                Vector3[] points = mesh.vertices, normals = mesh.normals;
+                Vector2[] uv = mesh.uv;
+                int[] t = mesh.GetTriangles(sub);
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    if ((uv[t[i]].y + uv[t[i + 1]].y + uv[t[i + 2]].y) / 3f < 0.5f) continue; // the clean half of the sheet
+                    Vector3 at = r.transform.TransformPoint((points[t[i]] + points[t[i + 1]] + points[t[i + 2]]) / 3f);
+                    Vector3 n = r.transform.TransformDirection(normals[t[i]]);
+                    if (Mathf.Abs(n.y) > 0.1f) continue;
+                    Vector3 eye = at + n * 2.4f + Vector3.Cross(Vector3.up, n) * 1f;
+                    if (Physics.Raycast(eye, Vector3.up, 60f) || Physics.Linecast(eye, at + n * 0.15f)) continue; // indoors or hidden
+                    Shot("city_blood_poster", eye, Quaternion.LookRotation(at - eye), 60f);
+                    return;
+                }
+            }
+            Debug.LogWarning("[WorldScreenshots] no blood stained poster near the last shot");
         }
 
         /// <summary>Turns on the room lights of buildings around a point (for interior shots).</summary>

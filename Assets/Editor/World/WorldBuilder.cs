@@ -515,6 +515,7 @@ namespace Game.EditorTools.World
             var streamer = new GameObject("World Streamer").AddComponent<WorldStreamer>();
             streamer.Configure(mansion.Player.transform, landTiles, proxies);
             IslandSystems.Build(plan, mansion.Player, siteRoot.position);
+            IslandStory.Build(plan); // chapters 6 to 8 (D-149)
             CallPipeline("ApplyIslandLook"); // URP volume (tonemapping, bloom, colour) and camera post processing
 
             Directory.CreateDirectory(Path.GetDirectoryName(MansionSliceBuilder.k_IslandScenePath)!);

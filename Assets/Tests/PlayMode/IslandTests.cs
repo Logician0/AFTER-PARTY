@@ -209,5 +209,115 @@ namespace Game.Tests
             var markers = Object.FindObjectsByType<PlaceMarker>();
             CollectionAssert.AreEquivalent(ids, markers.Select(m => m.Id).ToList(), "one marker per place of the Owner's list");
         }
+
+        static IEnumerator SkipScenes(System.Func<bool> done, string what)
+        {
+            var scenes = Services.Get<Game.Cutscenes.CutscenePlayer>();
+            float end = Time.realtimeSinceStartup + 20f;
+            while (!done() && Time.realtimeSinceStartup < end)
+            {
+                if (scenes.IsPlaying) scenes.Skip();
+                yield return null;
+            }
+            Assert.IsTrue(done(), what);
+        }
+
+        static void Use(string name, GameObject player)
+        {
+            GameObject go = GameObject.Find(name);
+            Assert.IsNotNull(go, name);
+            var target = go.GetComponent<Game.Interaction.IInteractable>();
+            Assert.IsTrue(target.CanInteract(player), name + " can be used");
+            target.Interact(player);
+        }
+
+        /// <summary>Puts the player beside an object, on the floor it stands on.</summary>
+        static IEnumerator GoTo(GameObject player, Vector3 at)
+        {
+            Put(player.transform, at + Vector3.up * 0.2f);
+            for (int i = 0; i < 4; i++) yield return new WaitForFixedUpdate();
+        }
+
+        [UnityTest]
+        public IEnumerator ChaptersSixToEightPlayThroughWithoutVideos()
+        {
+            Game.Save.SaveManager.WriteToDisk = false;
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            yield return null;
+            var state = Services.Get<StoryState>();
+            GameObject player = Object.FindAnyObjectByType<FirstPersonController>().gameObject;
+            player.GetComponent<Game.Combat.Health>().Configure(100000f);
+            yield return SkipScenes(() => state.Has(StoryFlags.BedroomReady), "opening done");
+
+            // Everything up to the estate exit counts as played.
+            var tracker = Services.Get<ObjectiveTracker>();
+            var until = new[] { StoryFlags.JacketMissingNoticed, StoryFlags.BloodInspected, StoryFlags.BedroomDoorUnlocked, StoryFlags.FlashlightTaken,
+                StoryFlags.FirstEncounterStarted, StoryFlags.SecurityRoomReached, StoryFlags.CctvSeen, StoryFlags.TitleShown, StoryFlags.GuardSpoken,
+                StoryFlags.CabinetKeyTaken, StoryFlags.WeaponUnlocked, "mansion_pistol_taken", StoryFlags.AirfieldKnown, StoryFlags.SuvInspected, StoryFlags.SuvRepaired,
+                StoryFlags.EngineStarted, StoryFlags.EstateGateOpen, StoryFlags.IslandUnlocked, StoryFlags.EstateExitCrossed };
+            foreach (string flag in until) state.Set(flag);
+            for (int i = 0; i < 3 && !tracker.CurrentStep.HasTarget; i++) yield return null;
+            Assert.IsTrue(tracker.CurrentStep.HasTarget, "first island objective has a place: " + tracker.Current);
+
+            // Chapter 6: the closed checkpoint brings the radio call.
+            yield return GoTo(player, tracker.CurrentStep.Target + Vector3.up * 2f);
+            yield return SkipScenes(() => state.Has(StoryFlags.CasinoMarked), "CS_019 at the checkpoint");
+
+            // Chapter 7: casino.
+            yield return GoTo(player, GameObject.Find("Story_CasinoEntered").transform.position);
+            yield return SkipScenes(() => state.Has(StoryFlags.CasinoReached), "inside the casino");
+            yield return new WaitForSeconds(0.7f);
+            var encounter = Object.FindAnyObjectByType<EncounterGroup>();
+            Assert.AreEqual(7, encounter.Remaining, "casino infected");
+            var lounge = GameObject.Find("Story_VipDoor").GetComponent<Game.Interaction.InteractableEvent>();
+            Assert.IsFalse(lounge.CanInteract(player), "the lounge is locked without power and card");
+            foreach (var h in GameObject.Find("Casino Infected").GetComponentsInChildren<Game.Combat.Health>())
+                h.TakeDamage(new Game.Combat.DamageInfo(1000f, player, h.transform.position, Vector3.forward));
+            yield return WaitFor(() => state.Has(StoryFlags.CasinoCleared), 3f);
+            Assert.IsTrue(state.Has(StoryFlags.CasinoCleared));
+            var card = GameObject.Find("Story_VipCard").GetComponent<Game.Inventory.ItemPickup>();
+            card.Interact(player);
+            Assert.IsFalse(state.Has(StoryFlags.VipCardTaken), "no card before the power is back");
+            Use("Story_VipBreaker_2", player);
+            Use("Story_VipBreaker_3", player);
+            Assert.IsTrue(state.Has(StoryFlags.VipPowerOn), "the breaker label restores the power");
+            Use("Story_VipCard", player);
+            yield return GoTo(player, tracker.CurrentStep.Target - GameObject.Find("Story_VipDoor").transform.forward * 1.5f);
+            Use("Story_VipDoor", player);
+            yield return SkipScenes(() => state.Has(StoryFlags.MarcusJoined), "CS_020");
+            Assert.IsNull(GameObject.Find("Story_VipDoor"), "the lounge is open");
+
+            // Marcus follows, also over a long distance.
+            var marcus = Object.FindAnyObjectByType<Game.Characters.Companion>();
+            Assert.IsTrue(marcus.Joined);
+            yield return GoTo(player, tracker.CurrentStep.Target);
+            yield return null;
+            yield return null;
+            Assert.Less(Vector3.Distance(marcus.transform.position, player.transform.position), 6f, "Marcus catches up");
+
+            // Chapter 8: hotel.
+            yield return SkipScenes(() => state.Has(StoryFlags.SurvivorsMet), "CS_021 on the upper floor");
+            var generator = GameObject.Find("Story_HotelGenerator").GetComponent<Game.Interaction.InteractableEvent>();
+            Assert.IsFalse(generator.CanInteract(player), "no generator before the hotel is secured and supplied");
+            for (int i = 1; i <= 3; i++) Use($"Story_Boards_{i}", player);
+            Assert.IsTrue(state.Has(StoryFlags.HotelSecured), "three windows secure the hotel");
+            foreach (string crate in new[] { "Story_Food", "Story_Water", "Story_Medicine" }) Use(crate, player);
+            Use("Story_SupplyTable", player);
+            Use("Story_HotelGenerator", player);
+            yield return SkipScenes(() => state.Has(StoryFlags.HotelSafehouseReady), "CS_022");
+            Use("Story_SafehouseBed", player);
+
+            // A save made here brings Marcus and the finished hotel back.
+            Game.Save.SaveManager saves = Services.Get<Game.Save.SaveManager>();
+            Assert.IsTrue(saves.LastSave.Flags.Contains(StoryFlags.HotelSafehouseReady));
+            saves.Load(saves.LastSave);
+            yield return null;
+            yield return WaitFor(() => Services.Get<StoryState>() is { } s && s != state, 120f);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Services.Get<StoryState>().Has(StoryFlags.HotelSafehouseReady));
+            Assert.IsTrue(Object.FindAnyObjectByType<Game.Characters.Companion>().Joined, "Marcus is still with the player after a load");
+            Assert.IsNull(GameObject.Find("Story_Food"), "supplies do not come back");
+        }
     }
 }

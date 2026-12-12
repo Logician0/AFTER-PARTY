@@ -139,6 +139,13 @@ namespace Game.EditorTools.World
             m_Matrix = m_Matrix * Matrix4x4.TRS(position, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
         }
 
+        /// <summary>As Push with any rotation (things lying on their side).</summary>
+        public void PushTurned(Vector3 position, Quaternion rotation)
+        {
+            m_Stack.Push(m_Matrix);
+            m_Matrix = m_Matrix * Matrix4x4.TRS(position, rotation, Vector3.one);
+        }
+
         public void Pop() => m_Matrix = m_Stack.Pop();
 
         List<int> Sub(Material material)
@@ -251,6 +258,14 @@ namespace Game.EditorTools.World
             public bool GroundShopfront; // tall glass ground floor (shops)
             public Material Inside;     // set to make the building enterable: inner wall finish, doors become open doorways
             public Material Floor;      // floor finish inside (wood planks when not set)
+
+            /// <summary>Solid wall between two window bays of a wall this long, 0 for a continuous glass band.</summary>
+            public float PierWidth(float length)
+            {
+                if (Ribbon) return 0f;
+                float bay = length / Mathf.Max(1, Mathf.RoundToInt(length / Spacing));
+                return bay - Mathf.Min(WindowWidth, bay - 0.5f);
+            }
         }
 
         enum Hole { Window, Door, Doorway }
@@ -636,6 +651,7 @@ namespace Game.EditorTools.World
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             PlaceProps(go.transform);
             PlaceSwitches(go.transform);
+            PlaceEntrances(go);
             return go;
         }
     }
