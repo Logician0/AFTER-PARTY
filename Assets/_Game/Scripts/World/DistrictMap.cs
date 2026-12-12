@@ -61,18 +61,28 @@ namespace Game.World
             return new Vector2(x + wx * k_WarpAmplitude, z + wz * k_WarpAmplitude);
         }
 
+        /// <summary>The jungle fence runs this far outside the city core (clear of streets, inside the belt; D-152).</summary>
+        public const float k_FenceOut = 12f;
+
         /// <summary>
         /// True inside a district's city core: a boxed district, at least k_Belt metres in from its box edges. Everything
         /// else (the Forest Reserve, the coastal band and the belts between cities) is wild jungle where animals roam.
         /// </summary>
-        public static bool InCityCore(float x, float z)
+        public static bool InCityCore(float x, float z) => CityDepth(x, z) >= 0f;
+
+        /// <summary>About how many metres a point lies inside the edge of its city core; negative in the jungle (D-152).</summary>
+        public static float CityDepth(float x, float z)
         {
             Vector2 p = Warp(x, z);
             float belt = k_Belt + (Mathf.PerlinNoise(x * 0.003f + 7.7f, z * 0.003f + 91.2f) - 0.5f) * 2f * k_BeltVariation;
+            float nearest = float.MinValue;
             foreach ((District _, Rect box) in k_Boxes)
-                if (box.Contains(p))
-                    return Mathf.Min(p.x - box.xMin, box.xMax - p.x, p.y - box.yMin, box.yMax - p.y) >= belt;
-            return false;
+            {
+                float inside = Mathf.Min(p.x - box.xMin, box.xMax - p.x, p.y - box.yMin, box.yMax - p.y);
+                if (box.Contains(p)) return inside - belt;
+                nearest = Mathf.Max(nearest, inside);
+            }
+            return nearest - belt;
         }
 
         /// <summary>The boxed district's core rect (its box set in by the belt), if it has one.</summary>

@@ -71,7 +71,7 @@ namespace Game.World
             {
                 if (plan.Map.Sample(x, z) < 1.5f || plan.WetMask.Sample(x, z) > 0.1f) continue;
                 var p = new Vector2(x, z);
-                if (keepOut.Exists(r => r.Contains(p))) continue;
+                if (keepOut.Exists(r => r.Contains(p)) || GolfPlan.FromFairway(x, z) < 12f || SnowMountain.Reach(x, z) > 0.02f) continue; // the mountain stays wild (D-154)
                 candidates[plan.DistrictAt(x, z)].Add(p);
             }
             foreach (List<Vector2> list in candidates.Values)
@@ -87,6 +87,12 @@ namespace Game.World
                 {
                     interiors.Add(placed.Count);
                     placed.Add(new PlacedEntry { Entry = e, Parent = -1, InOwnDistrict = true });
+                    continue;
+                }
+                if (AtTheFalls(plan, e, out PlacedEntry pinned))
+                {
+                    pinned.InOwnDistrict = plan.DistrictAt(pinned.Position.x, pinned.Position.z) == district;
+                    placed.Add(pinned);
                     continue;
                 }
                 Vector2 size = Footprint(e.Type);
@@ -125,6 +131,19 @@ namespace Game.World
                 placed[i] = e;
             }
             return placed;
+        }
+
+        /// <summary>The listed waterfall sights belong to the island's real waterfall: signposts along its viewing terrace (D-152).</summary>
+        static bool AtTheFalls(WorldPlan plan, CatalogueEntry e, out PlacedEntry placed)
+        {
+            placed = default;
+            int view = plan.Locations.FindIndex(l => l.Name == WorldPlan.k_Falls);
+            int post = System.Array.IndexOf(new[] { "ENV_064", "SITE_212", "SITE_213", "SITE_236" }, e.Id);
+            if (view < 0 || post < 0) return false;
+            Location terrace = plan.Locations[view];
+            e.Type = Archetype.Natural;
+            placed = new PlacedEntry { Entry = e, Parent = -1, Position = terrace.Position + new Vector3(-7.5f + post * 5f, 0f, terrace.Size.y * 0.5f - 1.2f), Yaw = 0f, Footprint = Footprint(Archetype.Natural) };
+            return true;
         }
 
         static PlacedEntry? Find(WorldPlan plan, List<Vector2> points, List<(Vector2 centre, float radius)> discs, Archetype type,

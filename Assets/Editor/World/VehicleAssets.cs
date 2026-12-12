@@ -28,6 +28,7 @@ namespace Game.EditorTools.World
         static readonly Dictionary<string, string[]> k_AtLocations = new Dictionary<string, string[]>
         {
             { "Main Resort", new[] { "golf_cart", "golf_cart", "golf_cart", "wreck_sedan_abandoned" } },
+            { "Golf Resort", new[] { "golf_cart", "golf_cart", "golf_cart", "golf_cart" } },
             { "Yacht Marina", new[] { "golf_cart", "jeep_offroad", "wreck_suv_crashed" } },
             { "Coastal Town", new[] { "bus_destroyed", "wreck_police_burnt", "wreck_sedan_burnt", "wreck_pickup_rusty" } },
             { "Island Medical Center", new[] { "ambulance", "ambulance", "wreck_police_burnt2" } },

@@ -32,13 +32,14 @@ namespace Game.Player
             sprintHeld && stamina > 0f && inputMagnitude >= k_WalkThreshold;
 
         /// <summary>
-        /// Next stamina value. Drains while sprinting; regenerates after k_RegenDelay seconds without spending.
+        /// Next stamina value. Drains while sprinting; regenerates after k_RegenDelay seconds without spending,
+        /// down to 40% as fast when chilled to the bone (chill 0..1, D-154).
         /// </summary>
-        public static float StepStamina(float stamina, bool sprintingNow, float secondsSinceSpend, float deltaTime)
+        public static float StepStamina(float stamina, bool sprintingNow, float secondsSinceSpend, float deltaTime, float chill = 0f)
         {
             if (sprintingNow) return Mathf.Max(0f, stamina - k_SprintDrainPerSecond * deltaTime);
             if (secondsSinceSpend < k_RegenDelay) return stamina;
-            return Mathf.Min(k_MaxStamina, stamina + k_RegenPerSecond * deltaTime);
+            return Mathf.Min(k_MaxStamina, stamina + k_RegenPerSecond * (1f - 0.6f * Mathf.Clamp01(chill)) * deltaTime);
         }
 
         /// <summary>Initial upward velocity for a jump of the given height under gravity (negative).</summary>

@@ -54,3 +54,8 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 
 ## 2026-12-12 Small items, posters and story chapters 6 to 8 (D-149, D-150)
 * Building meshes 3.7 GB on disk as text (Island Plaza 727 MB, 6.6 million vertices), terrain 214 MB, light bake data 66 MB, Island scene file 119 MB. Mesh memory is a risk: see B-049. Frame time not measured on hardware yet (Owner playtest).
+
+## 2026-12-12 Grassland cities and own grass drawing (D-155)
+* Development Mac (M4), editor, 1600 x 900: all grass 3 to 34 ms per frame (terrain details before: 15 to 78 ms). Whole frame 16 to 186 ms, mostly buildings (B-052).
+* World data 4.4 GB (buildings 4.0 GB, city 112 MB, terrain about 190 MB, light 66 MB); world scenes about 230 MB. World build about 28 min, light bake 45 min, Mac build 23 min and 1515 MB.
+* Frame time in a player build: not measured yet.

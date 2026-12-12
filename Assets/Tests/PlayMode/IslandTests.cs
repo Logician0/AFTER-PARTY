@@ -63,6 +63,7 @@ namespace Game.Tests
             Terrain terrain = GameObject.Find("Terrain_" + WorldGrid.TileName(home)).GetComponent<Terrain>();
             Vector3 p = player.transform.position;
             Assert.AreEqual(p.y, terrain.SampleHeight(p) + terrain.transform.position.y, 0.5f, "terrain pad sits under the mansion");
+            Assert.IsTrue(terrain.TryGetComponent(out GrassField _), "the tile draws its grass (D-155)");
             Assert.Greater(terrain.terrainData.treeInstanceCount, 20, "the tile has trees and rocks (city lawns are sparse, D-146)");
             Assert.IsNotNull(GameObject.Find("Rivers"), "river water is always loaded");
 
@@ -173,7 +174,6 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator SaveInVehicleRestoresTheDrive()
         {
-            Game.Save.SaveManager.WriteToDisk = false;
             yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
             Services.Get<Game.Cutscenes.CutscenePlayer>()?.Skip();
             yield return new WaitForSeconds(0.5f);
@@ -238,10 +238,33 @@ namespace Game.Tests
             for (int i = 0; i < 4; i++) yield return new WaitForFixedUpdate();
         }
 
+        /// <summary>The same as MansionSliceTests.BedroomDoorOpens..., in the scene the Owner plays: walk up, look, press E, walk out.</summary>
+        [UnityTest]
+        public IEnumerator WakeUpRoomDoorOpensOnTheIsland()
+        {
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            yield return null;
+            var state = Services.Get<StoryState>();
+            yield return SkipScenes(() => state.Has(StoryFlags.BedroomReady), "opening done");
+            var controller = Object.FindAnyObjectByType<FirstPersonController>();
+            var door = GameObject.Find("Door (Wall_West)").GetComponent<Game.Interaction.Door>();
+            yield return GoTo(controller.gameObject, door.transform.TransformPoint(new Vector3(0.8f, 0.1f, 1.4f)));
+            controller.enabled = false; // hold the view still
+            controller.CameraPivot.rotation = Quaternion.LookRotation(door.transform.TransformPoint(new Vector3(0.6f, 1.1f, 0f)) - controller.CameraPivot.position);
+            yield return null;
+            yield return null;
+            var interactor = controller.GetComponent<PlayerInteractor>();
+            Assert.AreSame(door, interactor.Current, "the door is what the player looks at");
+            interactor.HandleInput(new PlayerInputFrame { InteractPressed = true, InteractHeld = true }, 0.02f);
+            yield return new WaitForSeconds(0.8f);
+            Assert.IsTrue(door.IsOpen, "one press opens it");
+            Vector3 from = door.transform.TransformPoint(new Vector3(0.8f, 1.1f, 1.4f)), to = door.transform.TransformPoint(new Vector3(0.8f, 1.1f, -1.4f));
+            Assert.IsFalse(Physics.SphereCast(from, 0.35f, (to - from).normalized, out RaycastHit hit, 2.8f, ~0, QueryTriggerInteraction.Ignore), "the way out is free");
+        }
+
         [UnityTest]
         public IEnumerator ChaptersSixToEightPlayThroughWithoutVideos()
         {
-            Game.Save.SaveManager.WriteToDisk = false;
             yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
             yield return null;
             var state = Services.Get<StoryState>();

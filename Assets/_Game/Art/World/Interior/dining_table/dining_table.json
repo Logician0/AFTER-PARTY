@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "dining_table",
+   "diff": "dining_table_diff_1k.jpg",
+   "nor": "dining_table_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  2.256,
+  0.877,
+  1.39
+ ]
+}

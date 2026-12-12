@@ -157,6 +157,13 @@ namespace Game.EditorTools.World
 
             door = e.transform.TransformPoint(new Vector3(cx, 0f, z0));
             GameObject slab = Solid("Story_VipDoor", e.transform.TransformPoint(new Vector3(cx, 1.1f, z0)), e.transform.rotation, new Vector3(doorWidth, 2.2f, 0.08f), gold);
+            Object.DestroyImmediate(slab.GetComponent<MeshRenderer>());
+            slab.transform.localScale = Vector3.one;
+            slab.GetComponent<BoxCollider>().size = new Vector3(doorWidth, 2.2f, 0.08f);
+            var leaves = new GameObject("Leaves").transform;
+            leaves.SetParent(slab.transform, false);
+            leaves.localPosition = new Vector3(-doorWidth * 0.5f, -1.1f, 0f);
+            HardwareKit.ClosedLeaves(leaves, doorWidth, 2.2f, HardwareKit.DoorStyle.Walnut);
             slab.AddComponent<InteractableEvent>().Configure("Open the VIP lounge", "CS_020", new[] { StoryFlags.MarcusJoined }, new[] { StoryFlags.VipPowerOn, StoryFlags.VipCardTaken });
             OnFlag(StoryFlags.MarcusJoined, false, slab);
 

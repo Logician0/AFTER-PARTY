@@ -42,6 +42,9 @@ namespace Game.Player
         /// <summary>When true, movement and look are ignored (cutscenes, menus).</summary>
         public bool InputLocked { get; set; }
 
+        /// <summary>How chilled the player is, 0..1; slows stamina recovery (ColdClimate).</summary>
+        public float Chill { get; set; }
+
         /// <summary>Last frame of input, for other player components (interaction).</summary>
         public PlayerInputFrame LastInput { get; private set; }
 
@@ -151,7 +154,7 @@ namespace Game.Player
             m_Controller.Move((m_PlanarVelocity + Vector3.up * m_VerticalVelocity) * deltaTime);
 
             m_SecondsSinceSpend = sprinting ? 0f : m_SecondsSinceSpend + deltaTime;
-            m_Stamina = PlayerMovementMath.StepStamina(m_Stamina, sprinting, m_SecondsSinceSpend, deltaTime);
+            m_Stamina = PlayerMovementMath.StepStamina(m_Stamina, sprinting, m_SecondsSinceSpend, deltaTime, Chill);
 
             ApplyLean(input.Lean, deltaTime);
         }

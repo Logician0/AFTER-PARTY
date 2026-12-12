@@ -27,7 +27,7 @@ namespace Game.Tests
             StringAssert.StartsWith("Universal Render Pipeline/", material.shader.name);
         }
 
-        [Test]
+        [Test, Timeout(1200000)] // the built island takes minutes to open from the external drive
         public void EveryRendererHasASavedUrpMaterial([ValueSource(nameof(k_Scenes))] string scenePath)
         {
             if (!System.IO.File.Exists(scenePath)) Assert.Ignore(scenePath + " not generated");

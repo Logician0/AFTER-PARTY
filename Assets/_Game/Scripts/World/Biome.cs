@@ -11,5 +11,7 @@ namespace Game.World
         Peak,      // bare rock near the summit and radio tower
         Farmland,  // the rural farm district in the east
         Mangrove,  // low wet ground in the south east
+        Frost,     // foot of the snow mountain: frosted grass, firs, snow patches (D-154)
+        Snow,      // lasting snow on the mountain
     }
 }

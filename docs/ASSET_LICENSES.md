@@ -174,3 +174,76 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Sketchfab "Tropical Plants Pack M02P" | https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0 | MozzarellaARC | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | trees and plants banana_0/1, palm_bush_0/1, monstera_0/1, fern_big (D-139) |
 | Grass Medium 01 (`grass_medium_01`) | https://polyhaven.com/a/grass_medium_01 | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-11 | grass sprites T_GrassScan_A, B, Short rendered by tools/art/blender_grass_sprites.py (D-140) |
 | Grass Medium 02 (`grass_medium_02`) | https://polyhaven.com/a/grass_medium_02 | Rico Cilliers | CC0 | none required | 2026-12-11 | grass sprite T_GrassScan_Tall (D-140) |
+| Vintage Flashlight (`vintage_flashlight`) | https://polyhaven.com/a/vintage_flashlight | Omar M. El-Safy | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Vintage Radio Transceiver (`vintage_radio_transceiver`) | https://polyhaven.com/a/vintage_radio_transceiver | Mateusz Sadek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Service Pistol (`service_pistol`) | https://polyhaven.com/a/service_pistol | Mateusz Sadek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Portable Generator (`portable_generator`) | https://polyhaven.com/a/portable_generator | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Metal Toolbox (`metal_toolbox`) | https://polyhaven.com/a/metal_toolbox | Mateusz Sadek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Power Box 01 (`power_box_01`) | https://polyhaven.com/a/power_box_01 | Rico Cilliers, Yann Kervran | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Utility Box 01 (`utility_box_01`) | https://polyhaven.com/a/utility_box_01 | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Covered Car (`covered_car`) | https://polyhaven.com/a/covered_car | MP | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Security Camera 01 (`security_camera_01`) | https://polyhaven.com/a/security_camera_01 | Alexander Otterbeck, Yann Kervran | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Metal Jerrycan (`metal_jerrycan`) | https://polyhaven.com/a/metal_jerrycan | Sean Buckley | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Oil Tin (`oil_tin`) | https://polyhaven.com/a/oil_tin | Niklas | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Tool Cart (`tool_cart`) | https://polyhaven.com/a/tool_cart | Savva Zakharov | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Adjustable Wrench (`adjustable_wrench`) | https://polyhaven.com/a/adjustable_wrench | Mateusz Sadek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Combination Wrench (`combination_wrench`) | https://polyhaven.com/a/combination_wrench | BKS | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Ratchet Wrench (`ratchet_wrench`) | https://polyhaven.com/a/ratchet_wrench | John Hutcheson | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Bolt Cutters 01 (`bolt_cutters_01`) | https://polyhaven.com/a/bolt_cutters_01 | Yann Kervran, Antanas Kep | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Clipboard (`clipboard`) | https://polyhaven.com/a/clipboard | ProgrammerOnCoffee | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Rollershutter Door (`rollershutter_door`) | https://polyhaven.com/a/rollershutter_door | MP | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Dining Table (`dining_table`) | https://polyhaven.com/a/dining_table | Aron Łyczek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Dining Chair 02 (`dining_chair_02`) | https://polyhaven.com/a/dining_chair_02 | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Television 02 (`television_02`) | https://polyhaven.com/a/television_02 | Benny Weimer | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Electric Stove (`electric_stove`) | https://polyhaven.com/a/electric_stove | Kuutti Siitonen | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Tea Set 01 (`tea_set_01`) | https://polyhaven.com/a/tea_set_01 | James Ray Cock, Rico Cilliers, Jurita Burger | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Baseball Bat (`baseball_bat`) | https://polyhaven.com/a/baseball_bat | Enrique Martín | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Crowbar 01 (`crowbar_01`) | https://polyhaven.com/a/crowbar_01 | Alexander Otterbeck | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Steel Frame Shelves 02 (`steel_frame_shelves_02`) | https://polyhaven.com/a/steel_frame_shelves_02 | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Hand Truck (`hand_truck`) | https://polyhaven.com/a/hand_truck | Mutanzom3D | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Retro Multimeter (`retro_multimeter`) | https://polyhaven.com/a/retro_multimeter | elli moeller | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Circuit Board (`circuit_board`) | https://polyhaven.com/a/circuit_board | Benny Weimer | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Tire Pump (`tire_pump`) | https://polyhaven.com/a/tire_pump | Garrison Gager | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Propane Tank (`propane_tank`) | https://polyhaven.com/a/propane_tank | Slinc | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Small Oil Can 01 (`small_oil_can_01`) | https://polyhaven.com/a/small_oil_can_01 | Raven van de Werken | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Street Lamp 01 (`street_lamp_01`) | https://polyhaven.com/a/street_lamp_01 | Josh Dean | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Fire Hydrant (`fire_hydrant`) | https://polyhaven.com/a/fire_hydrant | Gonçalo Felício | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Painted Wooden Bench (`painted_wooden_bench`) | https://polyhaven.com/a/painted_wooden_bench | Kirill Sannikov | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Wooden Picnic Table (`wooden_picnic_table`) | https://polyhaven.com/a/wooden_picnic_table | Ulan Cabanilla | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Outdoor Table Chair Set 01 (`outdoor_table_chair_set_01`) | https://polyhaven.com/a/outdoor_table_chair_set_01 | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Concrete Road Barrier (`concrete_road_barrier`) | https://polyhaven.com/a/concrete_road_barrier | Amal Kumar | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Planter Box 01 (`planter_box_01`) | https://polyhaven.com/a/planter_box_01 | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Planter Box 02 (`planter_box_02`) | https://polyhaven.com/a/planter_box_02 | James Ray Cock | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Exterior Aircon Unit (`exterior_aircon_unit`) | https://polyhaven.com/a/exterior_aircon_unit | Monsta3D | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Trashbag (`trashbag`) | https://polyhaven.com/a/trashbag | Benny Weimer | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Security Light (`security_light`) | https://polyhaven.com/a/security_light | Maximilian Schuster | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Lifebuoy (`lifebuoy`) | https://polyhaven.com/a/lifebuoy | Hank Kaamura | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Water Manhole Cover (`water_manhole_cover`) | https://polyhaven.com/a/water_manhole_cover | Raunox | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Plastic Jerrycan (`plastic_jerrycan`) | https://polyhaven.com/a/plastic_jerrycan | Ulan Cabanilla | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Bench Vice 01 (`bench_vice_01`) | https://polyhaven.com/a/bench_vice_01 | Yann Kervran, Antanas Kep | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Binder Notebook (`binder_notebook`) | https://polyhaven.com/a/binder_notebook | DaDrood | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Snow 02 (`snow_02`) | https://polyhaven.com/a/snow_02 | Rob Tuytel | CC0 | none required | 2026-12-12 | snow mountain |
+| Snow 03 (`snow_03`) | https://polyhaven.com/a/snow_03 | Rob Tuytel | CC0 | none required | 2026-12-12 | snow mountain |
+| Rock Face 03 (`rock_face_03`) | https://polyhaven.com/a/rock_face_03 | Dario Barresi, Rico Cilliers | CC0 | none required | 2026-12-12 | snow mountain |
+| Fir Tree 01 (`fir_tree_01`) | https://polyhaven.com/a/fir_tree_01 | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-12 | snow mountain |
+| Fir Sapling Medium (`fir_sapling_medium`) | https://polyhaven.com/a/fir_sapling_medium | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-12 | snow mountain |
+| Mountainside (`mountainside`) | https://polyhaven.com/a/mountainside | Dario Barresi, Rico Cilliers | CC0 | none required | 2026-12-12 | snow mountain |
+| Namaqualand Cliff 02 (`namaqualand_cliff_02`) | https://polyhaven.com/a/namaqualand_cliff_02 | Dario Barresi, Rico Cilliers | CC0 | none required | 2026-12-12 | snow mountain |
+| Dead Tree Trunk (`dead_tree_trunk`) | https://polyhaven.com/a/dead_tree_trunk | Rob Tuytel | CC0 | none required | 2026-12-12 | snow mountain |
+| Tree Stump 01 (`tree_stump_01`) | https://polyhaven.com/a/tree_stump_01 | Rob Tuytel | CC0 | none required | 2026-12-12 | snow mountain |
+| Barrel Stove (`barrel_stove`) | https://polyhaven.com/a/barrel_stove | MP | CC0 | none required | 2026-12-12 | snow mountain |
+| Hatchet (`hatchet`) | https://polyhaven.com/a/hatchet | James Ray Cock, Ulan Cabanilla | CC0 | none required | 2026-12-12 | snow mountain |
+| Wooden Axe 03 (`wooden_axe_03`) | https://polyhaven.com/a/wooden_axe_03 | Ulan Cabanilla | CC0 | none required | 2026-12-12 | snow mountain |
+| Rusted Spade 01 (`rusted_spade_01`) | https://polyhaven.com/a/rusted_spade_01 | Blemonade | CC0 | none required | 2026-12-12 | snow mountain |
+| Wooden Lantern 01 (`wooden_lantern_01`) | https://polyhaven.com/a/wooden_lantern_01 | James Ray Cock | CC0 | none required | 2026-12-12 | snow mountain |
+| Vintage Day Bed (`vintage_day_bed`) | https://polyhaven.com/a/vintage_day_bed | Aron Łyczek | CC0 | none required | 2026-12-12 | snow mountain |
+| Stone Fire Pit (`stone_fire_pit`) | https://polyhaven.com/a/stone_fire_pit | Sebastian Platen | CC0 | none required | 2026-12-12 | snow mountain |
+| Forest Ground 01 (`forrest_ground_01`) | https://polyhaven.com/a/forrest_ground_01 | Rob Tuytel | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Grass Path 3 (`grass_path_3`) | https://polyhaven.com/a/grass_path_3 | Rob Tuytel | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Dandelion 01 (`dandelion_01`) | https://polyhaven.com/a/dandelion_01 | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Weed Plant 02 (`weed_plant_02`) | https://polyhaven.com/a/weed_plant_02 | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Shrub Sorrel 01 (`shrub_sorrel_01`) | https://polyhaven.com/a/shrub_sorrel_01 | Rico Cilliers | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Periwinkle Plant (`periwinkle_plant`) | https://polyhaven.com/a/periwinkle_plant | Amal Kumar | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Flower Gazania (`flower_gazania`) | https://polyhaven.com/a/flower_gazania | James Ray Cock, Jenelle van Heerden | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Nettle Plant (`nettle_plant`) | https://polyhaven.com/a/nettle_plant | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
+| Fish Knife (`fish_knife`) | https://polyhaven.com/a/fish_knife | Mateusz Sadek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |

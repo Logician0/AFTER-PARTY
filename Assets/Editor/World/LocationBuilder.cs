@@ -59,6 +59,10 @@ namespace Game.EditorTools.World
                     case WorldPlan.k_Airfield: Airfield(); break;
                     case WorldPlan.k_Golf: GolfResort(); break;
                     case WorldPlan.k_Villas: Villas(); break;
+                    case WorldPlan.k_Park: MonumentPark(); break;
+                    case WorldPlan.k_Falls: FallsTerrace(); break;
+                    case WorldPlan.k_Cabin: MountainCabin(); break;
+                    case WorldPlan.k_SummitView: SummitView(); break;
                     default:
                         if (l.Name.StartsWith("Lighthouse")) Lighthouse();
                         break;

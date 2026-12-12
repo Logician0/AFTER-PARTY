@@ -24,6 +24,7 @@ namespace Game.EditorTools
         public const float k_WakeYaw = 50f;
 
         const float k_Wall = 0.3f;
+        const float k_Trim = 0.08f;                       // architrave width beside the door
         const float k_Face = 0.15f;                       // inner wall face offset from the wall centre line
         const float k_WinFrom = -4.5f, k_WinTo = -1.3f;   // window in the south wall (x)
         const float k_Sill = 0.45f, k_Head = 2.6f;
@@ -133,19 +134,15 @@ namespace Game.EditorTools
             float win = k_WinTo - k_WinFrom, wc = (k_WinFrom + k_WinTo) * 0.5f;
             MBox(room, "Wall_South_Sill", new Vector3(wc, k_Sill * 0.5f, k_Z0), new Vector3(win, k_Sill, k_Wall), s_Wall);
             MBox(room, "Wall_South_Head", new Vector3(wc, (k_Head + h) * 0.5f, k_Z0), new Vector3(win, h - k_Head, k_Wall), s_Wall);
-            // The foyer wall gets the room's plaster round the door.
-            MBox(room, "Plaster_E1", new Vector3(E - 0.01f, h * 0.5f, (S + k_DoorFrom) * 0.5f), new Vector3(0.02f, h, k_DoorFrom - S), s_Wall, collider: false);
-            MBox(room, "Plaster_E2", new Vector3(E - 0.01f, h * 0.5f, (k_DoorTo + N) * 0.5f), new Vector3(0.02f, h, N - k_DoorTo), s_Wall, collider: false);
-            MBox(room, "Plaster_E_Lintel", new Vector3(E - 0.01f, (k_DoorHeight + h) * 0.5f, (k_DoorFrom + k_DoorTo) * 0.5f), new Vector3(0.02f, h - k_DoorHeight, k_DoorTo - k_DoorFrom), s_Wall, collider: false);
-            // Slim walnut skirting and a walnut door casing on the foyer side.
+            // The foyer wall gets the room's plaster round the door, thin enough for the door's architrave to stand proud of it.
+            MBox(room, "Plaster_E1", new Vector3(E - 0.0025f, h * 0.5f, (S + k_DoorFrom) * 0.5f), new Vector3(0.005f, h, k_DoorFrom - S), s_Wall, collider: false);
+            MBox(room, "Plaster_E2", new Vector3(E - 0.0025f, h * 0.5f, (k_DoorTo + N) * 0.5f), new Vector3(0.005f, h, N - k_DoorTo), s_Wall, collider: false);
+            MBox(room, "Plaster_E_Lintel", new Vector3(E - 0.0025f, (k_DoorHeight + h) * 0.5f, (k_DoorFrom + k_DoorTo) * 0.5f), new Vector3(0.005f, h - k_DoorHeight, k_DoorTo - k_DoorFrom), s_Wall, collider: false);
+            // Slim walnut skirting; the door brings its own frame (HardwareKit).
             MBox(room, "Skirting_N", new Vector3(cx, 0.14f, N - 0.01f), new Vector3(w - 0.3f, 0.08f, 0.02f), s_Walnut, collider: false);
             MBox(room, "Skirting_S", new Vector3(cx, 0.14f, S + 0.01f), new Vector3(w - 0.3f, 0.08f, 0.02f), s_Walnut, collider: false);
-            MBox(room, "Skirting_E1", new Vector3(E - 0.03f, 0.14f, (S + k_DoorFrom) * 0.5f), new Vector3(0.02f, 0.08f, k_DoorFrom - S), s_Walnut, collider: false);
-            MBox(room, "Skirting_E2", new Vector3(E - 0.03f, 0.14f, (k_DoorTo + N) * 0.5f), new Vector3(0.02f, 0.08f, N - k_DoorTo), s_Walnut, collider: false);
-            float mid = (k_DoorFrom + k_DoorTo) * 0.5f, span = k_DoorTo - k_DoorFrom + 0.16f;
-            MBox(room, "Door_Casing_Top", new Vector3(E - 0.035f, k_DoorHeight + 0.04f, mid), new Vector3(0.03f, 0.08f, span), s_Walnut, collider: false);
-            MBox(room, "Door_Casing_A", new Vector3(E - 0.035f, k_DoorHeight * 0.5f, k_DoorFrom - 0.04f), new Vector3(0.03f, k_DoorHeight, 0.08f), s_Walnut, collider: false);
-            MBox(room, "Door_Casing_B", new Vector3(E - 0.035f, k_DoorHeight * 0.5f, k_DoorTo + 0.04f), new Vector3(0.03f, k_DoorHeight, 0.08f), s_Walnut, collider: false);
+            MBox(room, "Skirting_E1", new Vector3(E - 0.01f, 0.14f, (S + k_DoorFrom - k_Trim) * 0.5f), new Vector3(0.016f, 0.08f, k_DoorFrom - k_Trim - S), s_Walnut, collider: false);
+            MBox(room, "Skirting_E2", new Vector3(E - 0.01f, 0.14f, (k_DoorTo + k_Trim + N) * 0.5f), new Vector3(0.016f, 0.08f, N - k_DoorTo - k_Trim), s_Walnut, collider: false);
         }
 
         /// <summary>Walnut panelling floor to soffit behind the bed, with fine vertical grooves.</summary>
@@ -221,9 +218,9 @@ namespace Game.EditorTools
             Canvas(d, "Arcs", 'N', -2.75f, 1.75f, 0.78f, 1.04f, s_ArtArcs);
             Place(d, "potted_plant_02", new Vector3(E - 0.45f, 0f, N - 0.45f), 0f);
 
-            // Window corner: lounge chair angled to the room, side table with a reading lamp, a plant.
-            Place(d, "mid_century_lounge_chair", new Vector3(-0.95f, 0f, 1.05f), 140f);
-            Vector3 reading = Place(d, "side_table_01", new Vector3(-0.42f, 0f, 1.95f), 90f);
+            // Window corner: side table with a reading lamp in the corner, lounge chair before it; the way to the door stays open.
+            Place(d, "mid_century_lounge_chair", new Vector3(-1.2f, 0f, 1.12f), 140f);
+            Vector3 reading = Place(d, "side_table_01", new Vector3(-0.46f, 0f, 0.66f), 90f);
             Place(d, "desk_lamp_arm_01", reading + new Vector3(0f, InteriorProps.Size("side_table_01").y, 0f), 200f);
             Place(d, "potted_plant_04", new Vector3(W + 0.35f, 0f, S + 0.4f), 0f);
             Place(d, "Ottoman_01", new Vector3(-2.6f, 0f, k_BedZ), 90f);
@@ -261,7 +258,7 @@ namespace Game.EditorTools
             PointLight(room, "Cove Glow", new Vector3(-2.7f, 2.78f, 3.1f), new Color(1f, 0.86f, 0.68f), 2f, 6f, LightShadows.None);
             foreach (float side in new[] { -1f, 1f })
                 PointLight(room, "Bedside Pendant", new Vector3(W + 0.45f, 1.25f, k_BedZ + side * 1.42f), new Color(1f, 0.72f, 0.45f), 1.1f, 2.8f, LightShadows.None);
-            PointLight(room, "Reading Lamp", new Vector3(-0.55f, 1.25f, 1.75f), new Color(1f, 0.74f, 0.48f), 0.9f, 2.5f, LightShadows.None);
+            PointLight(room, "Reading Lamp", new Vector3(-0.6f, 1.25f, 0.72f), new Color(1f, 0.74f, 0.48f), 0.9f, 2.5f, LightShadows.None);
             // Recessed downlights in the soffit.
             foreach (Vector3 p in new[] { new Vector3(-2.75f, 0f, N - 0.25f), new Vector3(-0.5f, 0f, 4.6f), new Vector3(-0.5f, 0f, 1.2f), new Vector3(-4.4f, 0f, S + 0.25f) })
             {
@@ -361,6 +358,17 @@ namespace Game.EditorTools
             s.transform.localScale = Vector3.one * diameter;
             Object.DestroyImmediate(s.GetComponent<Collider>());
             s.GetComponent<Renderer>().sharedMaterial = m;
+        }
+
+        /// <summary>A unit cube whose UVs are metres once it is scaled to size (for boxes made by scaling).</summary>
+        internal static Mesh UnitMetricBox(Vector3 centre, Vector3 size)
+        {
+            Mesh mesh = MetricBox(centre, size);
+            Vector3[] vertices = mesh.vertices;
+            for (int i = 0; i < vertices.Length; i++) vertices[i] = new Vector3(vertices[i].x / size.x, vertices[i].y / size.y, vertices[i].z / size.z);
+            mesh.vertices = vertices;
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         static Mesh MetricBox(Vector3 centre, Vector3 size)

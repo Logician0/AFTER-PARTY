@@ -24,6 +24,8 @@ namespace Game.World
         readonly Vector3[] m_Islets = new Vector3[3];  // x, z, radius
         readonly Vector2 m_MountainCentre, m_SwampCentre, m_FarmCentre, m_CliffCentre;
 
+        readonly SnowMountain m_Snow;
+
         /// <summary>Coast threshold on the shape field; solved in the constructor.</summary>
         public float Threshold { get; private set; }
 
@@ -54,6 +56,7 @@ namespace Game.World
             m_FarmCentre = new Vector2(k_CentreX + 1250f, k_CentreZ + 0f);
             m_CliffCentre = new Vector2(k_CentreX - 1650f, k_CentreZ + 0f); // central west coast: the mansion cliffs
             Threshold = SolveThreshold(targetArea);
+            m_Snow = SnowMountain.For(seed, Ground, Coast);
         }
 
         // ── Shape ────────────────────────────────────────────────────────────────
@@ -111,7 +114,14 @@ namespace Game.World
         }
 
         /// <summary>Signed "landness": above 0 is land. About -0.1 is open sea.</summary>
-        public float Landness(float x, float z) => Mathf.Max(Shape(x, z) - Threshold, IsletLand(x, z));
+        public float Landness(float x, float z)
+        {
+            float land = Coast(x, z);
+            return land < 0.03f && Ground(x, z) + m_Snow.Added(x, z) > 0f ? Mathf.Max(land, 0.03f) : land; // the mountain's own shore
+        }
+
+        /// <summary>Landness of the island without the snow mountain.</summary>
+        float Coast(float x, float z) => Mathf.Max(Shape(x, z) - Threshold, IsletLand(x, z));
 
         float SolveThreshold(float targetArea)
         {
@@ -165,9 +175,12 @@ namespace Game.World
         }
 
         /// <summary>Terrain height in metres at a world position (sea level 0).</summary>
-        public float Height(float x, float z)
+        public float Height(float x, float z) => Mathf.Clamp(Ground(x, z) + m_Snow.Added(x, z), WorldGrid.k_MinHeight, WorldGrid.k_MaxHeight);
+
+        /// <summary>Height of the island without the snow mountain.</summary>
+        float Ground(float x, float z)
         {
-            float land = Landness(x, z);
+            float land = Coast(x, z);
             // Shallow sandy shelf first (the turquoise lagoon), then the drop to open sea.
             if (land <= 0f) return Mathf.Max(WorldGrid.k_MinHeight, land * 110f - 0.4f + Mathf.Min(0f, land + 0.03f) * 500f);
 
@@ -202,6 +215,8 @@ namespace Game.World
         public Biome BiomeAt(float x, float z, float height)
         {
             if (height < WorldGrid.k_SeaLevel) return Biome.Ocean;
+            float cold = SnowMountain.Cold(x, height, z);
+            if (cold > SnowMountain.k_FrostFrom) return cold > SnowMountain.k_SnowFrom ? Biome.Snow : Biome.Frost;
             bool mangrove = RegionWeight(x, z, m_SwampCentre, 460f) > 0.55f;
             if (height < 4f) return mangrove ? Biome.Mangrove : Biome.Beach;
             if (height > 185f) return Biome.Peak;

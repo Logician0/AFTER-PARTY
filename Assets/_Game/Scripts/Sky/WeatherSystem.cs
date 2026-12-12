@@ -1,3 +1,4 @@
+using Game.World;
 using UnityEngine;
 
 namespace Game.Sky
@@ -66,13 +67,15 @@ namespace Game.Sky
                 m_Cycle.WeatherSun = m_Sun;
                 m_Cycle.WeatherFog = m_Fog;
             }
-            RenderSettings.fogDensity = m_BaseFogDensity * m_Fog;
+            Camera cam = Camera.main;
+            Vector3 at = cam != null ? cam.transform.position : Vector3.zero;
+            float cold = cam != null ? SnowMountain.Cold(at.x, at.y, at.z) : 0f;
+            RenderSettings.fogDensity = m_BaseFogDensity * m_Fog * (1f + cold); // falling snow hides the distance (D-154)
 
             if (m_Rain == null) return;
-            Camera cam = Camera.main;
             if (cam != null) m_Rain.transform.position = cam.transform.position + Vector3.up * 12f;
             ParticleSystem.EmissionModule emission = m_Rain.emission;
-            emission.rateOverTime = WeatherSchedule.RainRate(Current);
+            emission.rateOverTime = WeatherSchedule.RainRate(Current) * (1f - Mathf.InverseLerp(0.15f, 0.5f, cold)); // on the mountain it falls as snow
             if (WeatherSchedule.RainRate(Current) > 0f && !m_Rain.isPlaying) m_Rain.Play();
         }
     }

@@ -16,5 +16,8 @@ namespace Game.Tests
             yield return null;
             Assert.Greater(Time.frameCount, start);
         }
+
+        [Test]
+        public void TestsNeverWriteThePlayersSave() => Assert.IsFalse(Game.Save.SaveManager.WriteToDisk);
     }
 }

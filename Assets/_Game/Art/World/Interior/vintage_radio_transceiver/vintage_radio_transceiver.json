@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "vintage_radio_transceiver",
+   "diff": "vintage_radio_transceiver_diff_1k.jpg",
+   "nor": "vintage_radio_transceiver_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.315,
+  0.136,
+  0.262
+ ]
+}

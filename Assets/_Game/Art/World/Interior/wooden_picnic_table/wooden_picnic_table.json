@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "wooden_picnic_table_bottom",
+   "diff": "wooden_picnic_table_bottom_diff_1k.jpg",
+   "nor": "wooden_picnic_table_bottom_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "wooden_picnic_table_table",
+   "diff": "wooden_picnic_table_top_diff_1k.jpg",
+   "nor": "wooden_picnic_table_top_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  2.238,
+  0.745,
+  3.02
+ ]
+}

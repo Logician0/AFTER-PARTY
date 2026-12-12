@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "bolt_cutters_01",
+   "diff": "bolt_cutters_01_diff_1k.jpg",
+   "nor": "bolt_cutters_01_nor_gl_1k.jpg",
+   "alpha": "bolt_cutters_01_diff_alpha_1k.png",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.15,
+  0.803,
+  0.036
+ ]
+}

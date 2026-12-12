@@ -109,13 +109,24 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-12 (night): doors, grassland cities, snow mountain, Monument Park (D-152 to D-155)
+* Wake up room door: double walnut leaves with levers, hinges and a full frame; opens with one press of E; furniture moved out of the doorway. Tested by looking and pressing in the mansion scene and on the full island.
+* Open city ground is grass and land again with the Owner's chosen tall grass, wildflowers and worn earth; playgrounds stay bare soil. Own grass drawing (`GrassField`) and ground shader.
+* Snow mountain with a cold area in the south east down to the sea; half of the golf resort is now Monument Park with a lake; better waterfall; fences round the jungle; new building mix.
+* PlayMode tests never write save files (`KeepPlayerSaves`).
+* World rebuilt and light baked: 2139 city lots; 2362 of 2365 front doors can be walked through, the 3 shut in buildings were removed.
+* Tests: EditMode 111/111, PlayMode 35/35. Mac build 1515 MB, started and left running without errors in its log.
+* Known: in that Mac build the map boards at Monument Park's entrances and the waterfall lookout have no map picture; fixed in the project, shows in the next build.
+* Not verified: not hand played by the builder; frame rate in the build not measured.
+* Paused on the Owner's request. Next: city frame time (B-052), then story M09 onward.
+
 ## 2026-12-12 (night): chapters 6 to 8, small items, posters, reachable doors (D-149 to D-151)
 * Story chapters 6 to 8 (casino, VIP lounge, hotel safe house) with objective marker, placeholder bodies and caption cards.
 * Cans, bottles, plates, papers and other small items on tables, bars, counters and desks. Posters on inside and outside walls, roof hoardings, street, lamp and entrance banners; about one print in three is blood stained.
 * Front doors: 3153 of 3161 could be walked through, the 8 shut in infill buildings were removed. 2940 city lots and buildings remain. All 483 listed places built.
 * Tests: EditMode 100/100, PlayMode 31/31 (new: chapters 6 to 8 play through without videos).
 * Not verified: not hand played; frame rate not measured on hardware. The generated world stays on the project drive, not on GitHub (D-151).
-* Next: Owner answer on the building mix (B-047), then story M09 onward.
+* Next: see the newest entry.
 
 ## 2026-12-12 (later): a lived-in city (D-147)
 * 3014 city lots: street fronts plus infill, including parks, playgrounds, plazas and car parks; lots levelled to their streets with forecourts, steps where ground still drops.

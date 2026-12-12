@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "fire_hydrant",
+   "diff": "fire_hydrant_diff_1k.jpg",
+   "nor": "fire_hydrant_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.273,
+  0.801,
+  0.318
+ ]
+}

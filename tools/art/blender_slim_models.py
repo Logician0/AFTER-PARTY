@@ -1,12 +1,13 @@
 """Headless Blender: slim the Poly Haven models for use as scattered terrain props (DECISIONS D-123).
 
-Run: Blender -b --factory-startup --python tools/art/blender_slim_models.py
+Run: Blender -b --factory-startup --python tools/art/blender_slim_models.py [-- id ...]
 Imports each glTF from SourceArt/Downloads/polyhaven; each variant (the a, b, c, d meshes laid out side by side)
 is joined, decimated to a triangle budget, centred on its base,
 and exported as FBX (no textures, Unity builds the materials) to Assets/_Game/Art/World/Nature/<id>/<id>_<v>.fbx.
 Multi-material models keep one material slot per source material, named after it.
 """
 import os
+import sys
 import bpy
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -17,7 +18,12 @@ BUDGET = {  # triangles
     "fern_02": 2500, "calathea_orbifolia_01": 3000, "anthurium_botany_01": 3000,
     "pachira_aquatica_01": 2200, "rock_07": 1500, "stone_01": 1200,
     "boulder_01": 1500, "rock_face_01": 1500, "rock_face_02": 1500,
+    "mountainside": 9000, "dead_tree_trunk": 1500, "tree_stump_01": 1200, "namaqualand_cliff_02": 6000,  # snow mountain (D-154)
+    "dandelion_01": 900, "weed_plant_02": 600, "shrub_sorrel_01": 420, "periwinkle_plant": 900, "flower_gazania": 700, "nettle_plant": 900,  # city land (D-155)
 }
+FAR = {"mountainside": 1100, "namaqualand_cliff_02": 900}  # a second, far copy named <id>_far
+LAND = ("dandelion_01", "weed_plant_02", "periwinkle_plant", "flower_gazania", "nettle_plant")  # one object per plant
+ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
 def triangles(obj):
@@ -68,12 +74,17 @@ def export_variant(objects, name, budget):
           f"materials {[m.name for m in obj.data.materials]}")
 
 
-for asset, budget in BUDGET.items():
+for asset, budget in [(a, b) for a, b in BUDGET.items()] + [(a, -b) for a, b in FAR.items()]:
+    if ONLY and asset not in ONLY:
+        continue
+    far, budget = budget < 0, abs(budget)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, asset, f"{asset}_1k.gltf"))
     variants = {}
-    for o in bpy.context.scene.objects:
-        if o.type == "MESH":
+    for o in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if o.type == "MESH" and asset in LAND:
+            variants["abcdefgh"[len(variants)]] = [o]
+        elif o.type == "MESH":
             variants.setdefault(o.name.rsplit("_", 1)[-1] if o.name.rsplit("_", 1)[-1] in "abcdefgh" else "a", []).append(o)
     for suffix, objects in sorted(variants.items()):
-        export_variant(objects, f"{asset}_{suffix}", budget)
+        export_variant(objects, f"{asset}_{'far' if far else suffix}", budget)

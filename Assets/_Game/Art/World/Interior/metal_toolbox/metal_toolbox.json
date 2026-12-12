@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "metal_toolbox",
+   "diff": "metal_toolbox_diff_1k.jpg",
+   "nor": "metal_toolbox_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.4,
+  0.305,
+  0.27
+ ]
+}

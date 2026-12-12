@@ -1,15 +1,17 @@
-// Island grass blades (D-141), drawn by the terrain as GPU-instanced detail meshes (NatureAssets.BladePatch).
+// Island grass blades (D-141), drawn by GrassField from the meshes of NatureAssets.BladePatch.
 // The approach follows published open-world grass techniques: many thin geometric blades in clumps; colour from a
 // dark root that matches the ground to a lighter tip, varied per blade and in large world-space patches; normals bent
 // toward up so the grass is lit like the terrain under it; light through backlit blades; travelling wind gusts;
 // blades widen with distance (fewer, wider blades keep the field full) and sink into the ground before the detail
 // distance so nothing pops.
 // Mesh data: uv0 = (side -1..1 across the blade, t 0 root..1 tip, random 0..1, blade height m);
-//            uv1 = (blade side direction x, z, half width m at this vertex, unused).
+//            uv1 = (blade side direction x, z, half width m at this vertex, column of the blade photographs + the blade's number 0..1).
+// Every blade carries a photographed one (T_Blades, D-155); far off some blades drop out and the rest grow wider.
 Shader "Game/Grass"
 {
     Properties
     {
+        [NoScaleOffset] _BladeMap ("Blade photographs (linear, 0.5 = no change)", 2D) = "grey" {}
         _RootColor ("Root colour", Color) = (0.2, 0.27, 0.09, 1)
         _MidColor ("Blade colour", Color) = (0.35, 0.48, 0.15, 1)
         _TipColor ("Tip colour", Color) = (0.55, 0.62, 0.27, 1)
@@ -20,8 +22,6 @@ Shader "Game/Grass"
         _WindSpeed ("Wind speed", Float) = 1.6
         _FadeEnd ("Blades gone at (m)", Float) = 95
         _FadeLength ("Fade length (m)", Float) = 25
-        _WidenStart ("Widen from (m)", Float) = 12
-        _WidenMax ("Width at the far end (times)", Float) = 3
     }
 
     HLSLINCLUDE
@@ -39,9 +39,9 @@ Shader "Game/Grass"
         float _WindSpeed;
         float _FadeEnd;
         float _FadeLength;
-        float _WidenStart;
-        float _WidenMax;
     CBUFFER_END
+
+    TEXTURE2D(_BladeMap); SAMPLER(sampler_BladeMap);
 
     struct Attributes
     {
@@ -49,8 +49,15 @@ Shader "Game/Grass"
         float3 normalOS : NORMAL;
         float4 uv0 : TEXCOORD0;
         float4 uv1 : TEXCOORD1;
-        UNITY_VERTEX_INPUT_INSTANCE_ID
+        uint id : SV_InstanceID;
     };
+
+    struct Patch { float4 placeYaw; float4 scaleLean; }; // GrassField.Patch
+    StructuredBuffer<Patch> _Patches;
+    uint _First;
+    half4 _GrassSky, _GrassSide; // ambient light from above and from around
+
+    float3 Turn(float3 p, float s, float c) { return float3(p.x * c + p.z * s, p.y, p.z * c - p.x * s); }
 
     float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
@@ -62,21 +69,30 @@ Shader "Game/Grass"
     }
 
     // Blade position in world space after widening, distance fade and wind.
-    float3 BladeWorld(Attributes v, out float fade)
+    float3 BladeWorld(Attributes v, out float3 origin, out float3 normal, out float3 side, out float3 ground)
     {
-        float3 origin = TransformObjectToWorld(float3(0, 0, 0));
+        Patch patch = _Patches[_First + v.id];
+        origin = patch.placeYaw.xyz;
+        float s, c;
+        sincos(patch.placeYaw.w, s, c);
         float dist = distance(origin, GetCameraPositionWS());
-        fade = saturate((_FadeEnd - dist) / _FadeLength);
-        float widen = lerp(1, _WidenMax, saturate((dist - _WidenStart) / max(_FadeEnd - _WidenStart, 1)));
+        float fade = saturate((_FadeEnd - dist) / _FadeLength);
+        // Far blades drop out one after the other and the rest grow wider, so the field stays closed (GrassField draws
+        // meshes without the dropped ones from 16 m and 32 m on).
+        float keep = saturate(pow(9 / max(dist, 1), 1.25));
+        float widen = min(pow(keep, -0.72), 7) * smoothstep(0, 0.07, keep + 0.07 * step(0.999, keep) - frac(v.uv1.w) / 0.98);
 
         float3 p = v.positionOS.xyz;
-        float2 side = v.uv1.xy;
-        p.xz += side * v.uv0.x * v.uv1.z * (widen - 1); // widen about the blade's centre line
-        p.y *= fade;                                     // sink into the ground near the detail distance
-        float3 world = TransformObjectToWorld(p);
+        p.xz += v.uv1.xy * v.uv0.x * v.uv1.z * (widen - 1); // widen about the blade's centre line
+        p.y *= fade;                                         // sink into the ground near the end of the field
+        p *= patch.scaleLean.x;
+        float3 world = origin + Turn(p, s, c);
+        normal = Turn(v.normalOS, s, c);
+        side = Turn(float3(v.uv1.x, 0, v.uv1.y), s, c);
+        ground = float3(patch.scaleLean.y, sqrt(saturate(1 - dot(patch.scaleLean.yz, patch.scaleLean.yz))), patch.scaleLean.z);
 
         float t = v.uv0.y;
-        float h = v.uv0.w * length(float3(UNITY_MATRIX_M[0].y, UNITY_MATRIX_M[1].y, UNITY_MATRIX_M[2].y));
+        float h = v.uv0.w * patch.scaleLean.x;
         float2 dir = normalize(_WindDir.xz);
         float phase = dot(origin.xz, dir) * 0.08 - _Time.y * _WindSpeed;
         float gust = Noise(origin.xz * 0.025 + dir * _Time.y * 0.12) * 1.4;
@@ -101,8 +117,8 @@ Shader "Game/Grass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_instancing
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
 
@@ -112,21 +128,20 @@ Shader "Game/Grass"
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
                 float4 blade : TEXCOORD2; // t, random, patch noise, dry noise
-                float fog : TEXCOORD3;
+                float4 skin : TEXCOORD3;  // across the blade, photograph column, fog, distance
+                float3 sideWS : TEXCOORD4;
+                float3 groundWS : TEXCOORD5;
             };
 
             Varyings Vert(Attributes v)
             {
-                UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                float fade;
-                float3 world = BladeWorld(v, fade);
+                float3 origin;
+                float3 world = BladeWorld(v, origin, o.normalWS, o.sideWS, o.groundWS);
                 o.positionWS = world;
                 o.positionCS = TransformWorldToHClip(world);
-                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
-                float3 origin = TransformObjectToWorld(float3(0, 0, 0));
                 o.blade = float4(v.uv0.y, v.uv0.z, Noise(origin.xz * 0.06), Noise(origin.xz * 0.013 + 17.3));
-                o.fog = ComputeFogFactor(o.positionCS.z);
+                o.skin = float4(v.uv0.x, floor(v.uv1.w), ComputeFogFactor(o.positionCS.z), distance(origin, GetCameraPositionWS()));
                 return o;
             }
 
@@ -138,21 +153,36 @@ Shader "Game/Grass"
                 half3 col = t < 0.4 ? lerp(_RootColor.rgb, _MidColor.rgb, t / 0.4) : lerp(_MidColor.rgb, _TipColor.rgb, (t - 0.4) / 0.6);
                 half dry = saturate((i.blade.w - (1 - _DryAmount)) * 3) * smoothstep(0.3, 1, t) + step(0.93, rnd) * t * 0.7;
                 col = lerp(col, _DryColor.rgb, saturate(dry));
-                col *= lerp(0.82, 1.12, rnd) * lerp(0.9, 1.08, i.blade.z);
+                col *= lerp(0.74, 1.16, rnd) * lerp(0.88, 1.1, i.blade.z);
+                half near = saturate(1 - i.skin.w / 40);
+                half3 photo = SAMPLE_TEXTURE2D(_BladeMap, sampler_BladeMap, float2((floor(i.skin.y + 0.5) + 0.5 + i.skin.x * 0.44) / 8, t)).rgb * 2;
+                half grey = dot(photo, half3(0.3, 0.6, 0.1));
+                col *= lerp(half3(1, 1, 1), lerp(grey.xxx, photo, 0.6), lerp(0.5, 1, near));
+                col *= 1 - 0.16 * near * smoothstep(0.35, 0, abs(i.skin.x)); // the fold down the middle
 
                 float3 n = normalize(i.normalWS) * (front ? 1 : -1);
-                n = normalize(lerp(n, float3(0, 1, 0), 0.75));
+                float3 up = normalize(lerp(n, i.groundWS, 0.72));
+                n = normalize(up + normalize(i.sideWS) * i.skin.x * 0.55 * near); // rounded across the blade
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half shadow = sun.shadowAttenuation;
                 half wrap = saturate((dot(n, sun.direction) + 0.3) / 1.3);
                 float3 viewDir = normalize(GetCameraPositionWS() - i.positionWS);
-                half back = pow(saturate(dot(viewDir, -sun.direction)), 4) * 0.5 * t;
+                half back = (pow(saturate(dot(viewDir, -sun.direction)), 3) * 0.75 + 0.1) * smoothstep(0.1, 0.8, t);
                 half ao = lerp(0.42, 1, smoothstep(0, 0.7, t));
-                half3 light = sun.color * (wrap + back) * shadow + SampleSH(n);
-                half3 c = col * light * ao;
-                half spec = pow(saturate(dot(n, normalize(sun.direction + viewDir))), 48) * 0.06 * t * shadow;
+                half3 through = col * half3(1.25, 1.15, 0.45) * back; // sunlight shining through a blade turns warm
+                half3 c = (col * wrap + through) * sun.color * shadow * ao + col * lerp(_GrassSide.rgb, _GrassSky.rgb, saturate(n.y * 0.6 + 0.4)) * lerp(0.62, 1.15, smoothstep(0, 0.6, t));
+                half spec = pow(saturate(dot(n, normalize(sun.direction + viewDir))), 28) * 0.1 * t * shadow * near;
                 c += spec * sun.color;
-                return half4(MixFog(c, i.fog), 1);
+                // Torches, lamps and fires.
+                InputData inputData = (InputData)0;
+                inputData.positionWS = i.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                uint lights = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lights)
+                    Light lamp = GetAdditionalLight(lightIndex, i.positionWS);
+                    c += col * lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * ao * saturate(dot(n, lamp.direction) * 0.6 + 0.4));
+                LIGHT_LOOP_END
+                return half4(MixFog(c, i.skin.z), 1);
             }
             ENDHLSL
         }
@@ -166,13 +196,11 @@ Shader "Game/Grass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_instancing
 
             float4 Vert(Attributes v) : SV_POSITION
             {
-                UNITY_SETUP_INSTANCE_ID(v);
-                float fade;
-                return TransformWorldToHClip(BladeWorld(v, fade));
+                float3 origin, normal, side, ground;
+                return TransformWorldToHClip(BladeWorld(v, origin, normal, side, ground));
             }
 
             half4 Frag() : SV_Target { return 0; }

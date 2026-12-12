@@ -9,14 +9,15 @@ using UnityEngine.Rendering;
 namespace Game.EditorTools.World
 {
     /// <summary>Ground cover painted as terrain detail; index = detail prototype.</summary>
-    public enum DetailKind { Grass, GrassB, GrassShort, GrassTall, Fern, Calathea, Anthurium, Pebble }
+    public enum DetailKind { Fern, Calathea, Anthurium, Pebble, Sorrel, Dandelion, Weed, Gazania, Periwinkle, Nettle, /* blades, drawn by GrassField: */ Grass, GrassB, GrassShort, GrassTall, FrostGrass, FrostGrassTall }
 
     /// <summary>The terrain tree prototypes (several per ScatterKind) and detail prototypes the world builder uses.</summary>
     public sealed class NatureSet
     {
         public GameObject[] Trees;
         public int[] First, Count;          // per ScatterKind: prototype range in Trees
-        public DetailPrototype[] Details;   // index = DetailKind
+        public DetailPrototype[] Details;   // index = DetailKind, up to the blades
+        public GrassField.Kind[] Blades;    // index = DetailKind - DetailKind.Grass
 
         public int Prototype(ScatterKind kind, int variant) => First[(int)kind] + variant % Count[(int)kind];
     }
@@ -26,7 +27,7 @@ namespace Game.EditorTools.World
     /// (D-139); mangroves are built in code from painted textures (stilt roots). Understory trees, rocks and ground cover come from Poly Haven CC0 scans (slimmed by
     /// tools/art/blender_slim_models.py), rescaled into world sized meshes here. Rerun safe: assets are refreshed.
     /// </summary>
-    public static class NatureAssets
+    public static partial class NatureAssets
     {
         const string k_Folder = "Assets/_Game/Art/World/Generated";
         const string k_Nature = "Assets/_Game/Art/World/Nature";
@@ -77,31 +78,36 @@ namespace Game.EditorTools.World
                 Tree("RockFace_0", Scan("rock_face_01_a", 1.6f), new[] { ScanMaterial("rock_face_01", "rock_face_01", false) }, null, lod: true),
                 Tree("RockFace_1", Scan("rock_face_02_a", 2.6f), new[] { ScanMaterial("rock_face_02", "rock_face_02", false) }, null, lod: true));
 
-            var details = new DetailPrototype[System.Enum.GetValues(typeof(DetailKind)).Length];
-            // Photographed grass clumps (Poly Haven CC0 scans rendered to sprites by tools/art/blender_grass_sprites.py, D-140).
-            DetailPrototype Clump(string sprite, float w0, float w1, float h0, float h1, Color healthy, Color dry, float spread) => new DetailPrototype
-            {
-                prototypeTexture = Texture($"{k_Terrain}/GrassScan/{sprite}.png", normal: false, cutout: true, 1024),
-                usePrototypeMesh = false,
-                renderMode = DetailRenderMode.Grass,
-                healthyColor = healthy,
-                dryColor = dry,
-                minWidth = w0, maxWidth = w1, minHeight = h0, maxHeight = h1,
-                noiseSpread = spread,
-            };
+            CreateCold(Kind);
+
+            var details = new DetailPrototype[(int)DetailKind.Grass];
+            var grown = new GrassField.Kind[System.Enum.GetValues(typeof(DetailKind)).Length - details.Length];
             // Grass is real blade geometry drawn by the Game/Grass shader (D-141): a lush lawn patch, a clumpy taller
-            // patch mixed with it in soft patches, and a short patch for edges; scanned wild tufts stay as accents.
-            Material blades = GrassMaterial();
-            details[(int)DetailKind.Grass] = MeshDetail("GrassLawn", BladePatch("GrassLawn", 11, 68, 0.5f, 0.2f, 0.48f, 1, 0.12f), blades, 0.8f, 1.25f);
-            details[(int)DetailKind.GrassB] = MeshDetail("GrassClumps", BladePatch("GrassClumps", 23, 48, 0.45f, 0.28f, 0.68f, 3, 0.3f), blades, 0.8f, 1.2f);
-            details[(int)DetailKind.GrassShort] = MeshDetail("GrassShort", BladePatch("GrassShort", 37, 44, 0.5f, 0.08f, 0.22f, 1, 0.1f), blades, 0.8f, 1.3f);
-            details[(int)DetailKind.GrassTall] = Clump("T_GrassScan_Tall", 0.45f, 0.8f, 0.5f, 0.95f, new Color(0.56f, 0.68f, 0.38f), new Color(0.74f, 0.66f, 0.42f), 0.18f);
+            // patch mixed with it in soft patches, and a short patch for edges; wild tall tufts stand out as accents.
+            Material blades = GrassMaterial("M_GrassBlades", new Color(0.2f, 0.25f, 0.1f), new Color(0.31f, 0.41f, 0.16f), new Color(0.46f, 0.53f, 0.25f), new Color(0.68f, 0.61f, 0.39f), 0.5f, 0.25f); // the look the Owner chose (D-155)
+            grown[DetailKind.Grass - DetailKind.Grass] = new GrassField.Kind { Lods = BladePatch("GrassLawn", 11, 96, 0.5f, 0.16f, 0.42f, 1, 0.12f), Material = blades, Scale = new Vector2(0.8f, 1.25f) };
+            grown[DetailKind.GrassB - DetailKind.Grass] = new GrassField.Kind { Lods = BladePatch("GrassClumps", 23, 76, 0.45f, 0.24f, 0.64f, 4, 0.2f), Material = blades, Scale = new Vector2(0.8f, 1.2f) };
+            grown[DetailKind.GrassShort - DetailKind.Grass] = new GrassField.Kind { Lods = BladePatch("GrassShort", 37, 64, 0.5f, 0.06f, 0.17f, 1, 0.1f), Material = blades, Scale = new Vector2(0.8f, 1.3f) };
+            grown[DetailKind.GrassTall - DetailKind.Grass] = new GrassField.Kind { Lods = BladePatch("GrassTall", 83, 44, 0.34f, 0.5f, 0.92f, 2, 0.17f), Material = blades, Scale = new Vector2(0.85f, 1.2f) };
             details[(int)DetailKind.Fern] = MeshDetail("Fern", Scan("fern_02_b", 1f), ScanMaterial("fern_02", "fern_02", true), 1.4f, 2.4f);
             details[(int)DetailKind.Calathea] = MeshDetail("Calathea", Scan("calathea_orbifolia_01_a", 1f), ScanMaterial("calathea_orbifolia_01", "calathea_orbifolia_01", true), 1.6f, 2.6f);
             details[(int)DetailKind.Anthurium] = MeshDetail("Anthurium", Scan("anthurium_botany_01_a", 1f), ScanMaterial("anthurium_botany_01", "anthurium_botany_01", true), 1.3f, 2.1f);
             details[(int)DetailKind.Pebble] = MeshDetail("Pebble", Scan("stone_01_a", 1f), ScanMaterial("stone_01", "stone_01", false), 3f, 7f);
+            // Flowers and weeds of the open land (Owner, D-155): Poly Haven CC0 scans, on tall stems so they show above the grass.
+            details[(int)DetailKind.Sorrel] = MeshDetail("Sorrel", Scan("shrub_sorrel_01_a", 1f), ScanMaterial("shrub_sorrel_01", "shrub_sorrel_01", true), 1.1f, 1.9f);
+            details[(int)DetailKind.Dandelion] = MeshDetail("Dandelion", Scan("dandelion_01_a", 1f), ScanMaterial("dandelion_01", "dandelion_01", true), 2.1f, 3.2f);
+            details[(int)DetailKind.Weed] = MeshDetail("Weed", Scan("weed_plant_02_a", 1f), ScanMaterial("weed_plant_02", "weed_plant_02", true), 1.1f, 2f);
+            details[(int)DetailKind.Gazania] = MeshDetail("Gazania", Scan("flower_gazania_h", 1f), ScanMaterial("flower_gazania", "flower_gazania", true), 2f, 3f);
+            Material periwinkle = ScanMaterial("periwinkle_plant", "periwinkle_plant", false);
+            periwinkle.SetFloat("_Cull", (float)CullMode.Off);
+            details[(int)DetailKind.Periwinkle] = MeshDetail("Periwinkle", Scan("periwinkle_plant_a", 1f), periwinkle, 1.2f, 1.8f);
+            details[(int)DetailKind.Nettle] = MeshDetail("Nettle", Scan("nettle_plant_e", 1f), ScanMaterial("nettle_plant", "nettle_plant", true), 1.8f, 3f);
+            // White grass of the mountain (Owner, D-154): the same blades stiff with hoar frost. Last, so warm tiles leave them out.
+            Material frosted = GrassMaterial("M_GrassFrost", new Color(0.42f, 0.46f, 0.42f), new Color(0.72f, 0.78f, 0.79f), new Color(0.94f, 0.97f, 1f), new Color(0.8f, 0.8f, 0.72f), 0.2f, 0.12f);
+            grown[DetailKind.FrostGrass - DetailKind.Grass] = new GrassField.Kind { Lods = BladePatch("GrassFrost", 51, 46, 0.5f, 0.12f, 0.36f, 2, 0.25f), Material = frosted, Scale = new Vector2(0.8f, 1.3f) };
+            grown[DetailKind.FrostGrassTall - DetailKind.Grass] = new GrassField.Kind { Lods = BladePatch("GrassFrostTall", 67, 40, 0.3f, 0.3f, 0.75f, 1, 0.14f), Material = frosted, Scale = new Vector2(0.8f, 1.4f) };
             AssetDatabase.SaveAssets();
-            return new NatureSet { Trees = trees.ToArray(), First = first, Count = count, Details = details };
+            return new NatureSet { Trees = trees.ToArray(), First = first, Count = count, Details = details, Blades = grown };
         }
 
         // ── Procedural trees ─────────────────────────────────────────────────────
@@ -254,9 +260,10 @@ namespace Game.EditorTools.World
         // ── Scanned models ───────────────────────────────────────────────────────
 
         /// <summary>A world sized copy of a slimmed Poly Haven mesh (asset id plus variant, e.g. rock_07_a), scaled about its base.</summary>
-        static Mesh Scan(string name, float scale)
+        static Mesh Scan(string name, float scale) => Scan(name, name.Substring(0, name.LastIndexOf('_')), scale);
+
+        static Mesh Scan(string name, string asset, float scale)
         {
-            string asset = name.Substring(0, name.LastIndexOf('_'));
             string path = $"{k_Nature}/{asset}/{name}.fbx";
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (importer == null) throw new FileNotFoundException("[NatureAssets] Missing " + path + " (run tools/art/blender_slim_models.py)");
@@ -438,10 +445,27 @@ namespace Game.EditorTools.World
             return prefab;
         }
 
-        /// <summary>Material for the blade grass (Game/Grass shader); fades blades out at the terrain detail distance.</summary>
-        static Material GrassMaterial()
+        /// <summary>The photographed blades (tools/art/paint_blades.py): a detail map where 0.5 changes nothing, so it is read as linear data.</summary>
+        static Texture2D BladeMap()
         {
-            string path = $"{k_Folder}/M_GrassBlades.mat";
+            const string path = k_Terrain + "/Grass/T_Blades.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer == null) throw new FileNotFoundException("[NatureAssets] Missing " + path + " (run tools/art/paint_blades.py)");
+            if (importer.sRGBTexture || importer.anisoLevel != 4)
+            {
+                importer.sRGBTexture = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.anisoLevel = 4;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>Material for the blade grass (Game/Grass shader); fades blades out at the terrain detail distance.</summary>
+        static Material GrassMaterial(string name, Color root, Color mid, Color tip, Color dry, float dryAmount, float wind)
+        {
+            string path = $"{k_Folder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
@@ -449,22 +473,34 @@ namespace Game.EditorTools.World
                 AssetDatabase.CreateAsset(material, path);
             }
             material.shader = Shader.Find("Game/Grass");
-            material.SetFloat("_FadeEnd", 90f);
-            material.SetColor("_RootColor", new Color(0.17f, 0.23f, 0.08f));
-            material.SetColor("_MidColor", new Color(0.29f, 0.41f, 0.13f));
-            material.SetColor("_TipColor", new Color(0.47f, 0.54f, 0.23f));
-            material.SetColor("_DryColor", new Color(0.66f, 0.6f, 0.35f));
-            material.SetFloat("_DryAmount", 0.45f);
-            material.enableInstancing = true;
+            material.SetFloat("_FadeEnd", GrassField.k_Distance);
+            material.SetTexture("_BladeMap", BladeMap());
+            material.SetColor("_RootColor", root);
+            material.SetColor("_MidColor", mid);
+            material.SetColor("_TipColor", tip);
+            material.SetColor("_DryColor", dry);
+            material.SetFloat("_DryAmount", dryAmount);
+            material.SetFloat("_WindStrength", wind);
             EditorUtility.SetDirty(material);
             return material;
         }
 
         /// <summary>
-        /// A patch of grass blades (seeded): blades grow in clumps and lean away from each clump's centre, each a tapered,
-        /// curved strip of three segments and a tip (5 triangles). Writes the per-vertex data Game/Grass expects.
+        /// A patch of grass blades (seeded) in three steps of detail: blades grow in clumps and lean away from each clump's
+        /// centre, each a tapered, curved strip (5 triangles near, 3, then 1). Every blade has a number 0..1; Game/Grass hides
+        /// those above what it keeps at a distance, so the middle and far mesh only hold the low numbers (GrassField.k_Middle, k_Far).
         /// </summary>
-        static Mesh BladePatch(string name, int seed, int count, float radius, float minHeight, float maxHeight, int clumps, float clumpSpread)
+        static Mesh[] BladePatch(string name, int seed, int count, float radius, float minHeight, float maxHeight, int clumps, float clumpSpread)
+        {
+            return new[]
+            {
+                BladePatch(name, seed, count, radius, minHeight, maxHeight, clumps, clumpSpread, 1f, 0f, 0.38f, 0.72f),
+                BladePatch(name + "_Mid", seed, count, radius, minHeight, maxHeight, clumps, clumpSpread, 0.56f, 0f, 0.55f),
+                BladePatch(name + "_Far", seed, count, radius, minHeight, maxHeight, clumps, clumpSpread, 0.28f, 0f),
+            };
+        }
+
+        static Mesh BladePatch(string name, int seed, int count, float radius, float minHeight, float maxHeight, int clumps, float clumpSpread, float keep, params float[] rows)
         {
             var rng = new System.Random(seed);
             float R() => (float)rng.NextDouble();
@@ -479,7 +515,6 @@ namespace Game.EditorTools.World
             var uv0 = new List<Vector4>();
             var uv1 = new List<Vector4>();
             var tris = new List<int>();
-            float[] rows = { 0f, 0.38f, 0.72f };
             for (int b = 0; b < count; b++)
             {
                 Vector2 centre = centres[b % clumps];
@@ -491,10 +526,14 @@ namespace Game.EditorTools.World
                 float yaw = R() * Mathf.PI * 2f;
                 var side = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw));
                 var lean = (new Vector3(away.x, 0f, away.y) * 0.7f + new Vector3(R() - 0.5f, 0f, R() - 0.5f)).normalized;
-                float h = Mathf.Lerp(minHeight, maxHeight, Mathf.Pow(R(), 0.8f));
-                float bend = Mathf.Lerp(0.18f, 0.75f, R() * R() * 0.6f + R() * 0.4f) * h;
-                float halfWidth = Mathf.Lerp(0.0045f, 0.009f, R());
+                bool under = R() < 0.38f; // low curling blades close the turf under the tall ones
+                float h = Mathf.Lerp(minHeight, maxHeight, Mathf.Pow(R(), 0.8f)) * (under ? Mathf.Lerp(0.3f, 0.55f, R()) : 1f);
+                float bend = Mathf.Lerp(0.18f, 0.75f, R() * R() * 0.6f + R() * 0.4f) * h * (under ? 1.35f : 1f);
+                float halfWidth = Mathf.Lerp(0.0022f, 0.0046f, R()) * (under ? 0.85f : 1f);
                 float rnd = R();
+                float photo = rnd > 0.9f ? 5 + rng.Next(3) : rng.Next(5); // column of T_Blades: the last three are dry
+                float number = (b * 0.618034f) % 1f;
+                if (number > keep) continue; // all random numbers are drawn before this, so the other blades stay the same
                 var root = new Vector3(root2.x, 0f, root2.y);
                 Vector3 At(float t) => root + Vector3.up * (h * t * (1f - 0.18f * t * t * bend / h)) + lean * (bend * t * t);
                 int start = verts.Count;
@@ -512,7 +551,7 @@ namespace Game.EditorTools.World
                         verts.Add(centreLine + side * (sgn * w));
                         normals.Add(normal);
                         uv0.Add(new Vector4(sgn, t, rnd, h));
-                        uv1.Add(new Vector4(side.x, side.z, w, 0f));
+                        uv1.Add(new Vector4(side.x, side.z, w, photo + number * 0.98f));
                     }
                 }
                 for (int r = 0; r < rows.Length - 1; r++)
@@ -530,7 +569,9 @@ namespace Game.EditorTools.World
             mesh.SetUVs(1, uv1);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
-            return mesh;
+            mesh.name = "Detail_" + name;
+            Debug.Log($"[NatureAssets] Blades {name}: {tris.Count / 3} tris, {mesh.bounds.size.y:F2} m tall before scale");
+            return SaveMesh(mesh);
         }
 
         static DetailPrototype MeshDetail(string name, Mesh mesh, Material material, float minScale, float maxScale)

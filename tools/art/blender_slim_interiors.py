@@ -52,7 +52,25 @@ BUDGET.update({
     "ceramic_vase_01": MEDIUM, "ceramic_vase_03": MEDIUM, "brass_vase_02": MEDIUM,
     "wooden_bowl_01": SMALL, "standing_picture_frame_02": SMALL,
 })
-SKIP = {"metal_trash_can": "_rust"}  # a second, rusty copy laid out beside the clean one
+# Mission items, garage and street furniture in place of boxes (D-153)
+BUDGET.update({
+    "vintage_flashlight": 2500, "vintage_radio_transceiver": LARGE, "service_pistol": 5000, "portable_generator": LARGE,
+    "metal_toolbox": 3000, "power_box_01": MEDIUM, "utility_box_01": 2500, "covered_car": LARGE, "security_camera_01": 2000,
+    "metal_jerrycan": 2500, "oil_tin": SMALL, "tool_cart": LARGE, "adjustable_wrench": 800, "combination_wrench": 800,
+    "barrel_stove": 5000, "hatchet": 1500, "wooden_axe_03": 1500, "rusted_spade_01": 1500, "wooden_lantern_01": 3000, "vintage_day_bed": 2800, "stone_fire_pit": 3000,  # mountain cabin (D-154)
+    "ratchet_wrench": 800, "bolt_cutters_01": 1200, "clipboard": 600, "rollershutter_door": SMALL, "dining_table": SMALL,
+    "dining_chair_02": MEDIUM, "television_02": 2300, "electric_stove": MEDIUM, "tea_set_01": MEDIUM, "baseball_bat": 800,
+    "crowbar_01": 800, "steel_frame_shelves_02": MEDIUM, "hand_truck": MEDIUM, "retro_multimeter": 2500, "circuit_board": 2500,
+    "tire_pump": 2500, "propane_tank": SMALL, "small_oil_can_01": 2500,
+    "street_lamp_01": 2500, "fire_hydrant": 2000, "painted_wooden_bench": SMALL, "wooden_picnic_table": 1500,
+    "outdoor_table_chair_set_01": 3000, "concrete_road_barrier": 600, "planter_box_01": 1200, "planter_box_02": 1200,
+    "exterior_aircon_unit": 1500, "trashbag": 700, "security_light": 800, "lifebuoy": 1000, "water_manhole_cover": 400, "plastic_jerrycan": 2000, "bench_vice_01": 2500, "binder_notebook": 800, "fish_knife": 1200,
+})
+# A second copy, worn or painted over, laid out beside (or on) the clean one.
+SKIP = {"metal_trash_can": "_rust", "fire_hydrant": "_aged", "exterior_aircon_unit": "_rusted", "rollershutter_door": "_graffiti"}
+
+
+KEEP = {"vintage_radio_transceiver": {"vintage_radio_transceiver", "vintage_radio_transceiver_dial"}}  # the set without its loose cables
 
 
 def triangles(obj):
@@ -61,6 +79,8 @@ def triangles(obj):
 
 def keep(asset, objects):
     """The first variant's objects: files with nodes named <x>_a, <x>_b ... lay variants side by side."""
+    if asset in KEEP:
+        return [o for o in objects if o.name in KEEP[asset]]
     objects = [o for o in objects if not (asset in SKIP and SKIP[asset] in o.name)]
     suffixed = [o for o in objects if len(o.name) > 2 and o.name[-2] == "_" and o.name[-1] in "abcdefgh"]
     return [o for o in objects if o.name.endswith("_a")] if len(suffixed) > 1 else objects

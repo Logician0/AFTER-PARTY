@@ -610,6 +610,16 @@ namespace Game.EditorTools.World
             Mesh mesh = ToMesh(name, m => m != glass, out Material[] materials);
             bool hasGlass = m_Materials.Contains(glass);
             Mesh glassMesh = hasGlass ? ToMesh(name + "_Glass", m => m == glass, out _) : null;
+            if (mesh.vertexCount == 0 && !hasGlass)
+            {
+                // Only models (street furniture): no shape of its own to draw or collide with.
+                var models = new GameObject(name);
+                models.transform.SetParent(parent, false);
+                models.transform.localPosition = position;
+                models.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                PlaceProps(models.transform);
+                return models;
+            }
             Directory.CreateDirectory(folder);
             string path = $"{folder}/{name}.asset";
             AssetDatabase.DeleteAsset(path);

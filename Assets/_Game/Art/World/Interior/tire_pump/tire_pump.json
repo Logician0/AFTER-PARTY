@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "tire_pump",
+   "diff": "tire_pump_diff_1k.jpg",
+   "nor": "tire_pump_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.255,
+  0.58,
+  0.101
+ ]
+}

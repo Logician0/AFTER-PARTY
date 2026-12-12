@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Game.World
 {
     /// <summary>Building types of the city lots (D-146).</summary>
-    public enum LotKind { Tower, Office, Hotel, MidRise, Apartment, Shophouse, Restaurant, Villa, Warehouse, Park, Playground, Plaza, Parking }
+    public enum LotKind { Tower, Office, Hotel, MidRise, Apartment, Shophouse, Restaurant, Villa, Warehouse, House, Townhouse, Inn, Workshop, Park, Playground, Plaza, Parking }
 
     /// <summary>One building lot facing a city street.</summary>
     public struct CityLot
@@ -60,6 +60,7 @@ namespace Game.World
         public const float k_TunnelHeight = 6f;
         public const float k_StationDepth = 15f;    // hall floor below ground
         public const float k_StairSlope = 0.55f;    // rise over run of the entrance stairs
+        public const int k_Variants = 6;            // architectures per lot kind (D-152)
 
         /// <summary>City ground (no jungle): inside a district's core, away from the jungle belts (D-146).</summary>
         public static bool IsUrban(WorldPlan plan, float x, float z) => DistrictMap.InCityCore(x, z);
@@ -67,20 +68,35 @@ namespace Game.World
         /// <summary>Streets run in city cores except the airfield and the golf course.</summary>
         public static bool HasStreets(WorldPlan plan, float x, float z)
         {
-            if (!DistrictMap.InCityCore(x, z)) return false;
-            District d = plan.DistrictAt(x, z);
-            return d != District.NorthernAirfield && d != District.GolfResort;
+            return DistrictMap.InCityCore(x, z) && IsStreetDistrict(plan.DistrictAt(x, z));
         }
 
+        /// <summary>Districts whose core is a street city with paved ground: all boxed ones but the airfield and the golf and park land.</summary>
+        public static bool IsStreetDistrict(District d) => k_Mix.ContainsKey(d);
+
+        /// <summary>
+        /// What each district builds (Owner, D-152): homes in the west, hotels and inns by the beach and the marina, works
+        /// and offices in the service district, towers, shops and restaurants downtown.
+        /// </summary>
         static readonly Dictionary<District, (LotKind kind, float weight)[]> k_Mix = new Dictionary<District, (LotKind, float)[]>
         {
-            { District.EntertainmentDistrict, new[] { (LotKind.Tower, 0.22f), (LotKind.Office, 0.18f), (LotKind.Hotel, 0.12f), (LotKind.Restaurant, 0.24f), (LotKind.Shophouse, 0.24f) } },
-            { District.YachtMarina, new[] { (LotKind.Restaurant, 0.3f), (LotKind.Shophouse, 0.25f), (LotKind.Hotel, 0.15f), (LotKind.Apartment, 0.2f), (LotKind.Tower, 0.1f) } },
-            { District.BeachResort, new[] { (LotKind.Hotel, 0.3f), (LotKind.Restaurant, 0.3f), (LotKind.Shophouse, 0.2f), (LotKind.Apartment, 0.2f) } },
-            { District.ServiceDistrict, new[] { (LotKind.Warehouse, 0.4f), (LotKind.MidRise, 0.2f), (LotKind.Office, 0.15f), (LotKind.Shophouse, 0.13f), (LotKind.Restaurant, 0.12f) } },
-            { District.MillionaireVillas, new[] { (LotKind.Villa, 0.6f), (LotKind.Apartment, 0.15f), (LotKind.Restaurant, 0.13f), (LotKind.Shophouse, 0.12f) } },
-            { District.GrandMansion, new[] { (LotKind.Villa, 0.55f), (LotKind.Apartment, 0.2f), (LotKind.Restaurant, 0.13f), (LotKind.Shophouse, 0.12f) } },
-            { District.CoastalRoadsAndCliffs, new[] { (LotKind.Apartment, 0.3f), (LotKind.Shophouse, 0.25f), (LotKind.Restaurant, 0.25f), (LotKind.Villa, 0.2f) } },
+            { District.EntertainmentDistrict, new[] { (LotKind.Tower, 0.22f), (LotKind.Office, 0.17f), (LotKind.Hotel, 0.13f), (LotKind.MidRise, 0.1f), (LotKind.Restaurant, 0.18f), (LotKind.Shophouse, 0.2f) } },
+            { District.YachtMarina, new[] { (LotKind.Hotel, 0.26f), (LotKind.Inn, 0.16f), (LotKind.Apartment, 0.2f), (LotKind.Restaurant, 0.18f), (LotKind.Shophouse, 0.12f), (LotKind.Tower, 0.08f) } },
+            { District.BeachResort, new[] { (LotKind.Hotel, 0.36f), (LotKind.Inn, 0.24f), (LotKind.Apartment, 0.14f), (LotKind.Restaurant, 0.15f), (LotKind.Shophouse, 0.11f) } },
+            { District.ServiceDistrict, new[] { (LotKind.Warehouse, 0.36f), (LotKind.Workshop, 0.22f), (LotKind.Office, 0.2f), (LotKind.MidRise, 0.12f), (LotKind.Shophouse, 0.05f), (LotKind.Restaurant, 0.05f) } },
+            { District.MillionaireVillas, new[] { (LotKind.Villa, 0.6f), (LotKind.House, 0.22f), (LotKind.Apartment, 0.06f), (LotKind.Restaurant, 0.06f), (LotKind.Shophouse, 0.06f) } },
+            { District.GrandMansion, new[] { (LotKind.Villa, 0.38f), (LotKind.House, 0.24f), (LotKind.Townhouse, 0.2f), (LotKind.Apartment, 0.08f), (LotKind.Restaurant, 0.05f), (LotKind.Shophouse, 0.05f) } },
+        };
+
+        /// <summary>What fills a gap the picked kind is too big for, tried in order.</summary>
+        static readonly Dictionary<District, LotKind[]> k_Fill = new Dictionary<District, LotKind[]>
+        {
+            { District.EntertainmentDistrict, new[] { LotKind.MidRise, LotKind.Restaurant, LotKind.Shophouse } },
+            { District.YachtMarina, new[] { LotKind.Hotel, LotKind.Apartment, LotKind.Inn, LotKind.Restaurant } },
+            { District.BeachResort, new[] { LotKind.Hotel, LotKind.Inn, LotKind.Restaurant } },
+            { District.ServiceDistrict, new[] { LotKind.Office, LotKind.Workshop, LotKind.Workshop } },
+            { District.MillionaireVillas, new[] { LotKind.Villa, LotKind.House } },
+            { District.GrandMansion, new[] { LotKind.Villa, LotKind.Townhouse, LotKind.House } },
         };
 
         /// <summary>Footprint of a lot kind (frontage x depth).</summary>
@@ -93,8 +109,12 @@ namespace Game.World
             LotKind.Apartment => new Vector2(24f, 16f),
             LotKind.Shophouse => new Vector2(14f, 12f),
             LotKind.Restaurant => new Vector2(16f, 12f),
-            LotKind.Villa => new Vector2(18f, 16f),
+            LotKind.Villa => new Vector2(18f, 20f),
             LotKind.Warehouse => new Vector2(32f, 22f),
+            LotKind.House => new Vector2(14f, 17f),
+            LotKind.Townhouse => new Vector2(11f, 13f),
+            LotKind.Inn => new Vector2(22f, 14f),
+            LotKind.Workshop => new Vector2(17f, 13f),
             LotKind.Park => new Vector2(30f, 30f),
             LotKind.Playground => new Vector2(24f, 20f),
             LotKind.Plaza => new Vector2(26f, 26f),
@@ -191,6 +211,7 @@ namespace Game.World
         public static void PlanLots(WorldPlan plan)
         {
             var taken = new List<(Vector2 c, float r)>();
+            var built = new Dictionary<(District, LotKind), int>();
             var buckets = new Dictionary<int, List<int>>();
             int Key(float x, float z) => Mathf.FloorToInt(z / 60f) * 1000 + Mathf.FloorToInt(x / 60f);
             bool Clear(Vector2 p, float r)
@@ -205,13 +226,30 @@ namespace Game.World
             void Accept(Vector2 centre, float yaw, LotKind kind, District district, int variant, float floor)
             {
                 Vector2 size = LotSize(kind);
-                float back = kind == LotKind.Villa ? 5f : 1f;
-                plan.Map.FlattenBox(centre, yaw, Rect.MinMaxRect(-size.x * 0.5f - 1f, -size.y * 0.5f - 4.3f, size.x * 0.5f + 1f, size.y * 0.5f + back), floor, 5f);
+                plan.Map.FlattenBox(centre, yaw, Rect.MinMaxRect(-size.x * 0.5f - 1f, -size.y * 0.5f - 4.3f, size.x * 0.5f + 1f, size.y * 0.5f + 1f), floor, 5f);
                 plan.City.Lots.Add(new CityLot { Position = new Vector3(centre.x, floor, centre.y), Yaw = yaw, Size = size, Kind = kind, Variant = variant, District = district });
+                built[(district, kind)] = built.TryGetValue((district, kind), out int n) ? n + 1 : 1;
                 taken.Add((centre, size.magnitude * 0.5f));
                 int key = Key(centre.x, centre.y);
                 if (!buckets.TryGetValue(key, out List<int> list)) buckets[key] = list = new List<int>();
                 list.Add(taken.Count - 1);
+            }
+
+            // Kinds of a district, the one furthest behind its share first: big buildings are placed while there is room
+            // for them and small ones fill the gaps, instead of small ones winning every tight spot.
+            LotKind[] Wanted(District d, float roll)
+            {
+                (LotKind kind, float weight)[] mix = k_Mix[d];
+                var score = new float[mix.Length];
+                var kinds = new LotKind[mix.Length];
+                for (int i = 0; i < mix.Length; i++)
+                {
+                    kinds[i] = mix[i].kind;
+                    built.TryGetValue((d, mix[i].kind), out int n);
+                    score[i] = (n + Mathf.Repeat(roll * 7f + i * 0.618f, 1f)) / mix[i].weight;
+                }
+                System.Array.Sort(score, kinds);
+                return kinds;
             }
 
             uint street = 0;
@@ -227,23 +265,25 @@ namespace Game.World
                     {
                         n++;
                         District district = plan.DistrictAt(At(path, s).x, At(path, s).z);
-                        if (!k_Mix.TryGetValue(district, out var mix)) { s += 10f; continue; }
-                        LotKind kind = Pick(mix, Hash01(street, n, (uint)(side + 2)));
-                        Vector2 size = LotSize(kind);
-                        float along = s + size.x * 0.5f;
-                        if (along + size.x * 0.5f > total - 6f) break;
-                        Vector3 at = At(path, along);
-                        Vector3 dir3 = At(path, along + 5f) - At(path, along - 5f);
-                        var normal = new Vector2(-dir3.z, dir3.x).normalized;
-                        float setback = k_StreetHalf + k_Sidewalk + 4f + size.y * 0.5f;
-                        var centre = new Vector2(at.x, at.z) + normal * side * setback;
-                        float yaw = Mathf.Atan2(normal.x * side, normal.y * side) * Mathf.Rad2Deg;
-                        if (TryLot(plan, centre, yaw, size, size.magnitude * 0.5f, Clear))
+                        if (!k_Mix.ContainsKey(district)) { s += 10f; continue; }
+                        float step = 6f;
+                        foreach (LotKind kind in Wanted(district, Hash01(street, n, (uint)(side + 2))))
                         {
-                            Accept(centre, yaw, kind, district, (int)(Hash01(street, n, 9u) * 4f), at.y + 0.15f); // level with the sidewalk
-                            s += size.x + 3f;
+                            Vector2 size = LotSize(kind);
+                            float along = s + size.x * 0.5f;
+                            if (along + size.x * 0.5f > total - 6f) continue;
+                            Vector3 at = At(path, along);
+                            Vector3 dir3 = At(path, along + 5f) - At(path, along - 5f);
+                            var normal = new Vector2(-dir3.z, dir3.x).normalized;
+                            float setback = k_StreetHalf + k_Sidewalk + 4f + size.y * 0.5f;
+                            var centre = new Vector2(at.x, at.z) + normal * side * setback;
+                            float yaw = Mathf.Atan2(normal.x * side, normal.y * side) * Mathf.Rad2Deg;
+                            if (!TryLot(plan, centre, yaw, size, size.magnitude * 0.5f, Clear)) continue;
+                            Accept(centre, yaw, kind, district, (int)(Hash01(street, n, 9u) * k_Variants), at.y + 0.15f); // level with the sidewalk
+                            step = size.x + 3f;
+                            break;
                         }
-                        else s += 6f;
+                        s += step;
                     }
                 }
             }
@@ -251,12 +291,12 @@ namespace Game.World
             // Infill: the land between the street fronts, facing the nearest street.
             foreach (District d in System.Enum.GetValues(typeof(District)))
             {
-                if (!k_Mix.TryGetValue(d, out var mix) || !DistrictMap.TryCore(d, out Rect core)) continue;
+                if (!k_Mix.ContainsKey(d) || !DistrictMap.TryCore(d, out Rect core)) continue;
                 float angle = GridAngle(d);
                 Quaternion rot = Quaternion.Euler(0f, angle, 0f);
                 float reach = Mathf.Max(core.width, core.height) * 0.5f + 2f * DistrictMap.k_WarpAmplitude;
                 uint n = 0;
-                for (int pass = 0; pass < 2; pass++) // open spaces first on a coarse grid, then buildings everywhere else
+                for (int pass = 0; pass < 3; pass++) // open spaces on a coarse grid, then the district's own mix, then what fits the gaps
                 {
                     float step = pass == 0 ? 45f : 10f;
                     for (float v = -reach; v < reach; v += step)
@@ -274,14 +314,14 @@ namespace Game.World
                             if (roll > 0.5f) continue;
                             kinds = new[] { roll < 0.15f ? LotKind.Park : roll < 0.3f ? LotKind.Playground : roll < 0.4f ? LotKind.Plaza : LotKind.Parking, LotKind.Playground };
                         }
-                        else kinds = new[] { Pick(mix, roll), LotKind.Restaurant, LotKind.Shophouse };
+                        else kinds = pass == 1 ? Wanted(d, roll)[..2] : k_Fill[d];
                         float yaw = FacingStreet(plan, new Vector2(x, z), angle, (int)(Hash01(1000u + (uint)d, n, 3u) * 4f));
                         foreach (LotKind kind in kinds)
                         {
                             Vector2 size = LotSize(kind);
                             var centre = new Vector2(x, z);
                             if (!TryLot(plan, centre, yaw, size, size.magnitude * 0.5f, Clear, 5f)) continue;
-                            Accept(centre, yaw, kind, d, (int)(Hash01(1000u + (uint)d, n, 4u) * 4f), plan.Map.Sample(x, z));
+                            Accept(centre, yaw, kind, d, (int)(Hash01(1000u + (uint)d, n, 4u) * k_Variants), plan.Map.Sample(x, z));
                             break;
                         }
                     }
@@ -334,13 +374,6 @@ namespace Game.World
                     if (plan.Map.Sample(p.x, p.z) - lot.Position.y > 0.3f + Mathf.Max(0f, t - 4f) * 0.65f) return false;
                 }
             return true;
-        }
-
-        static LotKind Pick((LotKind kind, float weight)[] mix, float roll)
-        {
-            float acc = 0f;
-            foreach ((LotKind k, float w) in mix) { acc += w; if (roll < acc) return k; }
-            return mix[mix.Length - 1].kind;
         }
 
         /// <summary>The grid direction (of four) whose front looks at the nearest street within 60 m; else a seeded one.</summary>

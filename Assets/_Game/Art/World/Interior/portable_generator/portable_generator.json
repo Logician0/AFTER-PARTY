@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "portable_generator",
+   "diff": "portable_generator_diff_1k.jpg",
+   "nor": "portable_generator_nor_gl_1k.jpg",
+   "alpha": "portable_generator_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "portable_generator_glass",
+   "diff": "portable_generator_diff_1k.jpg",
+   "nor": "portable_generator_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.817,
+  0.576,
+  0.564
+ ]
+}

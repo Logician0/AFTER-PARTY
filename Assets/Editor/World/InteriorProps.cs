@@ -76,6 +76,19 @@ namespace Game.EditorTools.World
             ["standing_picture_frame_01"] = new Spec(height: 0.3f, solid: false),
             ["potted_plant_04"] = new Spec(height: 0.45f, solid: false),
             ["side_table_tall_01"] = new Spec(height: 1.05f),
+            // Mission items, garage and street pieces (D-153): hand sized ones do not collide.
+            ["vintage_flashlight"] = new Spec(solid: false), ["vintage_radio_transceiver"] = new Spec(solid: false),
+            ["service_pistol"] = new Spec(solid: false), ["metal_toolbox"] = new Spec(solid: false), ["security_camera_01"] = new Spec(solid: false),
+            ["metal_jerrycan"] = new Spec(solid: false), ["plastic_jerrycan"] = new Spec(solid: false), ["oil_tin"] = new Spec(solid: false),
+            ["adjustable_wrench"] = new Spec(solid: false), ["combination_wrench"] = new Spec(solid: false), ["ratchet_wrench"] = new Spec(solid: false),
+            ["bolt_cutters_01"] = new Spec(solid: false), ["clipboard"] = new Spec(solid: false), ["binder_notebook"] = new Spec(solid: false),
+            ["baseball_bat"] = new Spec(solid: false), ["crowbar_01"] = new Spec(solid: false), ["fish_knife"] = new Spec(height: 0.3f, solid: false),
+            ["retro_multimeter"] = new Spec(solid: false), ["circuit_board"] = new Spec(solid: false), ["small_oil_can_01"] = new Spec(solid: false),
+            ["tea_set_01"] = new Spec(solid: false), ["television_02"] = new Spec(solid: false), ["bench_vice_01"] = new Spec(solid: false),
+            ["tire_pump"] = new Spec(solid: false), ["security_light"] = new Spec(solid: false), ["lifebuoy"] = new Spec(solid: false),
+            ["water_manhole_cover"] = new Spec(solid: false), ["trashbag"] = new Spec(solid: false), ["dining_table"] = new Spec(height: 0.78f),
+            ["metal_trash_can"] = new Spec(height: 0.85f),
+            ["hatchet"] = new Spec(solid: false), ["wooden_axe_03"] = new Spec(solid: false), ["rusted_spade_01"] = new Spec(solid: false), ["wooden_lantern_01"] = new Spec(height: 0.36f, solid: false),
         };
 
         [System.Serializable] class Slot { public string name, diff, nor, alpha; public bool glass; }
@@ -136,7 +149,7 @@ namespace Game.EditorTools.World
             {
                 var box = root.AddComponent<BoxCollider>();
                 box.center = new Vector3(0f, size.y * 0.5f, 0f);
-                box.size = size;
+                box.size = id == "street_lamp_01" ? new Vector3(0.35f, size.y, 0.35f) : size; // the post, not the arms of the lamp
             }
             var lod = root.AddComponent<LODGroup>();
             lod.SetLODs(new[] { new LOD(size.magnitude > 1.5f ? 0.012f : 0.025f, new Renderer[] { renderer }) });
@@ -150,7 +163,8 @@ namespace Game.EditorTools.World
             return prefab;
         }
 
-        static Mesh ModelMesh(string path)
+        /// <summary>The mesh of an FBX, imported without its materials.</summary>
+        internal static Mesh ModelMesh(string path)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (importer == null) throw new FileNotFoundException("[InteriorProps] Missing " + path);

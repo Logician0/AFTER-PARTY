@@ -13,7 +13,6 @@
 - [ ] Drop finished videos into `Assets/StreamingAssets/Cutscenes/` with the exact paths from the spec, e.g. `Act_01_The_Last_Party/CS_001_The_Experiment.mp4`. 36 video slots; each plays automatically and the caption card is used until then.
 - [ ] Character reference sheets (Adrian, Marcus, Elena, Isabelle, Victor, Maya, Lucas, Captain Daniel, Kellerman and the roster).
 - [ ] Playtest the mansion slice M01 to M05 and say what feels wrong (layout of the service wing, where the ten parts are, the driving).
-- [ ] Say whether each district should get its own building mix (B-047).
 
 ## Later
 - [ ] Put the updated design document (8 km², first person, mansion story) in the project folder.
@@ -21,3 +20,4 @@
 - [ ] Provide the story (Bible Appendix C), character reference sheets, cutscene videos.
 - [ ] Decide the AI generated asset policy (Bible 26.1 item 4).
 - [ ] Approve the vertical slice art test after Phase 3.
+- [ ] Optional: sign in to Sketchfab in the app's browser if you want more models from there (doors, walkie talkie, breaker panel, G-class car; all CC Attribution).

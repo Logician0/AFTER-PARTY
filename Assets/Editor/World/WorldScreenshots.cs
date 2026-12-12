@@ -14,7 +14,7 @@ namespace Game.EditorTools.World
     /// eye and from above, an aerial of the island, and ground views of a road, a river, the jungle, a beach,
     /// the lagoon and the west cliffs. Needs graphics: tools/unity.sh shots.
     /// </summary>
-    public static class WorldScreenshots
+    public static partial class WorldScreenshots
     {
         const string k_Folder = "docs/screenshots";
 
@@ -218,6 +218,23 @@ namespace Game.EditorTools.World
                 Vector3 e = room.TransformPoint(eye), t = room.TransformPoint(target);
                 Shot("mansion_bedroom_" + name, e, Quaternion.LookRotation(t - e), 75f);
             }
+            // The way out, shut and open, from where the player stands and from the foyer.
+            Transform door = GameObject.Find("Door (Wall_West)").transform;
+            Vector3 DoorPoint(float across, float height, float away) => door.TransformPoint(new Vector3(across, height, away));
+            void Doors(string state)
+            {
+                foreach ((string name, Vector3 eye, Vector3 target, float fov) in new[]
+                {
+                    ("room", DoorPoint(0.8f, 1.7f, 2.6f), DoorPoint(0.8f, 1.2f, 0f), 70f),
+                    ("handle", DoorPoint(0.35f, 1.5f, 0.8f), DoorPoint(0.8f, 1.08f, 0f), 50f),
+                    ("foyer", DoorPoint(0.8f, 1.7f, -2.6f), DoorPoint(0.8f, 1.2f, 0f), 70f),
+                })
+                    Shot($"mansion_door_{state}_{name}", eye, Quaternion.LookRotation(target - eye), fov);
+            }
+            Doors("shut");
+            door.Find("Leaf 1").Rotate(0f, 100f, 0f, Space.Self);
+            door.Find("Leaf 2").Rotate(0f, -100f, 0f, Space.Self);
+            Doors("open");
             Debug.Log("[WorldScreenshots] Wrote mansion bedroom shots to " + k_Folder);
         }
 
@@ -470,6 +487,8 @@ namespace Game.EditorTools.World
             }
         }
 
+        static System.Action<Camera, RenderTexture> s_Frame; // extra measuring per shot
+
         static void Shot(string name, Vector3 position, Quaternion rotation, float fov)
         {
             var go = new GameObject("ScreenshotCamera");
@@ -482,6 +501,7 @@ namespace Game.EditorTools.World
             WorldBuilder.CallPipeline("EnablePost", camera);
             var target = new RenderTexture(1600, 900, 24);
             camera.targetTexture = target;
+            s_Frame?.Invoke(camera, target);
             camera.Render();
             RenderTexture.active = target;
             var image = new Texture2D(1600, 900, TextureFormat.RGB24, false);

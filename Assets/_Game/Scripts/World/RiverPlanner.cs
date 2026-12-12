@@ -8,6 +8,20 @@ namespace Game.World
     {
         public List<Vector3> Path = new List<Vector3>();
         public List<float> Widths = new List<float>();
+        /// <summary>0 for ordinary sloped banks, 1 for the steep walled gorge below a waterfall (D-152).</summary>
+        public List<float> Gorge = new List<float>();
+        /// <summary>Path points after which the water drops straight down to the next point.</summary>
+        public List<int> Lips = new List<int>();
+    }
+
+    /// <summary>One vertical drop of a river (D-152).</summary>
+    public struct Waterfall
+    {
+        public Vector3 Top;      // middle of the lip, at the upper water surface
+        public Vector3 Forward;  // the way the water leaps (level)
+        public float PoolY;      // water surface of the pool below
+        public float Width;
+        public float Drop => Top.y - PoolY;
     }
 
     /// <summary>
@@ -122,9 +136,72 @@ namespace Game.World
                 surface = Mathf.Max(WorldGrid.k_SeaLevel, Mathf.Min(surface, ground - 0.6f));
                 river.Path.Add(new Vector3(points[i].x, surface, points[i].z));
                 river.Widths.Add(width);
+                river.Gorge.Add(0f);
             }
             return river;
         }
+
+        /// <summary>How far past the lip point the rock still stands at the upper level; the water leaps from there.</summary>
+        public const float k_LipReach = 2f;
+
+        /// <summary>
+        /// Turns the steepest wild reach of all rivers into a real waterfall in two drops (Owner, D-152): the river keeps
+        /// its level up to a lip, falls into an upper pool, and from that pool's lip into a wide plunge pool. Levels only
+        /// go down from the planned surface, so the ground is cut into a gorge and water never stands above its banks.
+        /// Returns the index of the river, or -1 when no reach falls at least 12 m. foot is the path point below the pool.
+        /// </summary>
+        public static int CutFalls(List<River> rivers, System.Func<Vector3, bool> allowed, List<Waterfall> falls, out int foot)
+        {
+            int river = -1, from = 0;
+            foot = 0;
+            float best = 12f;
+            for (int r = 0; r < rivers.Count; r++)
+            {
+                List<Vector3> path = rivers[r].Path;
+                float start = 0f;
+                for (int a = 0; a < path.Count - 2; a++)
+                {
+                    if (a > 0) start += Flat(path[a] - path[a - 1]).magnitude;
+                    if (start < 300f || !allowed(path[a])) continue; // a stream needs some length before it can feed a fall
+                    float run = 0f;
+                    for (int b = a + 1; b < path.Count - 20; b++)
+                    {
+                        run += Flat(path[b] - path[b - 1]).magnitude;
+                        if (run > 80f) break;
+                        if (run < 60f || !allowed(path[b])) continue;
+                        float drop = path[a].y - path[b].y;
+                        if (drop > best + 0.01f) { best = drop; river = r; from = a; foot = b; }
+                    }
+                }
+            }
+            if (river < 0) return -1;
+
+            River cut = rivers[river];
+            int middle = from + Mathf.RoundToInt((foot - from) * 0.4f);
+            float upper = cut.Path[middle].y, lower = cut.Path[foot].y;
+            for (int i = from + 1; i <= foot; i++)
+            {
+                bool first = i <= middle;
+                cut.Path[i] = new Vector3(cut.Path[i].x, first ? upper : lower, cut.Path[i].z);
+                float t = first ? (i - from) / (float)(middle - from) : (i - middle) / (float)(foot - middle);
+                cut.Widths[i] = Mathf.Max(cut.Widths[i], first ? Mathf.Lerp(10f, 9f, t) + 4f * Mathf.Sin(t * Mathf.PI) : Mathf.Lerp(14f, 7f, t) + 9f * Mathf.Sin(t * Mathf.PI));
+                cut.Gorge[i] = 1f;
+            }
+            for (int k = 0; k < 8 && from - k >= 0; k++) cut.Widths[from - k] = Mathf.Max(cut.Widths[from - k], Mathf.Lerp(8f, 5f, k / 8f));
+            for (int k = 1; k <= 14 && foot + k < cut.Path.Count; k++) cut.Gorge[foot + k] = 1f - k / 15f;
+            foreach (int lip in new[] { from, middle })
+            {
+                cut.Lips.Add(lip);
+                Vector3 forward = Flat(cut.Path[lip + 1] - cut.Path[lip]).normalized;
+                falls.Add(new Waterfall { Top = cut.Path[lip] + forward * k_LipReach, Forward = forward, PoolY = cut.Path[lip + 1].y, Width = cut.Widths[lip] });
+            }
+            return river;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        /// <summary>Height of the bank over the water edge, d metres out: a gentle slope, or a ledge and then a cliff in a gorge.</summary>
+        static float Bank(float d, float gorge) => Mathf.Lerp(d * 0.45f, Mathf.Min(d, 5f) * 0.2f + Mathf.Max(0f, d - 5f) * 2f, gorge);
 
         /// <summary>
         /// Lowers the map along the river: bed under the water, sloped banks beside it. Each sample takes its shape
@@ -137,7 +214,9 @@ namespace Game.World
             {
                 Vector3 a3 = river.Path[s], b3 = river.Path[s + 1];
                 Vector2 a = new Vector2(a3.x, a3.z), b = new Vector2(b3.x, b3.z);
-                float reach = Mathf.Max(river.Widths[s], river.Widths[s + 1]) * 0.5f + 25f;
+                float reach = Mathf.Max(river.Widths[s], river.Widths[s + 1]) * 0.5f + Mathf.Lerp(25f, 40f, Mathf.Max(river.Gorge[s], river.Gorge[s + 1]));
+                bool lip = river.Lips.Contains(s);
+                float length = Vector2.Distance(a, b);
                 int i0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - reach) / map.Spacing), i1 = Mathf.CeilToInt((Mathf.Max(a.x, b.x) + reach) / map.Spacing);
                 int j0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - reach) / map.Spacing), j1 = Mathf.CeilToInt((Mathf.Max(a.y, b.y) + reach) / map.Spacing);
                 for (int j = Mathf.Max(0, j0); j <= Mathf.Min(map.Depth - 1, j1); j++)
@@ -147,9 +226,11 @@ namespace Game.World
                     int k = j * map.Width + i;
                     if (dist > reach || (nearest.TryGetValue(k, out var best) && best.dist <= dist)) continue;
                     float half = Mathf.Lerp(river.Widths[s], river.Widths[s + 1], t) * 0.5f;
-                    float surface = Mathf.Lerp(a3.y, b3.y, t);
+                    if (lip) half = (t * length < k_LipReach ? river.Widths[s] : river.Widths[s + 1]) * 0.5f;
+                    float surface = lip ? (t * length < k_LipReach ? a3.y : b3.y) : Mathf.Lerp(a3.y, b3.y, t);
+                    float gorge = lip ? (t * length < k_LipReach ? river.Gorge[s] : 1f) : Mathf.Lerp(river.Gorge[s], river.Gorge[s + 1], t);
                     float bed = surface - Mathf.Lerp(1.2f, 2.5f, s / (float)river.Path.Count);
-                    float target = dist <= half ? Mathf.Lerp(bed, surface - 0.3f, Mathf.Pow(dist / half, 4f)) : surface - 0.3f + (dist - half) * 0.45f;
+                    float target = dist <= half ? Mathf.Lerp(bed, surface - 0.3f, Mathf.Pow(dist / half, 4f)) : surface - 0.3f + Bank(dist - half, gorge);
                     nearest[k] = (dist, target);
                 }
             }

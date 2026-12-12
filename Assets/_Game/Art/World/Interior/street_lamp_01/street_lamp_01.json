@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "street_lamp_01",
+   "diff": "street_lamp_01_diff_1k.jpg",
+   "nor": "street_lamp_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "street_lamp_01_glass",
+   "diff": "street_lamp_01_diff_1k.jpg",
+   "nor": "street_lamp_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "street_lamp_01_bulb",
+   "diff": "street_lamp_01_diff_1k.jpg",
+   "nor": "street_lamp_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.704,
+  3.871,
+  0.384
+ ]
+}

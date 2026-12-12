@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "outdoor_table_chair_set_01_chair",
+   "diff": "outdoor_table_chair_set_01_chair_diff_1k.jpg",
+   "nor": "outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "outdoor_table_chair_set_01_table",
+   "diff": "outdoor_table_chair_set_01_table_diff_1k.jpg",
+   "nor": "outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.742,
+  0.858,
+  1.717
+ ]
+}

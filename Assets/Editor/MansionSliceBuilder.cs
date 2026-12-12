@@ -13,6 +13,7 @@ using Game.Interaction;
 using Game.Player;
 using Game.Story;
 using Game.UI;
+using Game.EditorTools.World;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -104,6 +105,7 @@ namespace Game.EditorTools
             var site = new Site { Catalog = CreateCatalog() };
             Dictionary<string, CharacterDefinition> characters = CreateCharacters();
             Dictionary<string, WeaponDefinition> weapons = CreateWeapons();
+            DressWeapons(weapons);
             site.Weapons = weapons;
             CctvArchive archive = CreateCctvArchive();
             AssetDatabase.SaveAssets();
@@ -193,6 +195,15 @@ namespace Game.EditorTools
             return result;
         }
 
+        /// <summary>Held models for the three weapons of the house (D-153).</summary>
+        static void DressWeapons(Dictionary<string, WeaponDefinition> weapons)
+        {
+            weapons["kitchen_knife"].ConfigureModel(ViewModel("kitchen_knife", "fish_knife", Quaternion.Euler(90f, 0f, 0f), new Vector3(0f, 0f, -0.04f)));
+            weapons["baseball_bat"].ConfigureModel(ViewModel("baseball_bat", "baseball_bat", Quaternion.Euler(70f, 0f, 0f), new Vector3(0f, 0.1f, -0.08f)));
+            weapons["pistol"].ConfigureModel(ViewModel("pistol", "service_pistol", Quaternion.Euler(0f, -90f, 0f), new Vector3(0f, 0f, -0.02f)));
+            foreach (WeaponDefinition weapon in weapons.Values) EditorUtility.SetDirty(weapon);
+        }
+
         static Dictionary<string, CharacterDefinition> CreateCharacters()
         {
             var specs = new (string id, string name, CharacterRole role, Color color)[]
@@ -217,10 +228,8 @@ namespace Game.EditorTools
 
         static void CreateMaterials()
         {
-            s_Wall = LoadOrCreateMaterial("M_Greybox_Wall", new Color(0.78f, 0.76f, 0.72f));
-            s_Floor = LoadOrCreateMaterial("M_Greybox_Floor", new Color(0.45f, 0.36f, 0.28f));
+            CreateFinishes();
             s_Ground = LoadOrCreateMaterial("M_Greybox_Ground", new Color(0.32f, 0.42f, 0.25f));
-            s_Prop = LoadOrCreateMaterial("M_Greybox_Prop", new Color(0.35f, 0.3f, 0.27f));
             s_Accent = LoadOrCreateMaterial("M_Greybox_Accent", new Color(0.6f, 0.1f, 0.12f));
             s_Screen = LoadOrCreateMaterial("M_Greybox_Screen", new Color(0.1f, 0.35f, 0.5f), emissive: true);
             s_Part = LoadOrCreateMaterial("M_Greybox_Part", new Color(0.95f, 0.7f, 0.1f), emissive: true);
@@ -305,26 +314,63 @@ namespace Game.EditorTools
             Room(rooms, "Garage", new Vector3(25f, 0f, 17f));
             MansionBedroom.Build(mansion); // west wing: where the player wakes up (D-131)
 
-            // Foyer: hallway bench (the flashlight lies here, MansionMissions).
-            Box(rooms, "Foyer_Bench", new Vector3(1f, 0.25f, 9f), new Vector3(0.8f, 0.5f, 2.4f), s_Prop);
+            // Foyer: hallway bench (the flashlight lies here, MansionMissions), a console with a mirror, plants.
+            Box(rooms, "Foyer_Bench", new Vector3(1f, 0.43f, 9f), new Vector3(0.8f, 0.14f, 2.4f), s_Leather);
+            Box(rooms, "Foyer_Bench_Frame", new Vector3(1f, 0.32f, 9f), new Vector3(0.74f, 0.08f, 2.34f), s_Prop);
+            foreach (float x in new[] { 0.7f, 1.3f })
+                foreach (float z in new[] { 7.95f, 10.05f }) Box(rooms, "Foyer_Bench_Leg", new Vector3(x, 0.19f, z), new Vector3(0.06f, 0.18f, 0.06f), s_Steel);
+            Prop(rooms, "modern_wooden_cabinet", new Vector3(8f, k_FloorTop, 11.5f));
+            Prop(rooms, "ceramic_vase_01", new Vector3(7.4f, k_FloorTop + InteriorProps.Size("modern_wooden_cabinet").y, 11.5f));
+            Prop(rooms, "potted_plant_02", new Vector3(0.6f, k_FloorTop, 0.7f));
+            Prop(rooms, "potted_plant_02", new Vector3(9.4f, k_FloorTop, 0.7f), 70f);
 
-            // Party hall: bar counter and tables.
-            Box(rooms, "Hall_Bar", new Vector3(30.5f, 0.55f, 6f), new Vector3(1f, 1.1f, 6f), s_Prop);
-            Box(rooms, "Hall_Table_A", new Vector3(16f, 0.4f, 4f), new Vector3(1.6f, 0.8f, 1.6f), s_Prop);
-            Box(rooms, "Hall_Table_B", new Vector3(24f, 0.4f, 9f), new Vector3(1.6f, 0.8f, 1.6f), s_Prop);
+            // Party hall: marble topped bar with stools, laid tables and lounge seats.
+            Counter(rooms, "Hall_Bar", new Vector3(30.5f, 0.55f, 6f), new Vector3(1f, 1.1f, 6f), s_Prop, s_Marble);
+            for (int i = 0; i < 5; i++) Prop(rooms, "bar_chair_round_01", new Vector3(29.5f, k_FloorTop, 3.8f + i * 1.1f), 90f);
+            DiningTable(rooms, new Vector3(16f, k_FloorTop, 4f), 0f);
+            DiningTable(rooms, new Vector3(24f, k_FloorTop, 9f), 90f);
+            Prop(rooms, "sofa_02", new Vector3(18.5f, k_FloorTop, 11.1f));
+            Prop(rooms, "modern_arm_chair_01", new Vector3(11.4f, k_FloorTop, 10.4f), -60f);
 
-            // Kitchen counters.
-            Box(rooms, "Kitchen_Counter", new Vector3(1f, 0.45f, 17f), new Vector3(1f, 0.9f, 8f), s_Prop);
-            Box(rooms, "Kitchen_Island", new Vector3(5.5f, 0.45f, 17f), new Vector3(2f, 0.9f, 1.2f), s_Prop);
+            // Kitchen: counters with a stone top, an island, a stove and shelves.
+            Counter(rooms, "Kitchen_Counter", new Vector3(1f, 0.45f, 17f), new Vector3(1f, 0.9f, 8f), s_White, s_Marble);
+            Counter(rooms, "Kitchen_Island", new Vector3(5.5f, 0.45f, 17f), new Vector3(2f, 0.9f, 1.2f), s_White, s_Marble);
+            Prop(rooms, "electric_stove", new Vector3(3f, k_FloorTop, 21.45f));
+            Prop(rooms, "electric_stove", new Vector3(3.55f, k_FloorTop, 21.45f));
+            Prop(rooms, "vintage_microwave", new Vector3(0.95f, 0.9f, 20f), -90f);
+            Prop(rooms, "tea_set_01", new Vector3(5.5f, 0.9f, 17f));
+            Prop(rooms, "steel_frame_shelves_02", new Vector3(9.4f, k_FloorTop, 20.5f), 90f);
 
             // Security room: desk and the CCTV monitor (story prop, needs the jacket first).
-            Box(rooms, "Security_Desk", new Vector3(14f, 0.4f, 21f), new Vector3(3f, 0.8f, 1f), s_Prop);
+            Counter(rooms, "Security_Desk", new Vector3(14f, 0.4f, 21f), new Vector3(3f, 0.8f, 1f), s_Prop, s_Steel);
+            NoCollider(Box(rooms, "Security_Monitor_Case", new Vector3(14f, 1.15f, 21.28f), new Vector3(1.46f, 0.76f, 0.07f), s_Steel));
+            Box(rooms, "Security_Monitor_Stand", new Vector3(14f, 0.82f, 21.3f), new Vector3(0.4f, 0.04f, 0.2f), s_Steel);
+            Prop(rooms, "television_02", new Vector3(12.85f, 0.8f, 21.1f), 14f);
+            Prop(rooms, "binder_notebook", new Vector3(13.4f, 0.8f, 20.75f), 20f);
+            Prop(rooms, "dining_chair_02", new Vector3(13.6f, k_FloorTop, 19.9f), 190f);
             GameObject monitor = Box(rooms, "Story_CctvMonitor", new Vector3(14f, 1.15f, 21.2f), new Vector3(1.4f, 0.7f, 0.1f), s_Screen);
             monitor.isStatic = false;
             monitor.AddComponent<CctvConsole>().Configure(archive, BuildSecurityCameras(mansion),
                 new[] { StoryFlags.SecurityRoomReached }, "CS_009", new[] { StoryFlags.CctvSeen });
 
-            Box(rooms, "Garage_Workbench", new Vector3(28f, 0.45f, 21.4f), new Vector3(3f, 0.9f, 0.8f), s_Prop);
+            Counter(rooms, "Garage_Workbench", new Vector3(28f, 0.45f, 21.4f), new Vector3(3f, 0.9f, 0.8f), s_Steel, s_Prop);
+            Prop(rooms, "bench_vice_01", new Vector3(29.2f, 0.9f, 21.3f));
+            Prop(rooms, "small_oil_can_01", new Vector3(27f, 0.9f, 21.5f), 30f);
+            Prop(rooms, "tool_cart", new Vector3(22.2f, k_FloorTop, 21.3f));
+            Prop(rooms, "hand_truck", new Vector3(18.8f, k_FloorTop, 13.2f), 110f);
+            Prop(rooms, "tire_pump", new Vector3(20.2f, k_FloorTop, 21.5f), 20f);
+            Prop(rooms, "old_tyre", new Vector3(19.1f, k_FloorTop, 14.6f));
+        }
+
+        /// <summary>A table with its cloth, four leather chairs and a tea set.</summary>
+        static void DiningTable(Transform parent, Vector3 at, float yaw)
+        {
+            Prop(parent, "dining_table", at, yaw);
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            foreach (float x in new[] { -0.5f, 0.5f })
+                foreach (float z in new[] { -1f, 1f })
+                    Prop(parent, "dining_chair_02", at + turn * new Vector3(x, 0f, z * 0.95f), yaw + (z < 0f ? 180f : 0f) + x * 14f);
+            Prop(parent, "tea_set_01", at + Vector3.up * InteriorProps.Size("dining_table").y, yaw);
         }
 
         /// <summary>Five ceiling cameras, ids match the archive's CameraId.</summary>
@@ -346,8 +392,8 @@ namespace Game.EditorTools
                 GameObject body = Box(root, "SecurityCamera " + specs[i].id, specs[i].pos, new Vector3(0.15f, 0.15f, 0.3f), s_Prop);
                 body.isStatic = false;
                 Object.DestroyImmediate(body.GetComponent<Collider>());
+                Look(body, "security_camera_01", Quaternion.Euler(0f, 180f, 0f), 0.34f);
                 body.transform.rotation = Quaternion.LookRotation(specs[i].lookAt - specs[i].pos);
-                body.transform.localScale = Vector3.one;
                 var lens = new GameObject("Lens").AddComponent<Camera>();
                 lens.transform.SetParent(body.transform, false);
                 lens.transform.localPosition = new Vector3(0f, 0f, 0.2f);
@@ -382,21 +428,25 @@ namespace Game.EditorTools
         static void BuildWeaponPickups(Dictionary<string, WeaponDefinition> weapons)
         {
             Transform root = new GameObject("Pickups").transform;
-            Pickup(root, "Pickup_KitchenKnife", new Vector3(1f, 0.92f, 15f), new Vector3(0.05f, 0.03f, 0.3f), weapons["kitchen_knife"], 0);
-            Pickup(root, "Pickup_Pistol (weapons cabinet)", new Vector3(17.25f, 1.2f, 18.8f), new Vector3(0.12f, 0.08f, 0.22f), weapons["pistol"], 12,
+            Quaternion lying = Quaternion.Euler(90f, 0f, 0f);
+            Pickup(root, "Pickup_KitchenKnife", new Vector3(1f, 0.915f, 15f), new Vector3(0.05f, 0.03f, 0.3f), weapons["kitchen_knife"], 0, "fish_knife", lying);
+            // On the cabinet's shelves.
+            Pickup(root, "Pickup_Pistol (weapons cabinet)", new Vector3(17.58f, 1.2f, 18.85f), new Vector3(0.22f, 0.04f, 0.14f), weapons["pistol"], 12, "service_pistol", lying,
                 required: new[] { StoryFlags.WeaponUnlocked }, setFlags: new[] { k_FlagPistolTaken });
-            Pickup(root, "Pickup_Ammo9mm_Security", new Vector3(17.25f, 0.8f, 19.4f), new Vector3(0.2f, 0.1f, 0.12f), null, 12,
+            Pickup(root, "Pickup_Ammo9mm_Security", new Vector3(17.58f, 1.23f, 19.35f), new Vector3(0.16f, 0.1f, 0.16f), null, 12, "cardboard_box_01", Quaternion.identity,
                 required: new[] { StoryFlags.WeaponUnlocked });
 
-            Box(root, "Garage_Shelf", new Vector3(31.2f, 0.5f, 13f), new Vector3(0.6f, 1f, 2f), s_Prop);
-            Pickup(root, "Pickup_Ammo9mm_Garage", new Vector3(31.2f, 1.06f, 13.4f), new Vector3(0.2f, 0.1f, 0.12f), null, 24);
-            Pickup(root, "Pickup_BaseballBat", new Vector3(31.2f, 1.04f, 12.6f), new Vector3(0.07f, 0.07f, 0.8f), weapons["baseball_bat"], 0);
+            Prop(root, "steel_frame_shelves_01", new Vector3(31.3f, k_FloorTop, 13f), 90f);
+            Counter(root, "Garage_Shelf", new Vector3(30.4f, 0.5f, 12.75f), new Vector3(1.2f, 1f, 0.6f), s_Steel, s_Prop);
+            Pickup(root, "Pickup_Ammo9mm_Garage", new Vector3(30f, 1.05f, 12.75f), new Vector3(0.16f, 0.1f, 0.16f), null, 24, "cardboard_box_01", Quaternion.identity);
+            Pickup(root, "Pickup_BaseballBat", new Vector3(30.5f, 1.04f, 12.8f), new Vector3(0.9f, 0.07f, 0.07f), weapons["baseball_bat"], 0, "baseball_bat", Quaternion.Euler(0f, 0f, 90f));
         }
 
         static void Pickup(Transform parent, string name, Vector3 position, Vector3 size, WeaponDefinition weapon, int ammo,
-            string[] required = null, string[] setFlags = null)
+            string model, Quaternion turn, string[] required = null, string[] setFlags = null)
         {
-            GameObject go = Box(parent, name, position, size, weapon != null ? s_Accent : s_Prop);
+            GameObject go = Box(parent, name, position, size, s_Prop);
+            Look(go, model, turn, weapon == null ? 0.16f : 0f);
             go.isStatic = false;
             go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
             go.AddComponent<WeaponPickup>().Configure(weapon, weapon == null ? k_Ammo9mm : null, ammo, required, setFlags);
@@ -575,26 +625,11 @@ namespace Game.EditorTools
             if (end > cursor) segment(cursor, end, 0f, k_WallHeight);
         }
 
-        /// <summary>Hinged door at the opening's start edge; local +X runs across the opening.</summary>
+        /// <summary>Double door from the opening's start edge; local +X runs across the opening.</summary>
         static void Door(Transform parent, string wallName, Vector3 hinge, float yaw, float width, float height)
         {
-            var hingeGo = new GameObject($"Door ({wallName})");
-            hingeGo.transform.SetParent(parent, false);
-            hingeGo.transform.SetPositionAndRotation(hinge, Quaternion.Euler(0f, yaw, 0f));
-            hingeGo.AddComponent<Door>();
-            hingeGo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
-
-            GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            panel.name = "Panel";
-            panel.transform.SetParent(hingeGo.transform, false);
-            panel.transform.localPosition = new Vector3(width * 0.5f, height * 0.5f, 0f);
-            panel.transform.localScale = new Vector3(width - 0.04f, height - 0.04f, 0.08f);
-            panel.GetComponent<Renderer>().sharedMaterial = s_Prop;
-            // Closed doors block zombies; the hole moves with the panel as it swings.
-            var obstacle = panel.AddComponent<NavMeshObstacle>();
-            obstacle.carving = true;
-            obstacle.shape = NavMeshObstacleShape.Box;
-            obstacle.size = Vector3.one;
+            bool service = parent.name == k_ServiceWing || wallName == "Wall_North";
+            HardwareKit.DoubleDoor(parent, $"Door ({wallName})", hinge, Quaternion.Euler(0f, yaw, 0f), width, service ? HardwareKit.DoorStyle.Service : HardwareKit.DoorStyle.Walnut);
         }
 
         static GameObject Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)
@@ -605,6 +640,7 @@ namespace Game.EditorTools
             box.transform.localPosition = center;
             box.transform.localScale = size;
             box.GetComponent<Renderer>().sharedMaterial = material;
+            if (material.GetTexture("_BumpMap") != null) box.GetComponent<MeshFilter>().sharedMesh = MansionBedroom.UnitMetricBox(center, size); // textures keep their real size
             MarkStatic(box);
             return box;
         }

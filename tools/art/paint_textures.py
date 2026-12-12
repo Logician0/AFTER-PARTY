@@ -21,9 +21,9 @@ SRC = os.path.join(ROOT, "SourceArt", "Downloads")
 ART = os.path.join(ROOT, "Assets", "_Game", "Art", "World")
 
 TERRAIN = ["coast_sand_01", "damp_beach_sand", "leafy_grass", "forest_leaves_04", "brown_mud_leaves_01",
-           "mossy_rock", "red_laterite_soil_stones", "asphalt_02", "palm_tree_bark"]
-PLANTS = ["fern_02", "calathea_orbifolia_01", "anthurium_botany_01"]
-OPAQUE = ["pachira_aquatica_01", "rock_07", "stone_01", "boulder_01", "rock_face_01", "rock_face_02"]
+           "mossy_rock", "red_laterite_soil_stones", "asphalt_02", "palm_tree_bark", "forrest_ground_01", "grass_path_3"]
+PLANTS = ["fern_02", "calathea_orbifolia_01", "anthurium_botany_01", "dandelion_01", "weed_plant_02", "shrub_sorrel_01", "flower_gazania", "nettle_plant"]
+OPAQUE = ["pachira_aquatica_01", "rock_07", "stone_01", "boulder_01", "rock_face_01", "rock_face_02", "periwinkle_plant"]
 
 
 def copy(src, dst):

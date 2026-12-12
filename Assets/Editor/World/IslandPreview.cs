@@ -20,6 +20,8 @@ namespace Game.EditorTools.World
             new Color(0.52f, 0.50f, 0.47f), // Peak
             new Color(0.70f, 0.52f, 0.30f), // Farmland
             new Color(0.30f, 0.38f, 0.22f), // Mangrove
+            new Color(0.66f, 0.72f, 0.68f), // Frost
+            new Color(0.93f, 0.96f, 1.00f), // Snow
         };
 
         [MenuItem("Game/World/Write Island Preview")]
@@ -31,12 +33,24 @@ namespace Game.EditorTools.World
             Directory.CreateDirectory(Path.GetDirectoryName(k_Path)!);
             File.WriteAllBytes(k_Path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
+            WriteRelief(plan, SnowMountain.k_Area);
             foreach (Location l in plan.Locations)
                 Debug.Log($"[IslandPreview] {l.Name}: ({l.Position.x:F0}, {l.Position.z:F0}) height {l.Position.y:F1} m, biome {plan.Generator.BiomeAt(l.Position.x, l.Position.z, l.Position.y + 0.05f)}, district {DistrictMap.DisplayName(plan.DistrictAt(l.Position.x, l.Position.z))}");
             foreach (var pair in DistrictMap.Areas((x, z) => plan.Map.Sample(x, z) >= 0f, plan.SeaDistance, WorldGrid.k_SizeX, WorldGrid.k_SizeZ))
                 Debug.Log($"[IslandPreview] district {DistrictMap.DisplayName(pair.Key)}: {pair.Value / 1e6f:F2} km² (spec {DistrictMap.k_TargetKm2[pair.Key]:F2})");
             Debug.Log($"[IslandPreview] seed {WorldBuilder.k_Seed}: land {plan.Generator.LandArea(10f) / 1e6f:F2} km², max height {maxHeight:F0} m, " +
                       $"{plan.Rivers.Count} rivers ({RiverLengths(plan)}), {plan.Roads.Count} roads {plan.RoadLength() / 1000f:F1} km, {timer.Elapsed.TotalSeconds:F0} s -> {k_Path}");
+        }
+
+        /// <summary>Heights of a box as raw floats (Logs/relief.raw: width, depth, spacing, then rows from the south) for tools/art/relief.py.</summary>
+        static void WriteRelief(WorldPlan plan, Rect box)
+        {
+            float step = plan.Map.Spacing;
+            int w = Mathf.FloorToInt(box.width / step), h = Mathf.FloorToInt(box.height / step);
+            using var writer = new BinaryWriter(File.Create("Logs/relief.raw"));
+            writer.Write(w); writer.Write(h); writer.Write(step);
+            for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++) writer.Write(plan.Map.Sample(box.xMin + i * step, box.yMin + j * step));
         }
 
         /// <summary>District tint colours for the in game map.</summary>
@@ -65,6 +79,7 @@ namespace Game.EditorTools.World
                 else c = Color.Lerp(new Color(0.35f, 0.85f, 0.82f), new Color(0.04f, 0.2f, 0.38f), Mathf.InverseLerp(0f, 22f, -height));
                 c = Color.Lerp(c, new Color(0.15f, 0.35f, 0.65f), plan.WetMask.Sample(x, z));
                 c = Color.Lerp(c, new Color(0.45f, 0.33f, 0.20f), plan.RoadMask.Sample(x, z));
+                c = Color.Lerp(c, new Color(0.75f, 0.2f, 0.15f), plan.TrailMask.Sample(x, z) * 0.7f);
                 if (districts && height >= 0f) c = Color.Lerp(c, k_DistrictColors[(int)plan.DistrictAt(x, z)], 0.28f);
                 else if (!districts && (i % 100 == 0 || j % 100 == 0)) c = Color.Lerp(c, Color.black, 0.35f); // 500 m tile lines
                 pixels[j * w + i] = c;

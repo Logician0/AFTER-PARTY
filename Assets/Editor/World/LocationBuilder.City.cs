@@ -13,7 +13,6 @@ namespace Game.EditorTools.World
     public static partial class LocationBuilder
     {
         const string k_CityFolder = "Assets/_Game/Data/World/City";
-        const int k_Variants = 4;
 
         /// <summary>Builds the whole city from plan.City. Returns the number of lots built.</summary>
         public static int BuildCity(WorldPlan plan)
@@ -24,7 +23,7 @@ namespace Game.EditorTools.World
             System.IO.Directory.CreateDirectory(k_CityFolder);
             var library = new Dictionary<(LotKind, int), GameObject>();
             foreach (LotKind kind in System.Enum.GetValues(typeof(LotKind)))
-                for (int v = 0; v < k_Variants; v++) library[(kind, v)] = LibraryPrefab(kind, v);
+                for (int v = 0; v < CityPlanner.k_Variants; v++) library[(kind, v)] = LibraryPrefab(kind, v);
 
             var root = new GameObject("City").transform;
             var districts = new Dictionary<District, Transform>();
@@ -120,11 +119,11 @@ namespace Game.EditorTools.World
             {
                 LotKind.Tower => SignArt.Towers,
                 LotKind.Office => SignArt.Offices,
-                LotKind.Hotel => SignArt.Hotels,
+                LotKind.Hotel or LotKind.Inn => SignArt.Hotels,
                 LotKind.MidRise or LotKind.Apartment => SignArt.Homes,
                 LotKind.Shophouse => SignArt.ShopNames[variant % 4],
                 LotKind.Restaurant => SignArt.Restaurants,
-                LotKind.Warehouse => SignArt.Works,
+                LotKind.Warehouse or LotKind.Workshop => SignArt.Works,
                 _ => null,
             };
             return list == null ? null : list[(variant * 3 + (int)kind) % list.Length];
@@ -136,37 +135,33 @@ namespace Game.EditorTools.World
             s_Location = new Location { Name = "CityLibrary", Size = CityPlanner.LotSize(kind) };
             s_Root = new GameObject(name).transform;
             s_Random = new System.Random(WorldBuilder.StableHash(name) ^ WorldBuilder.k_Seed);
-            s_Count = (int)kind * 100 + variant * 20;
+            s_Count = (int)kind * 200 + variant * 30;
             s_SignText = Trade(kind, variant);
             Furniture.ShopStyle = kind == LotKind.Shophouse ? (SignArt.Style)(variant % 4) : SignArt.Style.Grocery;
             Vector2 size = CityPlanner.LotSize(kind);
             float w = size.x, d = size.y;
-            if (!CityPlanner.IsOpen(kind)) Forecourt(w, d);
+            Look look = LookOf(kind, variant);
             switch (kind)
             {
                 case LotKind.Tower:
                 {
-                    int floors = 10 + variant * 3;
-                    Building("Tower", Vector3.zero, 0f, w, d, F(variant % 2 == 0 ? M.DarkTrim : M.Concrete, floors, 3.4f, 2.4f, 2.1f, 2.7f, 0.35f, M.Steel, ribbon: true, shopfront: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: variant == 3 ? RoomKind.Hotel : RoomKind.Office);
-                    var fins = new BuildingKit();
-                    for (float x = -w * 0.5f; x <= w * 0.5f + 0.01f; x += w / 6f)
-                        fins.Box(M.WhitePaint, new Vector3(x, 4f, -d * 0.5f - 0.25f), new Vector3(0.25f, floors * 3.4f - 4f, 0.5f));
-                    fins.Box(M.Glass, new Vector3(0f, floors * 3.4f, 0f), new Vector3(w * 0.7f, 4f, d * 0.7f));
-                    fins.Box(M.WhitePaint, new Vector3(0f, 4f, -d * 0.5f - 3f), new Vector3(w * 0.7f, 0.4f, 6f), bottom: true);
-                    Save(fins, "Fins", Vector3.zero, 0f, collider: false);
-                    Rooftop(w, d, floors * 3.4f + 4f, solar: false);
+                    int floors = new[] { 10, 14, 12, 11, 16, 19 }[variant];
+                    Styled("Tower", look, w, d, floors, 3.4f, variant == 3 ? RoomKind.Hotel : RoomKind.Office, 2.4f, shop: true);
+                    var entrance = new BuildingKit();
+                    entrance.Box(M.WhitePaint, new Vector3(0f, 4f, -d * 0.5f - 3f), new Vector3(w * 0.7f, 0.4f, 6f), bottom: true);
+                    Save(entrance, "EntranceRoof", Vector3.zero, 0f, collider: false);
+                    Rooftop(w, d, floors * 3.4f, solar: false);
+                    Crown(look, w, d, floors * 3.4f);
                     Sign(new Vector3(0f, 4.5f, -d * 0.5f - 6.05f), w * 0.6f);
                     EntranceBanners(w, d);
                     break;
                 }
                 case LotKind.Office:
                 {
-                    int floors = 5 + variant * 2;
-                    Building("Office", Vector3.zero, 0f, w, d, F(Pick(M.Concrete, M.Stucco), floors, 3.6f, 3f, 2.6f, 2.4f, 0.4f, M.DarkTrim, ribbon: true, shopfront: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
+                    int floors = new[] { 5, 7, 6, 4, 5, 9 }[variant];
+                    Styled("Office", look, w, d, floors, 3.6f, RoomKind.Office, 3f, shop: true);
                     Canopy(new Vector3(0f, 0f, -d * 0.5f - 2f), 0f, 10f, 4f, 4f, M.WhitePaint, M.Steel);
-                    Sign(new Vector3(0f, 4.6f, -d * 0.5f - 0.2f), w * 0.5f);
+                    Sign(new Vector3(0f, 4.6f, -d * 0.5f - 0.35f), w * 0.5f);
                     Rooftop(w, d, floors * 3.6f, solar: true);
                     EntranceBanners(w, d);
                     Landscape(w, d, 2);
@@ -174,79 +169,142 @@ namespace Game.EditorTools.World
                 }
                 case LotKind.Hotel:
                 {
-                    int floors = 5 + variant;
-                    Building("Hotel", Vector3.zero, 0f, w, d, F(Pick(M.Stucco, M.Plaster("Hotel", new Color(0.96f, 0.93f, 0.86f))), floors, 3.3f, 3.4f, 2.2f, 2.3f, 0.3f, M.DarkTrim, ribbon: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Hotel);
-                    Balconies(w, d, floors, 3.3f);
+                    int floors = new[] { 6, 7, 4, 4, 5, 8 }[variant];
+                    Styled("Hotel", look, w, d, floors, 3.3f, RoomKind.Hotel, 3.4f, shop: true);
+                    if (look.Flat && look.Style != Arch.ArtDeco) Balconies(w, d, floors, 3.3f);
                     Canopy(new Vector3(0f, 0f, -d * 0.5f - 2.5f), 0f, 12f, 5f, 4.2f, M.Deck, M.Steel);
-                    Sign(new Vector3(0f, floors * 3.3f + 0.6f, -d * 0.5f - 0.2f), w * 0.5f);
-                    Rooftop(w, d, floors * 3.3f, solar: true);
+                    Sign(look.Flat ? new Vector3(0f, floors * 3.3f + 0.6f, -d * 0.5f - 0.35f) : new Vector3(0f, 4.7f, -d * 0.5f - 0.5f), w * 0.5f);
+                    if (look.Flat) Rooftop(w, d, floors * 3.3f, solar: true);
                     EntranceBanners(w, d);
                     Landscape(w, d, 4);
+                    break;
+                }
+                case LotKind.Inn:
+                {
+                    int floors = 2 + variant % 2;
+                    Styled("Inn", look, w, d, floors, 3.3f, RoomKind.Hotel, 3.2f);
+                    Sign(new Vector3(0f, 3.35f, -d * 0.5f - (look.Style == Arch.Colonial ? 2.35f : 0.45f)), w * 0.3f);
+                    if (look.Flat) Rooftop(w, d, floors * 3.3f, solar: true);
+                    LotFence(FenceStyle.Hedge, w * 0.5f + 0.7f, -d * 0.5f - 4f, -d * 0.5f, back: false);
                     break;
                 }
                 case LotKind.MidRise:
                 case LotKind.Apartment:
                 {
-                    int floors = kind == LotKind.MidRise ? 4 + variant : 3 + variant % 3;
-                    Building(kind.ToString(), Vector3.zero, 0f, w, d, F(Pastel(), floors, 3.1f, 3.2f, 1.8f, 2f, 0.6f, M.DarkTrim, ribbon: variant % 2 == 1),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.House);
-                    Balconies(w, d, floors, 3.1f);
-                    Sign(new Vector3(0f, 3.2f, -d * 0.5f - 0.15f), w * 0.4f);
-                    Rooftop(w, d, floors * 3.1f, solar: variant % 2 == 0);
-                    if (variant % 2 == 1) RoofHoarding(w, d, floors * 3.1f);
+                    int floors = kind == LotKind.MidRise ? 5 + variant % 4 : 3 + variant % 3;
+                    Styled(kind.ToString(), look, w, d, floors, 3.1f, RoomKind.House, 3.2f);
+                    if (look.Style == Arch.Modern || look.Style == Arch.Glass) Balconies(w, d, floors, 3.1f);
+                    Sign(new Vector3(0f, 3.2f, -d * 0.5f - 0.45f), w * 0.4f);
+                    if (look.Flat) Rooftop(w, d, floors * 3.1f, solar: variant % 2 == 0);
+                    if (look.Flat && variant % 2 == 1 && look.Style != Arch.ArtDeco) RoofHoarding(w, d, floors * 3.1f);
+                    if (kind == LotKind.Apartment) LotFence(variant % 2 == 0 ? FenceStyle.WallAndRail : FenceStyle.Railing, w * 0.5f + 0.7f, -d * 0.5f - 4f, -d * 0.5f, back: false);
                     Landscape(w, d, 2);
+                    break;
+                }
+                case LotKind.Townhouse:
+                {
+                    int floors = 2 + (variant + 1) % 2;
+                    Styled("Townhouse", look, w, d, floors, 3.2f, RoomKind.House, 2.7f);
+                    if (look.Flat) Rooftop(w, d, floors * 3.2f, solar: variant % 2 == 0);
+                    LotFence(variant % 2 == 0 ? FenceStyle.Railing : FenceStyle.Picket, w * 0.5f + 0.6f, -d * 0.5f - 4f, -d * 0.5f, back: false);
                     break;
                 }
                 case LotKind.Shophouse:
                 {
                     int floors = 2 + variant % 2;
-                    Building("Shophouse", Vector3.zero, 0f, w, d, F(Pastel(), floors, 3.6f, 3.4f, 1.6f, 1.9f, 0.8f, M.DarkTrim, shopfront: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Shop);
+                    Styled("Shophouse", look, w, d, floors, 3.6f, RoomKind.Shop, 3.4f, shop: true);
                     Canopy(new Vector3(0f, 0f, -d * 0.5f - 1.3f), 0f, w * 0.9f, 2.4f, 3f, M.Awning, M.Steel);
-                    Sign(new Vector3(0f, 3.1f, -d * 0.5f - 0.15f), w * 0.7f);
-                    Balconies(w, d, floors, 3.6f);
-                    Rooftop(w, d, floors * 3.6f, solar: false);
-                    if (variant % 2 == 1) RoofHoarding(w, d, floors * 3.6f);
+                    Sign(new Vector3(0f, 3.5f, -d * 0.5f - 0.35f), w * 0.7f);
+                    if (look.Style == Arch.Modern) Balconies(w, d, floors, 3.6f);
+                    if (look.Flat) Rooftop(w, d, floors * 3.6f, solar: false);
+                    if (look.Flat && variant % 2 == 1 && look.Style != Arch.ArtDeco) RoofHoarding(w, d, floors * 3.6f);
                     StreetBits(w, d, poster: true);
                     break;
                 }
                 case LotKind.Restaurant:
                 {
                     int floors = 1 + variant % 2;
-                    Building("Restaurant", Vector3.zero, 0f, w, d, F(Pastel(), floors, 3.8f, 3.6f, 2.4f, 2.4f, 0.5f, M.DarkTrim, shopfront: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Bar);
-                    Sign(new Vector3(0f, 3.4f, -d * 0.5f - 0.15f), w * 0.7f);
+                    Styled("Restaurant", look, w, d, floors, 3.8f, RoomKind.Bar, 3.6f, shop: true);
+                    Sign(new Vector3(0f, 3.3f, -d * 0.5f - 0.35f), w * 0.7f);
                     Terrace(w, d);
-                    Rooftop(w, d, floors * 3.8f, solar: false);
+                    if (look.Flat) Rooftop(w, d, floors * 3.8f, solar: false);
                     StreetBits(w, d, poster: false);
                     break;
                 }
                 case LotKind.Villa:
                 {
-                    Building("Villa", Vector3.zero, 0f, w - 2f, 12f, F(Pick(M.Stucco, Pastel()), 2, 3.3f, 3.4f, 2.4f, 2.3f, 0.3f, M.DarkTrim, ribbon: true),
-                        BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.House);
-                    Balconies(w - 2f, 12f, 2, 3.3f);
-                    Rooftop(w - 2f, 12f, 6.6f, solar: true);
+                    const float deep = 11f;
+                    Styled("Villa", look, w - 2f, deep, 2, 3.3f, RoomKind.House, 3.4f);
+                    if (look.Style == Arch.Modern || look.Style == Arch.Glass) Balconies(w - 2f, deep, 2, 3.3f);
+                    if (look.Flat) Rooftop(w - 2f, deep, 6.6f, solar: true);
+                    Landscape(w - 2f, deep, 0);
+                    Shift(-(d - deep) * 0.5f);
                     var pool = new BuildingKit();
-                    pool.Box(M.Deck, new Vector3(0f, -0.2f, 0f), new Vector3(w - 2f, 0.3f, 5f));
-                    pool.Box(M.PoolWater, new Vector3(0f, -0.2f, 0.3f), new Vector3(w - 6f, 0.32f, 3f));
-                    Save(pool, "PoolTerrace", new Vector3(0f, 0f, 8.6f), 0f, collider: false);
-                    Landscape(w - 2f, 12f, 3);
+                    pool.Box(M.Deck, new Vector3(0f, -0.2f, 0f), new Vector3(w - 1f, 0.3f, 6.4f));
+                    pool.Box(M.PoolWater, new Vector3(0f, -0.2f, 0.3f), new Vector3(w - 6f, 0.32f, 3.2f));
+                    foreach (float x in new[] { -1.4f, 1.4f }) // sun loungers
+                    {
+                        pool.Box(M.WhitePaint, new Vector3(x, 0.1f, -2.3f), new Vector3(1.7f, 0.3f, 0.65f));
+                        pool.Box(M.WhiteCanvas, new Vector3(x, 0.4f, -2.3f), new Vector3(1.6f, 0.08f, 0.6f));
+                    }
+                    Save(pool, "PoolTerrace", new Vector3(0f, 0f, d * 0.5f - 4f), 0f, collider: false);
+                    TreePots(new Vector3(-w * 0.5f + 1.3f, 0f, d * 0.5f - 1.4f), new Vector3(w * 0.5f - 1.3f, 0f, d * 0.5f - 1.4f));
+                    LotFence(new[] { FenceStyle.WallAndRail, FenceStyle.WallAndRail, FenceStyle.Hedge, FenceStyle.Picket, FenceStyle.Timber, FenceStyle.Railing }[variant], w * 0.5f + 0.2f, -d * 0.5f - 4f, d * 0.5f + 0.2f);
+                    break;
+                }
+                case LotKind.House:
+                {
+                    const float deep = 9f;
+                    int floors = 1 + variant % 2;
+                    Styled("House", look, w - 2.6f, deep, floors, 3.2f, RoomKind.House, 2.8f);
+                    if (look.Flat) Rooftop(w - 2.6f, deep, floors * 3.2f, solar: variant % 2 == 0);
+                    Shift(-(d - deep) * 0.5f);
+                    var yard = new BuildingKit(); // back yard: terrace, table, washing line, shed
+                    float z0 = d * 0.5f - 3.6f;
+                    yard.Box(M.Deck, new Vector3(0f, -0.1f, z0), new Vector3(w - 2f, 0.16f, 5f));
+                    PicnicTable(yard, new Vector3(-2.2f, 0.06f, z0));
+                    foreach (float x in new[] { 0.8f, 4f }) yard.Cylinder(M.Steel, new Vector3(x, 0f, z0 + 1.2f), 0.04f, 2f, 6);
+                    yard.Box(M.WhitePaint, new Vector3(2.4f, 1.95f, z0 + 1.2f), new Vector3(3.2f, 0.015f, 0.015f), bottom: true);
+                    for (int i = 0; i < 3; i++) yard.Box(Flower(variant + i), new Vector3(1.5f + i * 0.9f, 1.25f, z0 + 1.2f), new Vector3(0.6f, 0.7f, 0.02f), bottom: true);
+                    Save(yard, "BackYard", Vector3.zero);
+                    TreePots(new Vector3(w * 0.5f - 1.2f, 0f, d * 0.5f - 1.2f));
+                    LotFence(new[] { FenceStyle.Timber, FenceStyle.Picket, FenceStyle.WallAndRail, FenceStyle.Picket, FenceStyle.Hedge, FenceStyle.Railing }[variant], w * 0.5f + 0.2f, -d * 0.5f - 4f, d * 0.5f + 0.2f);
                     break;
                 }
                 case LotKind.Warehouse:
                 {
-                    Building("Warehouse", Vector3.zero, 0f, w, d, F(Pick(M.Corrugated, M.RustyIron), 1, 8f, 6f, 3.5f, 1.2f, 5.5f, M.DarkTrim),
-                        BuildingKit.Roof.Gable, M.Corrugated, 0.2f, kind: RoomKind.Storage);
+                    const float yardWide = 3f;
+                    float bw = w - yardWide * 2f;
+                    Material wall = new[] { M.Corrugated, M.RustyIron, M.Concrete, M.RedPlanks, M.Corrugated, M.DarkConcrete }[variant];
+                    BuildingKit.Roof roof = variant % 3 == 2 ? BuildingKit.Roof.Flat : variant % 3 == 1 ? BuildingKit.Roof.Shed : BuildingKit.Roof.Gable;
+                    Building("Warehouse", Vector3.zero, 0f, bw, d, F(wall, 1, 8f, 6f, 3.5f, 1.2f, 5.5f, M.DarkTrim), roof, roof == BuildingKit.Roof.Flat ? M.RoofFlat : M.Corrugated, 0.2f, kind: RoomKind.Storage);
                     var yard = new BuildingKit();
-                    for (int i = 0; i < 3; i++) yard.Box(Pick(M.RedPaint, M.YellowPaint, M.Steel), new Vector3(w * 0.5f + 1.8f, i * 1.3f, -d * 0.25f + i * 0.2f), new Vector3(2.4f, 1.3f, 6f));
-                    Save(yard, "Containers", Vector3.zero);
+                    for (int i = 0; i < 3; i++) yard.Box(Pick(M.RedPaint, M.YellowPaint, M.Steel), new Vector3(bw * 0.5f + 1.5f, i * 1.3f, -d * 0.25f + i * 0.2f), new Vector3(2.2f, 1.3f, 6f));
+                    for (int i = 0; i < 4; i++) yard.Box(M.Wood, new Vector3(-bw * 0.5f - 1.5f, i * 0.16f, d * 0.2f), new Vector3(1.2f, 0.12f, 1f), bottom: true); // pallets
+                    foreach (float x in new[] { -bw * 0.5f - 1.2f, -bw * 0.5f - 1.9f }) yard.Cylinder(Pick(M.RedPaint, M.Steel), new Vector3(x, 0f, -d * 0.1f), 0.3f, 0.9f, 12);
+                    RollDoor(yard, new Vector3(bw * 0.3f, 0f, -d * 0.5f), 4.6f, 4.4f);
+                    Save(yard, "Yard", Vector3.zero);
                     Sign(new Vector3(0f, 6.5f, -d * 0.5f - 0.15f), w * 0.4f);
                     var banner = new BuildingKit();
                     int print = NextPrint();
-                    banner.Board(SignArt.WideMaterial, new Vector3(-w * 0.28f, 3.6f, -d * 0.5f - 0.02f), 9.6f, 1.2f, SignArt.Banner(print, SignArt.Stained(print)));
+                    banner.Board(SignArt.WideMaterial, new Vector3(-bw * 0.3f, 3.6f, -d * 0.5f - 0.02f), 8.8f, 1.1f, SignArt.Banner(print, SignArt.Stained(print)));
                     Save(banner, "WallBanner", Vector3.zero, 0f, collider: false);
+                    LotFence(FenceStyle.Wire, w * 0.5f + 0.3f, -d * 0.5f - 4f, d * 0.5f + 0.4f);
+                    break;
+                }
+                case LotKind.Workshop:
+                {
+                    float bw = w - 2.4f;
+                    Material wall = new[] { M.Concrete, M.Corrugated, Pastel(), M.WhitePlanks, M.RustyIron, M.DarkConcrete }[variant];
+                    BuildingKit.Roof roof = variant % 3 == 0 ? BuildingKit.Roof.Shed : variant % 3 == 1 ? BuildingKit.Roof.Gable : BuildingKit.Roof.Flat;
+                    Building("Workshop", Vector3.zero, 0f, bw, d, F(wall, 1, 5f, 3.4f, 2.4f, 1.1f, 3.2f, M.DarkTrim), roof, roof == BuildingKit.Roof.Flat ? M.RoofFlat : M.Corrugated, 0.22f, kind: RoomKind.Garage);
+                    var yard = new BuildingKit();
+                    RollDoor(yard, new Vector3(-bw * 0.5f + 2.4f, 0f, -d * 0.5f), 3.4f, 3f);
+                    for (int i = 0; i < 4; i++) yard.Cylinder(M.DarkTrim, new Vector3(bw * 0.5f - 0.9f, i * 0.22f, -d * 0.5f - 0.8f), 0.36f, 0.2f, 14); // tyres
+                    yard.Cylinder(Pick(M.RedPaint, M.Steel), new Vector3(bw * 0.5f - 1.8f, 0f, -d * 0.5f - 0.7f), 0.3f, 0.9f, 12);
+                    Save(yard, "Yard", Vector3.zero);
+                    Sign(new Vector3(0f, 4.3f, -d * 0.5f - 0.15f), w * 0.4f);
+                    LotFence(FenceStyle.Wire, w * 0.5f + 0.2f, -d * 0.5f - 4f, d * 0.5f + 0.2f);
                     break;
                 }
                 case LotKind.Park: Park(w, d, variant); break;
@@ -254,6 +312,7 @@ namespace Game.EditorTools.World
                 case LotKind.Plaza: Plaza(w, d, variant); break;
                 default: Parking(w, d); break;
             }
+            if (!CityPlanner.IsOpen(kind)) Forecourt(w, d);
             s_SignText = null;
             // City blocks stay out of the GPU light bake (they overflow it); they use real-time light.
             foreach (Transform t in s_Root.GetComponentsInChildren<Transform>(true))
@@ -272,6 +331,19 @@ namespace Game.EditorTools.World
             Save(kit, "Forecourt", Vector3.zero);
         }
 
+        /// <summary>A closed steel roller door against a front wall, with wheel guards.</summary>
+        static void RollDoor(BuildingKit kit, Vector3 at, float width, float height)
+        {
+            kit.Box(M.Steel, at + new Vector3(0f, 0f, -0.08f), new Vector3(width, height, 0.1f));
+            for (float y = 0.25f; y < height; y += 0.25f) kit.Box(M.DarkTrim, at + new Vector3(0f, y, -0.14f), new Vector3(width, 0.03f, 0.03f), bottom: true);
+            kit.Box(M.DarkTrim, at + new Vector3(0f, height, -0.2f), new Vector3(width + 0.4f, 0.45f, 0.4f), bottom: true);
+            foreach (float s in new[] { -0.5f, 0.5f })
+            {
+                kit.Box(M.DarkTrim, at + new Vector3(s * (width + 0.15f), 0f, -0.1f), new Vector3(0.15f, height, 0.2f));
+                kit.Cylinder(M.YellowPaint, at + new Vector3(s * (width + 0.5f), 0f, -0.6f), 0.1f, 0.9f, 10);
+            }
+        }
+
         /// <summary>A bin, a bench and a poster case in front of shops and cafes.</summary>
         static void StreetBits(float w, float d, bool poster)
         {
@@ -279,27 +351,20 @@ namespace Game.EditorTools.World
             Bin(kit, new Vector3(w * 0.5f - 0.6f, 0f, -d * 0.5f - 3.6f));
             Bench(kit, new Vector3(-w * 0.5f + 1.6f, 0f, -d * 0.5f - 3.8f), 0f);
             if (poster) PosterCase(kit, new Vector3(-w * 0.5f + 0.3f, 0f, -d * 0.5f - 0.35f), 0f, s_Random.Next(16));
-            Furniture.Clutter(kit, new Vector3(-w * 0.5f + 1.6f, 0.48f, -d * 0.5f - 3.85f), 0.7f, 0.12f, 2, Furniture.Mess.Cafe); // left on the bench
+            int extra = s_Random.Next(4);
+            if (extra == 0) kit.Prop("fire_hydrant", new Vector3(w * 0.5f - 2f, 0f, -d * 0.5f - 3.9f));
+            if (extra == 1) kit.Prop("trashbag", new Vector3(w * 0.5f - 0.62f, 0f, -d * 0.5f - 3.05f), Range(0f, 360f));
+            if (extra == 2) kit.Prop("potted_plant_04", new Vector3(w * 0.5f - 2.1f, 0f, -d * 0.5f - 3.75f), Range(0f, 360f));
+            Furniture.Clutter(kit, new Vector3(-w * 0.5f + 1.6f, 0.5f, -d * 0.5f - 3.85f), 0.4f, 0.1f, 2, Furniture.Mess.Cafe); // left on the bench
             Furniture.DroppedCan(kit, new Vector3(w * 0.5f - 1.15f, 0.02f, -d * 0.5f - 3.4f), 35f, s_Random.Next(32));            // missed the bin
             kit.SolidMesh = true; // collide with the pieces, not their bounding box
             Save(kit, "StreetBits", Vector3.zero);
         }
 
-        static void Bin(BuildingKit kit, Vector3 at)
-        {
-            kit.Cylinder(M.Plain("M_B_BinGreen", new Color(0.12f, 0.32f, 0.2f), 0.3f), at, 0.28f, 0.85f, 12);
-            kit.Cylinder(M.DarkTrim, at + Vector3.up * 0.85f, 0.3f, 0.06f, 12);
-            kit.Box(M.DarkTrim, at + new Vector3(0f, 0.6f, -0.27f), new Vector3(0.22f, 0.12f, 0.04f));
-        }
+        // Street furniture: Poly Haven models (Owner, D-153).
+        static void Bin(BuildingKit kit, Vector3 at) => kit.Prop("metal_trash_can", at, Mathf.Repeat(at.x * 37f + at.z * 11f, 60f) - 30f);
 
-        static void Bench(BuildingKit kit, Vector3 at, float yaw)
-        {
-            kit.Push(at, yaw);
-            foreach (float x in new[] { -0.75f, 0.75f }) kit.Box(M.DarkTrim, new Vector3(x, 0f, 0f), new Vector3(0.08f, 0.45f, 0.5f));
-            for (int i = 0; i < 3; i++) kit.Box(M.Wood, new Vector3(0f, 0.43f, -0.18f + i * 0.17f), new Vector3(1.7f, 0.05f, 0.13f));
-            for (int i = 0; i < 2; i++) kit.Box(M.Wood, new Vector3(0f, 0.6f + i * 0.2f, 0.24f), new Vector3(1.7f, 0.13f, 0.05f));
-            kit.Pop();
-        }
+        static void Bench(BuildingKit kit, Vector3 at, float yaw) => kit.Prop("painted_wooden_bench", at, yaw);
 
         /// <summary>Back lit advertising case on a post, poster on both faces.</summary>
         static void PosterCase(BuildingKit kit, Vector3 at, float yaw, int poster)
@@ -313,11 +378,7 @@ namespace Game.EditorTools.World
             kit.Pop();
         }
 
-        static void Lamp(BuildingKit kit, Vector3 at)
-        {
-            kit.Cylinder(M.DarkTrim, at, 0.08f, 4.2f, 8);
-            kit.Box(M.Plain("M_B_LampGlow", new Color(1f, 0.85f, 0.6f), 0.5f), at + Vector3.up * 4.2f, new Vector3(0.45f, 0.2f, 0.45f));
-        }
+        static void Lamp(BuildingKit kit, Vector3 at) => kit.Prop("street_lamp_01", at);
 
         static void SignPost(BuildingKit kit, Vector3 at, float yaw, string text)
         {
@@ -335,6 +396,7 @@ namespace Game.EditorTools.World
         {
             var kit = new BuildingKit();
             Material path = M.Plain("M_B_ParkPath", new Color(0.78f, 0.72f, 0.62f), 0.15f);
+            kit.Box(Pavers, new Vector3(0f, -0.3f, 0f), new Vector3(w, 0.32f, d));
             kit.Box(path, new Vector3(0f, -0.3f, 0f), new Vector3(2.6f, 0.34f, d));
             kit.Box(path, new Vector3(0f, -0.3f, 0f), new Vector3(w, 0.34f, 2.6f));
             kit.Cylinder(path, new Vector3(0f, -0.3f, 0f), 5.2f, 0.34f, 32);
@@ -354,9 +416,15 @@ namespace Game.EditorTools.World
                 Bin(kit, new Vector3(sx * 2.1f, 0f, sz * 6.5f));
             }
             SignPost(kit, new Vector3(4f, 0f, -d * 0.5f + 0.8f), 0f, "CITY PARK");
+            foreach (float s in new[] { -0.5f, 0.5f }) // railings, open at the end of every path
+                foreach (float e in new[] { -1f, 1f })
+                {
+                    FenceRun(kit, variant % 2 == 0 ? FenceStyle.Railing : FenceStyle.WallAndRail, new Vector3(e * w * 0.5f, 0f, s * d), new Vector3(e * 2.6f, 0f, s * d));
+                    FenceRun(kit, variant % 2 == 0 ? FenceStyle.Railing : FenceStyle.WallAndRail, new Vector3(s * w, 0f, e * d * 0.5f), new Vector3(s * w, 0f, e * 2.6f));
+                }
             kit.SolidMesh = true;
             Save(kit, "Park", Vector3.zero);
-            Palms(new Vector3(-w * 0.4f, 0f, -d * 0.4f), new Vector3(w * 0.4f, 0f, -d * 0.4f), new Vector3(-w * 0.4f, 0f, d * 0.4f), new Vector3(w * 0.4f, 0f, d * 0.4f),
+            TreePots(new Vector3(-w * 0.4f, 0f, -d * 0.4f), new Vector3(w * 0.4f, 0f, -d * 0.4f), new Vector3(-w * 0.4f, 0f, d * 0.4f), new Vector3(w * 0.4f, 0f, d * 0.4f),
                 new Vector3(-w * 0.15f, 0f, d * 0.42f), new Vector3(w * 0.15f, 0f, -d * 0.42f));
         }
 
@@ -364,8 +432,8 @@ namespace Game.EditorTools.World
         static void Playground(float w, float d)
         {
             var kit = new BuildingKit();
-            Material soft = M.Plain("M_B_PlaySurface", new Color(0.72f, 0.25f, 0.2f), 0.05f), blue = M.Plain("M_B_PlayBlue", new Color(0.15f, 0.4f, 0.8f), 0.4f);
-            kit.Box(soft, new Vector3(0f, -0.3f, 0f), new Vector3(w - 1f, 0.33f, d - 1f));
+            Material blue = M.Plain("M_B_PlayBlue", new Color(0.15f, 0.4f, 0.8f), 0.4f);
+            kit.Box(Soil, new Vector3(0f, -0.3f, 0f), new Vector3(w, 0.32f, d)); // bare earth, the only one in the city (Owner, D-152)
             // fence with a gate gap at the front
             for (float x = -w * 0.5f; x <= w * 0.5f; x += 2f)
             {
@@ -496,6 +564,8 @@ namespace Game.EditorTools.World
             kit.Box(M.Plain("M_B_Screen", new Color(0.2f, 0.6f, 0.9f), 0.8f), new Vector3(w * 0.5f - 1.5f, 1.1f, -d * 0.5f + 0.82f), new Vector3(0.3f, 0.22f, 0.01f));
             foreach (float x in new[] { -w * 0.5f + 1f, w * 0.5f - 1f }) Lamp(kit, new Vector3(x, 0f, 0f));
             SignPost(kit, new Vector3(-w * 0.5f + 3f, 0f, -d * 0.5f + 0.5f), 0f, "PARKING");
+            foreach ((Vector3 a, Vector3 b) in new[] { (new Vector3(-w * 0.5f, 0f, -d * 0.5f), new Vector3(-w * 0.5f, 0f, d * 0.5f)), (new Vector3(w * 0.5f, 0f, d * 0.5f), new Vector3(w * 0.5f, 0f, -d * 0.5f)), (new Vector3(-w * 0.5f, 0f, d * 0.5f), new Vector3(w * 0.5f, 0f, d * 0.5f)) })
+                FenceRun(kit, FenceStyle.Railing, a, b);
             kit.SolidMesh = true;
             Save(kit, "Parking", Vector3.zero);
         }
@@ -578,11 +648,34 @@ namespace Game.EditorTools.World
                         }
                     }
                 }
+                foreach (ScatterPlanner.StreetPlant plant in ScatterPlanner.Along(plan, index - 1)) PlantBed(kit, plant, L);
                 Furnish(kit, path, index, L, outer, inner);
                 kit.SolidMesh = true; // kerbs, bins, benches and poles collide
                 Save(kit, "Sidewalks", Vector3.zero);
             }
             VehicleAssets.PlaceStreetCars(plan, city);
+        }
+
+        /// <summary>A kerbed soil pit round a street tree, or a long planter for bushes (D-152).</summary>
+        static void PlantBed(BuildingKit kit, ScatterPlanner.StreetPlant plant, System.Func<Vector3, Vector3> L)
+        {
+            kit.Push(L(plant.Position), Mathf.Atan2(plant.Along.x, plant.Along.z) * Mathf.Rad2Deg); // local +z runs along the street
+            float halfX = plant.Bush ? 0.4f : 0.65f, halfZ = plant.Bush ? 1.25f : 0.65f, tall = plant.Bush ? 0.42f : 0.07f, wall = plant.Bush ? 0.09f : 0.12f;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Box(M.Concrete, new Vector3(s * (halfX - wall * 0.5f), -0.1f, 0f), new Vector3(wall, tall + 0.1f, halfZ * 2f));
+                kit.Box(M.Concrete, new Vector3(0f, -0.1f, s * (halfZ - wall * 0.5f)), new Vector3(halfX * 2f - wall * 2f, tall + 0.1f, wall));
+            }
+            kit.Box(Soil, new Vector3(0f, -0.05f, 0f), new Vector3((halfX - wall) * 2f, tall, (halfZ - wall) * 2f));
+            kit.Pop();
+        }
+
+        /// <summary>A spot near p that leaves every way into a building free, sliding along the street (D-152).</summary>
+        static Vector3 OffDoors(Vector3 p, Vector3 dir)
+        {
+            foreach (float t in new[] { 0f, 3f, -3f, 7f, -7f })
+                if (!s_Plan.InFront(p.x + dir.x * t, p.z + dir.z * t)) return dir * t;
+            return Vector3.zero;
         }
 
         /// <summary>
@@ -601,14 +694,15 @@ namespace Game.EditorTools.World
                 Vector3 a = path[i], n = Side(path, i);
                 Vector3 dir = (path[i + 1] - path[i - 1]); dir.y = 0f; dir.Normalize();
                 float side = i % 2 == 0 ? 1f : -1f;
-                Vector3 edge = L(a + n * side * (outer - 0.6f)) + up;
+                Vector3 free = OffDoors(a + n * side * outer, dir);
+                Vector3 edge = L(a + n * side * (outer - 0.6f)) + up + free;
                 if (i % 4 == 2)
                 {
                     Bin(kit, edge + dir * 1.5f);
                     for (int c = 0; c < 1 + i / 4 % 3; c++) // cans that missed the bin
                         Furniture.DroppedCan(kit, edge + dir * (0.9f - c * 0.35f) - n * side * (0.3f + c * 0.45f), i * 47f + c * 80f, index + i + c * 7);
                 }
-                if (i % 6 == 4) Bench(kit, L(a + n * side * (outer - 0.5f)) + up, Facing(-n * side)); // seat faces the street
+                if (i % 6 == 4) Bench(kit, L(a + n * side * (outer - 0.5f)) + up + free, Facing(-n * side)); // seat faces the street
                 if (i % 5 == 1)
                 {
                     Vector3 h = L(a - n * side * (inner + 0.5f)) + up;
@@ -618,7 +712,7 @@ namespace Game.EditorTools.World
                 }
                 if (i == path.Count / 2 && path.Count > 16) // bus stop: glass shelter, bench, poster and sign
                 {
-                    kit.Push(L(a + n * (outer - 1.2f)) + up, Facing(-n)); // open side to the street
+                    kit.Push(L(a + n * (outer - 1.2f)) + up + OffDoors(a + n * outer, dir), Facing(-n)); // open side to the street
                     kit.Box(M.Glass, new Vector3(0f, 0f, 0.9f), new Vector3(3.6f, 2.3f, 0.04f));
                     foreach (float x in new[] { -1.8f, 1.8f }) kit.Box(M.Steel, new Vector3(x, 0f, 0.9f), new Vector3(0.08f, 2.5f, 0.08f));
                     kit.Box(M.Steel, new Vector3(0f, 2.5f, 0.3f), new Vector3(3.8f, 0.1f, 1.6f));
@@ -630,14 +724,14 @@ namespace Game.EditorTools.World
                 }
                 if (i % 25 == 12) // billboard on two posts behind the sidewalk
                 {
-                    kit.Push(L(a + n * side * (outer + 0.6f)) + up, Facing(-n * side));
+                    kit.Push(L(a + n * side * (outer + 0.6f)) + up + free, Facing(-n * side));
                     foreach (float x in new[] { -1f, 1f }) kit.Box(M.DarkTrim, new Vector3(x, 0f, 0.1f), new Vector3(0.18f, 3f, 0.18f));
                     kit.Box(M.DarkTrim, new Vector3(0f, 3f, 0.1f), new Vector3(2.8f, 5.2f, 0.25f));
                     kit.Board(SignArt.PosterMaterial, new Vector3(0f, 5.6f, -0.03f), 2.5f, 5f, SignArt.Poster(index + i, SignArt.Stained(index + i)));
                     kit.Pop();
                 }
                 if (i % 25 == 22) // landscape hoarding, high enough to walk under
-                    HoardingBoard(kit, L(a + n * side * (outer + 0.5f)) + up, Facing(-n * side), 6f, 3.2f, NextPrint());
+                    HoardingBoard(kit, L(a + n * side * (outer + 0.5f)) + up + free, Facing(-n * side), 6f, 3.2f, NextPrint());
                 if (path.Count > 14 && i % 40 == 9) // banner across the street
                     StreetBanner(kit, L(a - n * (outer - 0.3f)) + up, L(a + n * (outer - 0.3f)) + up, NextPrint());
             }

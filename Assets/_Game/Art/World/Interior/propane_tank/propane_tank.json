@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "propane_tank",
+   "diff": "propane_tank_diff_1k.jpg",
+   "nor": "propane_tank_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.337,
+  0.554,
+  0.338
+ ]
+}

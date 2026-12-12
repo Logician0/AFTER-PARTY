@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "covered_car",
+   "diff": "covered_car_diff_1k.jpg",
+   "nor": "covered_car_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "covered_car.001",
+   "diff": "covered_car_diff_1k.jpg",
+   "nor": "covered_car_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.791,
+  1.413,
+  4.38
+ ]
+}

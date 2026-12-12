@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Game.Save;
 using Game.Sky;
@@ -12,6 +13,20 @@ namespace Game.Tests
     {
         static WorldPlan s_Plan;
         static WorldPlan Plan => s_Plan ??= new WorldPlan(20261210, 64);
+
+        static WorldPlan s_City;
+        /// <summary>The plan with its city lots, street plants and jungle fence.</summary>
+        static WorldPlan CityPlan
+        {
+            get
+            {
+                if (s_City != null) return s_City;
+                s_City = new WorldPlan(20261210, 64);
+                s_City.SetPlaces(new List<PlacedEntry>());
+                s_City.PlanCity();
+                return s_City;
+            }
+        }
 
         [Test]
         public void TenDistrictsCoverAboutEightSquareKilometres()
@@ -189,6 +204,105 @@ namespace Game.Tests
             }
             float share = built / (float)city;
             Assert.That(share, Is.GreaterThan(0.6f), $"city ground under buildings, open lots or streets: {share:P0} of {city} samples");
+        }
+
+        [Test]
+        public void EveryDistrictBuildsItsOwnMix()
+        {
+            float Share(District d, params LotKind[] kinds)
+            {
+                var built = CityPlan.City.Lots.Where(l => l.District == d && !CityPlanner.IsOpen(l.Kind)).ToList();
+                return built.Count(l => kinds.Contains(l.Kind)) / (float)Mathf.Max(1, built.Count);
+            }
+            string all = string.Join("; ", CityPlan.City.Lots.GroupBy(l => l.District).Select(g => $"{g.Key} {g.Count()}: " + string.Join(", ", g.GroupBy(l => l.Kind).OrderByDescending(k => k.Count()).Select(k => $"{k.Key} {k.Count()}"))));
+            Debug.Log("[CityMix] " + all);
+            foreach (District west in new[] { District.MillionaireVillas, District.GrandMansion })
+                Assert.Greater(Share(west, LotKind.Villa, LotKind.House, LotKind.Townhouse), 0.6f, $"homes in {west}; {all}");
+            Assert.Greater(Share(District.BeachResort, LotKind.Hotel, LotKind.Inn), 0.4f, "hotels by the beach; " + all);
+            Assert.Greater(Share(District.YachtMarina, LotKind.Hotel, LotKind.Inn, LotKind.Apartment), 0.4f, "hotels and flats by the marina; " + all);
+            Assert.Greater(Share(District.ServiceDistrict, LotKind.Warehouse, LotKind.Workshop, LotKind.Office), 0.6f, "works and offices in the service district; " + all);
+            Assert.AreEqual(CityPlanner.k_Variants, CityPlan.City.Lots.Select(l => l.Variant).Distinct().Count(), "every architecture stands in the city");
+        }
+
+        [Test]
+        public void PlantedGrassSurvivesPacking()
+        {
+            var cells = new byte[4096];
+            for (int i = 0; i < cells.Length; i++) cells[i] = (byte)(i * 7 % 17);
+            byte[] packed = GrassField.Pack(cells);
+            Assert.Less(packed.Length, cells.Length);
+            CollectionAssert.AreEqual(cells, GrassField.Unpack(packed, cells.Length));
+        }
+
+        [Test]
+        public void CityGroundIsGrasslandExceptPlaygroundsAndPlantsLeaveDoorsFree()
+        {
+            WorldPlan plan = CityPlan;
+            int land = 0, worn = 0, bare = 0;
+            for (float z = 20f; z < WorldGrid.k_SizeZ; z += 20f)
+            for (float x = 20f; x < WorldGrid.k_SizeX; x += 20f)
+            {
+                float h = plan.Map.Sample(x, z);
+                if (!DistrictMap.InCityCore(x, z) || !CityPlanner.IsStreetDistrict(plan.DistrictAt(x, z)) || h < 4f || plan.OnSoil(x, z)) continue;
+                land++;
+                if (plan.CityLand(x, z, h) < 1f) bare++;
+                if (plan.Worn(x, z) > 0.5f) worn++;
+            }
+            Assert.Greater(land, 500);
+            Assert.AreEqual(0, bare, $"samples of {land} in the cities that are not open land (Owner, D-155)");
+            Assert.That(worn / (float)land, Is.InRange(0.01f, 0.25f), "grass rules, with some worn earth");
+            foreach (CityLot lot in plan.City.Lots)
+            {
+                if (lot.Kind != LotKind.Playground) continue;
+                Assert.IsTrue(plan.OnSoil(lot.Position.x, lot.Position.z), "playgrounds are bare soil");
+                Assert.AreEqual(0f, plan.CityLand(lot.Position.x, lot.Position.z, lot.Position.y));
+            }
+            Assert.Greater(plan.StreetPlants.Count(p => p.Bush), 300, "bushes along the roads");
+            Assert.Greater(plan.StreetPlants.Count(p => !p.Bush), 300, "trees along the roads");
+            foreach (ScatterPlanner.StreetPlant p in plan.StreetPlants) Assert.IsFalse(plan.InFront(p.Position.x, p.Position.z), "no plant in the way into a building");
+        }
+
+        [Test]
+        public void FenceKeepsTheJungleOutAndOpensForRoads()
+        {
+            WorldPlan plan = CityPlan;
+            float length = plan.Fence.Runs.Sum(r => (r.Count - 1) * FencePlanner.k_Panel);
+            Debug.Log($"[Fence] {length:F0} m, {plan.Fence.Runs.Count} runs, {plan.Fence.Gates.Count(g => g.Road)} road gates, {plan.Fence.Gates.Count(g => !g.Road)} foot gates");
+            Assert.Greater(length, 5000f, "metres of fence round the jungle");
+            Assert.Greater(plan.Fence.Gates.Count(g => g.Road), 5, "road gates");
+            Assert.Greater(plan.Fence.Gates.Count(g => !g.Road), 5, "foot gates");
+            foreach (List<Vector3> run in plan.Fence.Runs)
+                foreach (Vector3 p in run)
+                {
+                    Assert.IsFalse(DistrictMap.InCityCore(p.x, p.z), "the fence stands outside the city");
+                    Assert.Less(plan.RoadMask.Sample(p.x, p.z), 0.9f, $"no fence across a road at {p}");
+                    Assert.IsFalse(plan.InFront(p.x, p.z), "no fence before a door");
+                }
+        }
+
+        [Test]
+        public void ParkHasALakeAndTheRiverFalls()
+        {
+            WorldPlan plan = Plan;
+            Location park = plan.Find(WorldPlan.k_Park), golf = plan.Find(WorldPlan.k_Golf);
+            Assert.IsFalse(park.Pad.Overlaps(golf.Pad));
+            Assert.Less(plan.Map.Sample(park.Position.x + 45f, park.Position.z), park.Position.y - 0.9f, "the lake is dug");
+            Assert.AreEqual(park.Position.y, plan.Map.Sample(park.Position.x, park.Position.z + 100f), 0.2f, "the park round it is level");
+            foreach ((Vector2 tee, Vector2 green) in GolfPlan.k_Holes)
+            {
+                Assert.IsFalse(park.Pad.Contains(tee) || park.Pad.Contains(green), "golf stays on its own half");
+                Assert.Greater(plan.Map.Sample(green.x, green.y), 3f, "greens are on dry land");
+            }
+            for (int h = 0; h < GolfPlan.k_Holes.Length; h++)
+                for (float t = 0f; t <= 1f; t += 0.1f)
+                {
+                    Vector2 path = GolfPlan.Path(h, t);
+                    Assert.Greater(GolfPlan.FromBunker(path.x, path.y), 0.5f, $"the cart path of hole {h + 1} keeps out of the sand");
+                }
+            Assert.Greater(plan.Falls.Count, 0);
+            Assert.Greater(plan.Falls.Sum(f => f.Drop), 25f, "metres of falling water");
+            Location view = plan.Find(WorldPlan.k_Falls);
+            Assert.Less(Vector3.Distance(view.Position, plan.Falls[plan.Falls.Count - 1].Top), 90f, "the terrace looks at the waterfall");
         }
 
         [Test]

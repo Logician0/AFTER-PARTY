@@ -56,6 +56,7 @@ namespace Game.Tests
             {
                 Vector3 p = river.Path[i];
                 if (p.y <= WorldGrid.k_SeaLevel + 0.01f) continue; // the mouth: the river has reached the sea
+                if (river.Lips.Contains(i) || river.Lips.Contains(i - 1) || river.Lips.Contains(i + 1)) continue; // a waterfall: rocks stand beside the drop
                 Vector3 forward = river.Path[i + 1] - river.Path[i - 1];
                 forward.y = 0f;
                 Vector3 across = Vector3.Cross(Vector3.up, forward.normalized);
@@ -95,15 +96,19 @@ namespace Game.Tests
                     l.Name + " has a road at its pad");
             }
             // Grades on the shipped map: the coarse one smooths hills into steeper single cells.
+            float run = 0f;
             foreach (List<Vector3> road in FullPlan.Roads)
             for (int i = 0, j = 0; i < road.Count; i++)
             {
                 Assert.Greater(road[i].y, 0.5f, "roads stay out of the sea");
+                if (i == 0) { run = 0f; continue; }
                 // Grade over stretches of at least 15 m (a vehicle's length and then some).
-                float run = Vector2.Distance(new Vector2(road[i].x, road[i].z), new Vector2(road[j].x, road[j].z));
+                // Measured along the road: a hairpin ends close above where it began.
+                run += Vector2.Distance(new Vector2(road[i].x, road[i].z), new Vector2(road[i - 1].x, road[i - 1].z));
                 if (run < 15f) continue;
                 Assert.Less(Mathf.Abs(road[i].y - road[j].y) / run, 0.3f, $"drivable grade at {road[i]} ({i} of {road.Count})");
                 j = i;
+                run = 0f;
             }
         }
 
@@ -112,7 +117,7 @@ namespace Game.Tests
         {
             string[] names = { WorldPlan.k_Mansion, "Main Resort", "Yacht Marina", "Reef Bay", "Coastal Town", "Island Medical Center", "Shopping District",
                 "Industrial Complex", "Power Plant", "Rural Farm", "Survivor Settlement", "Research Lab", "Bunker", "Helipad", "Radio Tower",
-                "Lighthouse South East", "Lighthouse North West", WorldPlan.k_Airfield, WorldPlan.k_Golf, WorldPlan.k_Villas };
+                "Lighthouse South East", "Lighthouse North West", WorldPlan.k_Airfield, WorldPlan.k_Golf, WorldPlan.k_Villas, WorldPlan.k_Park, WorldPlan.k_Falls, WorldPlan.k_Cabin, WorldPlan.k_SummitView };
             Assert.AreEqual(names.Length, Plan.Locations.Count);
             foreach (string name in names)
             {
@@ -122,7 +127,10 @@ namespace Game.Tests
                 float inset = Plan.Map.Spacing + 1f; // samples one map cell in: the edge cell blends with the slope outside
                 for (float z = l.Pad.yMin + inset; z < l.Pad.yMax - inset; z += 8f)
                 for (float x = l.Pad.xMin + inset; x < l.Pad.xMax - inset; x += 8f)
+                {
+                    if (name == WorldPlan.k_Park && ParkPlan.FromWater(x - l.Position.x, z - l.Position.z) < Plan.Map.Spacing * 2f) continue; // the lake
                     Assert.AreEqual(l.Position.y - 0.05f, Plan.Map.Sample(x, z), 0.05f, name + " pad is level");
+                }
                 foreach (Location other in Plan.Locations)
                     if (other.Name != name && other.Name != "Helipad" && name != "Helipad")
                         Assert.IsFalse(l.Pad.Overlaps(other.Pad), $"{name} and {other.Name} pads overlap");

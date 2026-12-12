@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "electric_stove",
+   "diff": "electric_stove_diff_1k.jpg",
+   "nor": "electric_stove_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "electric_stove_glass",
+   "diff": "electric_stove_diff_1k.jpg",
+   "nor": "electric_stove_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.502,
+  0.859,
+  0.648
+ ]
+}

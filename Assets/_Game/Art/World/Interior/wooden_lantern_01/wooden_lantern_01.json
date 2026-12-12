@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "wooden_lantern_01",
+   "diff": "wooden_lantern_01_diff_1k.jpg",
+   "nor": "wooden_lantern_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "wooden_lantern_01_glass",
+   "diff": "wooden_lantern_01_glass_diff_1k.jpg",
+   "nor": "wooden_lantern_01_glass_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.221,
+  0.53,
+  0.235
+ ]
+}

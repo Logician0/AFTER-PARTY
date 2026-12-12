@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "retro_multimeter",
+   "diff": "retro_multimeter_diff_1k.jpg",
+   "nor": "retro_multimeter_nor_gl_1k.jpg",
+   "alpha": "retro_multimeter_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "retro_multimeter_glass",
+   "diff": "retro_multimeter_diff_1k.jpg",
+   "nor": "retro_multimeter_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.216,
+  0.278,
+  0.203
+ ]
+}

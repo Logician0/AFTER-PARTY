@@ -46,26 +46,19 @@ namespace Game.EditorTools.World
             Save(bunker, "EmergencyBunker", new Vector3(-330f, 0f, runwayZ + 110f), 180f);
         }
 
-        /// <summary>Golf Resort: clubhouse on the terrace, putting greens, an artificial lake, tennis court, cart shed.</summary>
+        /// <summary>Golf Resort: clubhouse on the terrace, six holes over the land around it, tennis court, cart shed.</summary>
         static void GolfResort()
         {
-            Material green = M.Plain("M_B_GolfGreen", new Color(0.32f, 0.55f, 0.2f), 0.15f);
             Building("Clubhouse", new Vector3(0f, 0f, 55f), 180f, 42f, 20f, F(M.Plaster("Golf", new Color(0.96f, 0.95f, 0.9f)), 2, 3.6f, 3.6f, 2.2f, 2.2f, ribbon: true),
                 BuildingKit.Roof.Hip, M.GreyTiles, 0.3f, kind: RoomKind.Bar);
             var course = new BuildingKit();
-            course.Disc(green, new Vector3(-60f, 0.03f, -20f), 14f);
-            course.Disc(green, new Vector3(70f, 0.03f, -40f), 12f);
-            course.Disc(M.PoolWater, new Vector3(10f, 0.04f, -35f), 22f);
             course.Box(M.Stucco, new Vector3(-80f, -0.02f, 40f), new Vector3(24f, 0.06f, 11f)); // tennis court
             course.Box(M.WhitePaint, new Vector3(-80f, 0.02f, 40f), new Vector3(0.2f, 1f, 11f));
-            foreach (Vector3 p in new[] { new Vector3(-60f, 0f, -20f), new Vector3(70f, 0f, -40f) })
-            {
-                course.Cylinder(M.WhitePaint, p, 0.05f, 2.4f, 6);
-                course.Box(M.RedPaint, p + new Vector3(0.35f, 1.9f, 0f), new Vector3(0.6f, 0.4f, 0.02f));
-            }
             Save(course, "CourseFeatures", Vector3.zero, 0f, collider: false);
             Building("CartShed", new Vector3(45f, 0f, 60f), 180f, 16f, 8f, F(M.WhitePlanks, 1, 3f, 4f, 3f, 2.2f, 0.4f), BuildingKit.Roof.Shed, M.Corrugated, 0.2f, kind: RoomKind.Garage);
             Palms(new Vector3(-24f, 0f, 38f), new Vector3(24f, 0f, 38f), new Vector3(-100f, 0f, -60f), new Vector3(100f, 0f, 10f));
+            DrivingRange(new Vector3(86f, 0f, 48f));
+            GolfHoles();
         }
 
         /// <summary>Millionaire Villas: six modern villas with pools and private garages along an inner lane.</summary>

@@ -53,7 +53,13 @@ namespace Game.EditorTools.Pipeline
                 EnablePost(camera);
         }
 
-        /// <summary>Turns on URP post processing for a camera.</summary>
-        public static void EnablePost(Camera camera) => camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        /// <summary>Turns on URP post processing and smooth edges (SMAA: grass and leaves shimmer without it) for a camera.</summary>
+        public static void EnablePost(Camera camera)
+        {
+            UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+        }
     }
 }

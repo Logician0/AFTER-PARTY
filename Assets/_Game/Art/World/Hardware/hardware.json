@@ -1,0 +1,167 @@
+{
+ "parts": [
+  {
+   "name": "leaf_panel_150",
+   "slots": [
+    "wood",
+    "metal"
+   ]
+  },
+  {
+   "name": "leaf_service_150",
+   "slots": [
+    "wood",
+    "metal",
+    "glass"
+   ]
+  },
+  {
+   "name": "head_150",
+   "slots": [
+    "wood"
+   ]
+  },
+  {
+   "name": "leaf_panel_160",
+   "slots": [
+    "wood",
+    "metal"
+   ]
+  },
+  {
+   "name": "leaf_service_160",
+   "slots": [
+    "wood",
+    "metal",
+    "glass"
+   ]
+  },
+  {
+   "name": "head_160",
+   "slots": [
+    "wood"
+   ]
+  },
+  {
+   "name": "leaf_panel_200",
+   "slots": [
+    "wood",
+    "metal"
+   ]
+  },
+  {
+   "name": "leaf_service_200",
+   "slots": [
+    "wood",
+    "metal",
+    "glass"
+   ]
+  },
+  {
+   "name": "head_200",
+   "slots": [
+    "wood"
+   ]
+  },
+  {
+   "name": "handle",
+   "slots": [
+    "metal"
+   ]
+  },
+  {
+   "name": "lockset",
+   "slots": [
+    "metal",
+    "dark"
+   ]
+  },
+  {
+   "name": "jamb",
+   "slots": [
+    "wood"
+   ]
+  },
+  {
+   "name": "astragal",
+   "slots": [
+    "wood"
+   ]
+  },
+  {
+   "name": "key",
+   "slots": [
+    "metal",
+    "dark"
+   ]
+  },
+  {
+   "name": "key_fob",
+   "slots": [
+    "metal",
+    "dark",
+    "steel",
+    "red"
+   ]
+  },
+  {
+   "name": "access_card",
+   "slots": [
+    "metal",
+    "dark",
+    "steel",
+    "red",
+    "white"
+   ]
+  },
+  {
+   "name": "phone",
+   "slots": [
+    "dark",
+    "screen"
+   ]
+  },
+  {
+   "name": "battery",
+   "slots": [
+    "metal",
+    "dark",
+    "steel",
+    "red",
+    "yellow"
+   ]
+  },
+  {
+   "name": "jack",
+   "slots": [
+    "metal",
+    "dark",
+    "steel",
+    "red",
+    "yellow"
+   ]
+  },
+  {
+   "name": "fuse",
+   "slots": [
+    "metal",
+    "red",
+    "white"
+   ]
+  },
+  {
+   "name": "locker_body",
+   "slots": [
+    "steel"
+   ]
+  },
+  {
+   "name": "locker_door",
+   "slots": [
+    "metal",
+    "dark",
+    "steel"
+   ]
+  }
+ ]
+}

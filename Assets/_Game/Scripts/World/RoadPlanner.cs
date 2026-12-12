@@ -14,9 +14,16 @@ namespace Game.World
         public const float k_Shoulder = 7f;
         const int k_Step = 10;
 
-        public static List<Vector3> Plan(IslandMap map, FeatureMask wetMask, Vector3 from, Vector3 to)
+        public static List<Vector3> Plan(IslandMap map, FeatureMask wetMask, Vector3 from, Vector3 to) =>
+            Plan(map, wetMask, from, to, k_Step, 150f, 120f, 0.24f);
+
+        /// <summary>
+        /// The same with a finer grid (samples per step), another dislike of slopes and another height it avoids: a mountain
+        /// path winds in short switchbacks and is meant to climb (D-154). No stretch rises more than grade metres per metre.
+        /// </summary>
+        public static List<Vector3> Plan(IslandMap map, FeatureMask wetMask, Vector3 from, Vector3 to, int grid, float steep, float avoidAbove, float grade)
         {
-            int step = Mathf.Max(1, k_Step * map.SamplesPerTile / 256);
+            int step = Mathf.Max(1, grid * map.SamplesPerTile / 256);
             float cell = step * map.Spacing;
             int w = (map.Width - 1) / step + 1, d = (map.Depth - 1) / step + 1;
             var start = new Vector2Int(Mathf.Clamp(Mathf.RoundToInt(from.x / cell), 0, w - 1), Mathf.Clamp(Mathf.RoundToInt(from.z / cell), 0, d - 1));
@@ -46,9 +53,9 @@ namespace Game.World
                     if (h < 0.8f) continue; // never into the sea
                     float run = cell * (di != 0 && dj != 0 ? 1.4142f : 1f);
                     float slope = Mathf.Abs(h - H(ci, cj)) / run;
-                    float step01 = run * (1f + 150f * slope * slope)
+                    float step01 = run * (1f + steep * slope * slope)
                                    + (wetMask.Sample(ni * cell, nj * cell) > 0.5f ? 400f : 0f)  // ford only if needed
-                                   + Mathf.Max(0f, h - 120f) * 2f;                              // stay out of the mountains
+                                   + Mathf.Max(0f, h - avoidAbove) * 2f;                              // stay out of the mountains
                     int next = nj * w + ni;
                     float total = cost[current] + step01;
                     if (total >= cost[next]) continue;
@@ -77,7 +84,28 @@ namespace Game.World
                 for (int k = Mathf.Max(0, i - 10); k <= Mathf.Min(points.Count - 1, i + 10); k++) { sum += heights[k]; n++; }
                 points[i] = new Vector3(points[i].x, Mathf.Max(0.6f, sum / n) + 0.05f, points[i].z);
             }
+            LimitGrade(points, grade);
             return points;
+        }
+
+        /// <summary>
+        /// Cuts crests and fills dips until no stretch is steeper than grade: the mean of the highest and the lowest
+        /// profile of that grade that touch the road keeps the ground's shape everywhere else.
+        /// </summary>
+        static void LimitGrade(List<Vector3> points, float grade)
+        {
+            var low = new float[points.Count];
+            var high = new float[points.Count];
+            for (int i = 0; i < points.Count; i++) low[i] = high[i] = points[i].y;
+            void Step(int i, int from)
+            {
+                float most = grade * Vector2.Distance(new Vector2(points[i].x, points[i].z), new Vector2(points[from].x, points[from].z));
+                low[i] = Mathf.Min(low[i], low[from] + most);
+                high[i] = Mathf.Max(high[i], high[from] - most);
+            }
+            for (int i = 1; i < points.Count; i++) Step(i, i - 1);
+            for (int i = points.Count - 2; i >= 0; i--) Step(i, i + 1);
+            for (int i = 0; i < points.Count; i++) points[i] = new Vector3(points[i].x, (low[i] + high[i]) * 0.5f, points[i].z);
         }
 
         /// <summary>Flattens the map to the road: exact under the road, blended over the shoulder.</summary>

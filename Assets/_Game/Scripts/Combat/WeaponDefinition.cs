@@ -89,6 +89,9 @@ namespace Game.Combat
             m_PlaceholderColor = color;
         }
 
+        /// <summary>The model held in first person; the barrel or blade points along +z.</summary>
+        public void ConfigureModel(GameObject prefab) => m_ModelPrefab = prefab;
+
         /// <summary>Bare hands, used when no fists asset is assigned.</summary>
         public static WeaponDefinition CreateFists()
         {

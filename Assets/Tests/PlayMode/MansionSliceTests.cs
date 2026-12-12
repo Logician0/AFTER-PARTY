@@ -70,7 +70,6 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator StoryChainPlaysThrough()
         {
-            Game.Save.SaveManager.WriteToDisk = false;
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
             yield return null;
 
@@ -93,11 +92,13 @@ namespace Game.Tests
 
             // M02: jacket, blood, door, flashlight.
             var bedroomDoor = Object.FindObjectsByType<Door>().First(d => d.name == "Door (Wall_West)");
-            Assert.IsFalse(bedroomDoor.CanInteract(player), "bedroom door locked from inside");
+            Assert.IsTrue(bedroomDoor.IsLocked, "bedroom door locked from inside");
+            Assert.IsTrue(bedroomDoor.CanInteract(player), "and it answers when it is used");
             Find<InteractableEvent>("Story_EmptyChair").Interact(player);
             Find<InteractableEvent>("Story_BloodUnderDoor").Interact(player);
-            Find<InteractableEvent>("Story_DoorLock").Interact(player);
-            Assert.IsTrue(bedroomDoor.CanInteract(player), "unlocked");
+            bedroomDoor.Interact(player);
+            Assert.IsTrue(state.Has(StoryFlags.BedroomDoorUnlocked));
+            Assert.IsTrue(bedroomDoor.IsOpen && !bedroomDoor.IsLocked, "using the door unlocks and opens it");
             Find<InteractableEvent>("Story_Flashlight").Interact(player);
             Assert.IsTrue(state.Has(StoryFlags.FlashlightTaken));
             Assert.IsTrue(player.GetComponent<PlayerFlashlight>().IsOn);
@@ -163,9 +164,12 @@ namespace Game.Tests
             Assert.AreEqual(10, parts.Select(p => p.ItemId).Distinct().Count());
 
             var cageDoor = Object.FindObjectsByType<Door>().First(d => Mathf.Abs(d.transform.position.x - 15f) < 0.2f && d.transform.position.z > 24f);
-            Assert.IsFalse(cageDoor.CanInteract(player), "cage locked");
+            cageDoor.Interact(player);
+            Assert.IsTrue(cageDoor.IsLocked && !cageDoor.IsOpen, "cage locked");
+            StringAssert.Contains("cage key", cageDoor.Prompt);
             Find<ItemPickup>("Item_CageKey").Interact(player);
-            Assert.IsTrue(cageDoor.CanInteract(player), "cage key opens it");
+            cageDoor.Interact(player);
+            Assert.IsTrue(cageDoor.IsOpen, "cage key opens it");
 
             var fuse = parts.First(p => p.ItemId == "suv08_fuse");
             var module = parts.First(p => p.ItemId == "suv10_ignition_module");
@@ -224,7 +228,6 @@ namespace Game.Tests
         [UnityTest]
         public IEnumerator SaveAndLoadDoNotDuplicatePickups()
         {
-            Game.Save.SaveManager.WriteToDisk = false;
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
             yield return null;
             var cutscenes = Services.Get<CutscenePlayer>();
@@ -250,20 +253,82 @@ namespace Game.Tests
             Assert.AreEqual(9, Object.FindObjectsByType<ItemPickup>().Count(p => p.ItemId.StartsWith("suv")));
         }
 
+        /// <summary>The Owner could not leave the first room: walking to the door, looking at it and pressing E must be enough.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator BedroomDoorOpensByLookingAtItAndPressingUse()
+        {
+            yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
+            yield return null;
+            var cutscenes = Services.Get<CutscenePlayer>();
+            var state = Services.Get<StoryState>();
+            yield return SkipCutscenesUntil(cutscenes, () => state.Has(StoryFlags.OpeningDone));
+            var controller = Object.FindAnyObjectByType<FirstPersonController>();
+            var interactor = controller.GetComponent<PlayerInteractor>();
+            var door = Object.FindObjectsByType<Door>().First(d => d.name == "Door (Wall_West)");
+            yield return Teleport(controller, new Vector3(-1.4f, 0.15f, 2.8f));
+            controller.enabled = false; // hold the view still
+            foreach (float height in new[] { 1.1f, 1.6f })
+            {
+                controller.CameraPivot.rotation = Quaternion.LookRotation(new Vector3(0f, height, 2.6f) - controller.CameraPivot.position);
+                yield return null;
+                yield return null;
+                Assert.AreSame(door, interactor.Current, "the door is what the player looks at");
+            }
+            interactor.HandleInput(new PlayerInputFrame { InteractPressed = true, InteractHeld = true }, 0.02f);
+            yield return new WaitForSeconds(0.8f);
+            Assert.IsTrue(door.IsOpen);
+            Assert.IsTrue(state.Has(StoryFlags.BedroomDoorUnlocked) && state.Has(StoryFlags.BloodInspected), "the mission goes on");
+            Assert.IsFalse(Physics.Raycast(new Vector3(-1f, 1.1f, 2.8f), Vector3.right, 1.6f, ~0, QueryTriggerInteraction.Ignore), "the way out is free");
+        }
+
+        /// <summary>Nothing the player must use may hide in a floor, wall or counter: some standing view has to hit it first.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator EveryStoryObjectCanBeLookedAt()
+        {
+            yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
+            yield return null;
+            Physics.SyncTransforms();
+            GameObject cabinet = GameObject.Find("Story_WeaponsCabinet");
+            var things = Object.FindObjectsByType<MonoBehaviour>().Where(b => b is IInteractable && b.TryGetComponent(out Collider _)).ToList();
+            Assert.Greater(things.Count, 25);
+            var hidden = new System.Collections.Generic.List<string>();
+            foreach (MonoBehaviour thing in things)
+            {
+                var own = thing.GetComponent<Collider>();
+                bool inCabinet = thing is WeaponPickup && cabinet != null && Vector3.Distance(thing.transform.position, cabinet.transform.position) < 1.3f;
+                if (inCabinet) cabinet.SetActive(false);
+                Bounds b = own.bounds;
+                bool seen = false;
+                for (int a = 0; a < 24 && !seen; a++)
+                foreach (float reach in new[] { 0.7f, 1.2f, 1.8f })
+                {
+                    Vector3 eye = b.center + Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward * (reach + Mathf.Min(b.extents.x, b.extents.z));
+                    eye.y = 1.78f;
+                    Vector3 to = b.center + Vector3.up * b.extents.y * 0.8f - eye;
+                    if (Physics.Raycast(eye, to, out RaycastHit hit, 2.5f, ~0, QueryTriggerInteraction.Collide) && hit.collider == own) { seen = true; break; }
+                }
+                if (inCabinet) cabinet.SetActive(true);
+                if (!seen) hidden.Add(thing.name);
+            }
+            Assert.IsEmpty(hidden, "out of sight: " + string.Join(", ", hidden));
+        }
+
         [UnityTest]
         public IEnumerator DoorsOpen()
         {
             yield return SceneManager.LoadSceneAsync("MansionSlice", LoadSceneMode.Single);
             var doors = Object.FindObjectsByType<Door>();
             Assert.AreEqual(11, doors.Length, "mansion, bedroom, service wing and yard doors");
-            Door door = doors.First(d => d.CanInteract(null));
-            float before = door.transform.eulerAngles.y;
+            Door door = doors.First(d => !d.IsLocked);
+            Transform leaf = door.transform.Find("Leaf 1"), other = door.transform.Find("Leaf 2");
+            float before = leaf.eulerAngles.y, beforeOther = other.eulerAngles.y;
             Services.Get<CutscenePlayer>().Skip();
             door.Interact(null);
             Assert.IsTrue(door.IsOpen);
             Time.timeScale = 1f;
             yield return new WaitForSeconds(0.6f);
-            Assert.That(Mathf.Abs(Mathf.DeltaAngle(before, door.transform.eulerAngles.y)), Is.GreaterThan(80f));
+            Assert.That(Mathf.DeltaAngle(before, leaf.eulerAngles.y), Is.GreaterThan(80f));
+            Assert.That(Mathf.DeltaAngle(beforeOther, other.eulerAngles.y), Is.LessThan(-80f), "the leaves open the same way");
         }
     }
 }

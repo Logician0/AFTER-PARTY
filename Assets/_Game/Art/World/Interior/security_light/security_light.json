@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "security_light",
+   "diff": "security_light_diff_1k.jpg",
+   "nor": "security_light_nor_gl_1k.jpg",
+   "alpha": "security_light_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "security_light_bulb",
+   "diff": "security_light_diff_1k.jpg",
+   "nor": "security_light_nor_gl_1k.jpg",
+   "alpha": "security_light_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "security_light_glass",
+   "diff": "security_light_diff_1k.jpg",
+   "nor": "security_light_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.321,
+  0.531,
+  0.414
+ ]
+}

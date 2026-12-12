@@ -15,7 +15,7 @@ namespace Game.EditorTools.World
     public static class SignArt
     {
         const string k_Folder = "Assets/_Game/Art/World/Signs";
-        const int k_SignSize = 4096, k_SignW = 512, k_SignH = 64;           // 8 x 64 = 512 boards
+        const int k_SignSize = 4096, k_SignW = 512, k_SignTall = 8192, k_SignH = 64; // 8 x 128 = 1024 boards
         const int k_ProductSize = 2048, k_ProductCell = 128;                // 16 x 16 designs
         const int k_PosterW = 512, k_PosterH = 1024, k_PosterSize = 4096;   // 8 x 4: 16 designs, then the same 16 blood stained
         const int k_HoardingW = 1024, k_HoardingH = 512;                    // 4 x 3 hoardings: 8 designs, then 4 blood stained
@@ -44,7 +44,11 @@ namespace Game.EditorTools.World
             "PEARL AVENUE", "DUNE ROAD", "PIER STREET", "ORCHID LANE", "TIDE STREET", "SAIL AVENUE", "HIBISCUS ROAD",
             "CANAL STREET", "MARKET STREET", "SEAGULL LANE",
         };
-        static readonly string[] k_Misc = { "METRO", "EXIT", "WAY OUT", "TICKETS", "NO ENTRY", "PLATFORM", "BUS STOP", "PARKING", "PLAYGROUND", "CITY PARK", "PLAZA", "TAXI", "STOP", "ISLAND METRO", "VIP LOUNGE", "SAFE HOUSE" };
+        static readonly string[] k_Misc = { "METRO", "EXIT", "WAY OUT", "TICKETS", "NO ENTRY", "PLATFORM", "BUS STOP", "PARKING", "PLAYGROUND", "CITY PARK", "PLAZA", "TAXI", "STOP", "ISLAND METRO", "VIP LOUNGE", "SAFE HOUSE",
+            "MONUMENT PARK", "ISLAND MONUMENT", "SECURITY CHECK", "OPEN 6 AM TO 10 PM", "INFORMATION", "LAKE WALK", "VIEW POINT", "KEEP THE PARK CLEAN", "NO SWIMMING", "BOAT RIDES",
+            "PICNIC AREA", "GIFT SHOP", "PARK CAFE", "PARK OFFICE", "FIRST AID", "WATERFALL VIEW", "DANGER JUNGLE", "WILD ANIMALS", "KEEP OUT", "JUNGLE ROAD", "JUNGLE TRAIL", "WELCOME TO THE CITY",
+            "HOLE 1", "HOLE 2", "HOLE 3", "HOLE 4", "HOLE 5", "HOLE 6",
+            "SUMMIT PATH", "MOUNTAIN CABIN", "SUMMIT VIEW", "DRIVING RANGE", "GOLF CLUB" };
         static readonly string[] k_Brands = { "KOLA", "NOVA", "SUNO", "MAXI", "ZEST", "AQUA", "TIKI", "PALMA", "BLUE", "LUNA", "ORO", "VITA", "ZIP", "MEGA", "PURA", "COCO" };
         static readonly string[][] k_Goods =
         {
@@ -91,8 +95,8 @@ namespace Game.EditorTools.World
         /// <summary>Landscape hoardings and long banners.</summary>
         public static Material WideMaterial { get { Ensure(); return s_Wide; } }
 
-        /// <summary>The metro network map (built by BuildMap first).</summary>
-        public static Material MapMaterial => s_Map;
+        /// <summary>The metro network map. Places built before BuildMap draws it get the saved material, which BuildMap fills in place.</summary>
+        public static Material MapMaterial { get { Ensure(); return s_Map != null ? s_Map : s_Map = Lit("M_MetroMap", AssetDatabase.LoadAssetAtPath<Texture2D>(k_Folder + "/T_MetroMap.png"), 0.3f, 0.3f); } }
 
         /// <summary>Redraws every atlas in place (same files, so placed signs keep them).</summary>
         public static void Redraw()
@@ -102,11 +106,13 @@ namespace Game.EditorTools.World
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>UV rect of the board with this text (upper case). Unknown text falls back to the first board.</summary>
+        /// <summary>UV rect of the board with this text (upper case). Unknown text is an error and shows the first board.</summary>
         public static Rect Board(string text)
         {
             Ensure();
-            return s_Boards.TryGetValue(text.ToUpperInvariant(), out int i) ? BoardRect(i) : BoardRect(0);
+            if (s_Boards.TryGetValue(text.ToUpperInvariant(), out int i)) return BoardRect(i);
+            Debug.LogError($"[SignArt] No board says \"{text}\": add it to the list");
+            return BoardRect(0);
         }
 
         public static bool HasBoard(string text) { Ensure(); return s_Boards.ContainsKey(text.ToUpperInvariant()); }
@@ -151,7 +157,7 @@ namespace Game.EditorTools.World
         static Rect BoardRect(int i)
         {
             int cols = k_SignSize / k_SignW;
-            return new Rect((i % cols) * k_SignW / (float)k_SignSize, (i / cols) * k_SignH / (float)k_SignSize, k_SignW / (float)k_SignSize, k_SignH / (float)k_SignSize);
+            return new Rect((i % cols) * k_SignW / (float)k_SignSize, (i / cols) * k_SignH / (float)k_SignTall, k_SignW / (float)k_SignSize, k_SignH / (float)k_SignTall);
         }
 
         /// <summary>All board texts: generic signage, district names, metro directions, streets and the Owner's place names.</summary>
@@ -169,7 +175,7 @@ namespace Game.EditorTools.World
             string path = Path.Combine(Application.dataPath, "..", LocationCatalogue.k_Path);
             if (File.Exists(path))
                 foreach (CatalogueEntry e in LocationCatalogue.Parse(File.ReadAllText(path)))
-                    if (texts.Count < (k_SignSize / k_SignW) * (k_SignSize / k_SignH)) Add(e.Name);
+                    if (texts.Count < (k_SignSize / k_SignW) * (k_SignTall / k_SignH)) Add(e.Name);
             return texts;
         }
 
@@ -180,7 +186,7 @@ namespace Game.EditorTools.World
             List<string> texts = Texts();
             s_Boards.Clear();
             for (int i = 0; i < texts.Count; i++) s_Boards[texts[i]] = i;
-            s_Signs = Lit("M_Signs", Save("T_Signs", k_SignSize, k_SignSize, DrawSigns(texts)), 0.55f, 0.25f);
+            s_Signs = Lit("M_Signs", Save("T_Signs", k_SignSize, k_SignTall, DrawSigns(texts)), 0.55f, 0.25f);
             s_Products = Lit("M_Products", Save("T_Products", k_ProductSize, k_ProductSize, DrawProducts()), 0f, 0.45f);
             Texture2D posters = Save("T_Posters", k_PosterSize, k_PosterSize, DrawPosters());
             s_Posters = Lit("M_Posters", posters, 0.35f, 0.5f);
@@ -192,7 +198,7 @@ namespace Game.EditorTools.World
 
         static Color32[] DrawSigns(List<string> texts)
         {
-            var c = new Canvas(k_SignSize, k_SignSize, new Color32(30, 30, 32, 255));
+            var c = new Canvas(k_SignSize, k_SignTall, new Color32(30, 30, 32, 255));
             int cols = k_SignSize / k_SignW;
             for (int i = 0; i < texts.Count; i++)
             {
@@ -224,7 +230,7 @@ namespace Game.EditorTools.World
         static (Color bg, Color fg) BoardColours(string text, System.Random rng)
         {
             if (text == "EXIT" || text == "WAY OUT") return (new Color(0.05f, 0.5f, 0.2f), Color.white);
-            if (text == "NO ENTRY" || text == "STOP") return (new Color(0.75f, 0.08f, 0.08f), Color.white);
+            if (text == "NO ENTRY" || text == "STOP" || text == "KEEP OUT" || text == "DANGER JUNGLE" || text == "WILD ANIMALS" || text == "NO SWIMMING") return (new Color(0.75f, 0.08f, 0.08f), Color.white);
             if (text.Contains("METRO") || text.StartsWith("TO ") || text == "PLATFORM" || text == "TICKETS") return (new Color(0.06f, 0.3f, 0.66f), Color.white);
             if (System.Array.IndexOf(Streets, text) >= 0) return (new Color(0.05f, 0.38f, 0.2f), Color.white);
             Color[] palette =

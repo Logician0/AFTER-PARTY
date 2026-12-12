@@ -362,12 +362,7 @@ namespace Game.EditorTools.World
         static void Lamps(float w, float d)
         {
             var kit = new BuildingKit();
-            Material glow = M.Plain("M_B_LampGlow", new Color(1f, 0.85f, 0.6f), 0.5f);
-            foreach (float x in new[] { -w * 0.5f, w * 0.5f })
-            {
-                kit.Cylinder(M.DarkTrim, new Vector3(x, 0f, -d * 0.5f - 6f), 0.09f, 4.5f, 8);
-                kit.Box(glow, new Vector3(x, 4.5f, -d * 0.5f - 6f), new Vector3(0.5f, 0.2f, 0.5f));
-            }
+            foreach (float x in new[] { -w * 0.5f, w * 0.5f }) Lamp(kit, new Vector3(x, 0f, -d * 0.5f - 6f));
             Save(kit, "Lamps", Vector3.zero, 0f, collider: false);
         }
     }

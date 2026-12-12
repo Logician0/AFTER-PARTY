@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "exterior_aircon_unit_01",
+   "diff": "exterior_aircon_unit_01_diff_1k.jpg",
+   "nor": "exterior_aircon_unit_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "exterior_aircon_unit_02",
+   "diff": "",
+   "nor": "exterior_aircon_unit_02_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.804,
+  0.924,
+  0.374
+ ]
+}
