@@ -57,3 +57,4 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-050 | 2026-12-12 | On some shophouses the canopy hides the lower half of the name board when seen from close by. |
 | B-051 | 2026-12-12 | The game has no sound yet: wind and footsteps in snow, stove fire, waterfall, doors and zombies need audio. |
 | B-052 | 2026-12-12 | Buildings are the largest cost of a frame: 30 to 150 ms in city views on the development Mac (editor, 1600 x 900), against 7 to 35 ms for all grass. Needs far versions of buildings and interiors that are only drawn when near (see also B-045, B-049). |
+| B-053 | 2026-12-15 | The island light bake needs more memory than the 16 GB development Mac has and swaps to the internal disk: keep about 20 GB free there (it used about 15 GB), or bake the island in smaller parts. |

@@ -18,18 +18,14 @@ namespace Game.EditorTools.World
         public const string k_MapPath = "Assets/_Game/Data/World/IslandMap.png";
         const string k_RainMaterial = "Assets/_Game/Data/World/M_Rain.mat";
 
-        /// <summary>Estate bounds around the mansion slice, in slice local metres (the garage exit line is x 48).</summary>
-        public static readonly Rect k_EstateLocal = Rect.MinMaxRect(-50f, -45f, 64f, 52f);
-
         /// <summary>Quarantine line: open sea beyond this world rect is off limits.</summary>
         public static readonly Rect k_OceanLimit = Rect.MinMaxRect(80f, 80f, WorldGrid.k_SizeX - 80f, WorldGrid.k_SizeZ - 80f);
 
         public static void Build(WorldPlan plan, FirstPersonController player, Vector3 sliceOrigin)
         {
             var root = new GameObject("Island Systems");
-            Rect estate = k_EstateLocal;
-            estate.position += new Vector2(sliceOrigin.x, sliceOrigin.z);
-            root.AddComponent<PlayAreaGuard>().Configure(player.transform, k_OceanLimit, estate, DistrictMap.NorthernZone);
+            // Owner (D-156): the whole island is open from the start; only the open sea past the quarantine line turns the player back.
+            root.AddComponent<PlayAreaGuard>().Configure(player.transform, k_OceanLimit, null, null);
 
             Light sun = RenderSettings.sun;
             var moon = new GameObject("Moon").AddComponent<Light>();

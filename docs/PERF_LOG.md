@@ -59,3 +59,8 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 * Development Mac (M4), editor, 1600 x 900: all grass 3 to 34 ms per frame (terrain details before: 15 to 78 ms). Whole frame 16 to 186 ms, mostly buildings (B-052).
 * World data 4.4 GB (buildings 4.0 GB, city 112 MB, terrain about 190 MB, light 66 MB); world scenes about 230 MB. World build about 28 min, light bake 45 min, Mac build 23 min and 1515 MB.
 * Frame time in a player build: not measured yet.
+
+## 2026-12-15 Whole island open (D-156)
+* Light bake 2512 s for 202 buildings. Lowest free space on the internal disk during the bake 11.4 GB, from 26 GB at the start; two earlier tries that started with 6.6 and 7.2 GB free were killed by macOS (B-053).
+* EditMode about 5 min, PlayMode 15 min, Mac build 20 min and 1518 MB.
+* Frame time in a player build: not measured yet.

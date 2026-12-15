@@ -348,7 +348,7 @@ namespace Game.EditorTools
             gate.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
             OnFlag(root, StoryFlags.EstateGateOpen, false, gate);
             Interact(root, "Story_GateControl", new Vector3(31.75f, 1.3f, 14.3f), new Vector3(0.1f, 0.3f, 0.2f), s_Steel,
-                "Open the garage gate", null, new[] { StoryFlags.EstateGateOpen }, new[] { StoryFlags.EngineStarted });
+                "Open the garage gate", null, new[] { StoryFlags.EstateGateOpen }, null); // open on foot at any time (D-156)
 
             Box(root, "Estate_Drive", new Vector3(41f, 0.02f, 17.25f), new Vector3(18f, 0.04f, 6f), s_Asphalt);
             var exit = new GameObject("Estate_ExitLine");

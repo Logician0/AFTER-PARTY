@@ -104,8 +104,9 @@ namespace Game.Tests
             if (cc != null) cc.enabled = true;
         }
 
+        /// <summary>Owner (D-156): no estate or checkpoint limits; only the open sea past the quarantine line sends the player back.</summary>
         [UnityTest]
-        public IEnumerator EstateCheckpointAndOceanAreSoftBoundaries()
+        public IEnumerator WholeIslandIsOpenAndOnlyTheSeaIsABoundary()
         {
             yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
             Services.Get<Game.Cutscenes.CutscenePlayer>()?.Skip();
@@ -114,32 +115,28 @@ namespace Game.Tests
             var guard = Object.FindAnyObjectByType<PlayAreaGuard>();
             Assert.IsNotNull(guard, "the island has a play area guard");
             var state = Services.Get<StoryState>();
+            Assert.IsFalse(state.Has(StoryFlags.IslandUnlocked), "a new game, before the estate exit");
             string notice = null;
             GameEvents.Notice += t => notice = t;
             guard.Enforce();
             Vector3 home = player.transform.position;
-            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock, "the player starts inside the estate");
+            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock);
 
             Put(player.transform, home + new Vector3(400f, 50f, 0f));
             guard.Enforce();
-            Assert.AreEqual(PlayAreaBlock.Estate, guard.LastBlock, "the estate keeps the player in before the exit");
-            Assert.Less(Vector3.Distance(player.transform.position, home), 1f, "sent back, not killed");
-            Assert.IsNotEmpty(notice);
-
-            state.Set(StoryFlags.IslandUnlocked);
+            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock, "out of the estate on foot before the story exit");
             Put(player.transform, new Vector3(1500f, 60f, 2430f));
             guard.Enforce();
-            Assert.AreEqual(PlayAreaBlock.NorthernCheckpoint, guard.LastBlock, "the north gate blocks premature approach");
-            Assert.Less(Vector3.Distance(player.transform.position, home), 1f);
+            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock, "the north is open too");
 
             Put(player.transform, new Vector3(20f, 5f, 20f));
             guard.Enforce();
             Assert.AreEqual(PlayAreaBlock.Ocean, guard.LastBlock, "the quarantine line in the sea");
+            Assert.Less(Vector3.Distance(player.transform.position, new Vector3(1500f, 60f, 2430f)), 1f, "sent back, not killed");
+            Assert.IsNotEmpty(notice);
 
-            state.Set(StoryFlags.CheckpointReady);
-            Put(player.transform, new Vector3(1500f, 60f, 2430f));
-            guard.Enforce();
-            Assert.AreEqual(PlayAreaBlock.None, guard.LastBlock, "open after the checkpoint objectives");
+            var gate = GameObject.Find("Story_GateControl").GetComponent<Game.Interaction.InteractableEvent>();
+            Assert.IsTrue(gate.CanInteract(player.gameObject), "the garage gate opens on foot at any time");
         }
 
         [UnityTest]
