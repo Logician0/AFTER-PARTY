@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "site_cement_0",
+   "diff": "site_cement_0_diff.jpg",
+   "nor": "site_cement_0_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "site_cement_1",
+   "diff": "site_cement_1_diff.jpg",
+   "nor": "site_cement_1_nor.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.034,
+  0.42,
+  1.39
+ ]
+}

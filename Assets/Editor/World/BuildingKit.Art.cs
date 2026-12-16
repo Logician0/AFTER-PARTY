@@ -85,9 +85,9 @@ namespace Game.EditorTools.World
         static Mesh s_Cube;
 
         /// <summary>Instantiates the recorded switches and their (switched off) lights under the building.</summary>
-        void PlaceSwitches(Transform building)
+        void PlaceSwitches(Transform building, System.Predicate<Vector3> here)
         {
-            if (m_Switches.Count == 0) return;
+            if (!m_Switches.Exists(s => here(s.plate.GetColumn(3)))) return;
             s_Cube ??= Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             var group = new GameObject("Light Switches").transform;
             group.SetParent(building, false);
@@ -95,6 +95,7 @@ namespace Game.EditorTools.World
             int n = 0;
             foreach ((Matrix4x4 at, List<(Vector3 at, float range)> lamps) in m_Switches)
             {
+                if (!here(at.GetColumn(3))) continue;
                 var plate = new GameObject("Light Switch " + ++n, typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider));
                 plate.transform.SetParent(group, false);
                 plate.transform.localPosition = at.GetColumn(3);

@@ -39,7 +39,6 @@ namespace Game.EditorTools.World
         /// <summary>Floor slab thickness between storeys.</summary>
         public const float SlabThickness = k_Slab;
 
-        bool m_Enterable;
         readonly List<(Matrix4x4 frame, float depth, Interior rooms)> m_Entrances = new List<(Matrix4x4, float, Interior)>();
         readonly List<(string id, Matrix4x4 at)> m_Props = new List<(string, Matrix4x4)>();
 
@@ -63,14 +62,18 @@ namespace Game.EditorTools.World
             }
         }
 
+        /// <summary>A point just above where a prop stands, to tell its storey.</summary>
+        static Vector3 Foot(Matrix4x4 at) => (Vector3)at.GetColumn(3) + Vector3.up * 0.03f;
+
         /// <summary>Instantiates the recorded props under a "Props" child of the building.</summary>
-        public void PlaceProps(Transform building)
+        public void PlaceProps(Transform building, System.Predicate<Vector3> here = null)
         {
-            if (m_Props.Count == 0) return;
+            if (!m_Props.Exists(p => here == null || here(Foot(p.at)))) return;
             var group = new GameObject("Props").transform;
             group.SetParent(building, false);
             foreach ((string id, Matrix4x4 at) in m_Props)
             {
+                if (here != null && !here(Foot(at))) continue;
                 var prop = (GameObject)PrefabUtility.InstantiatePrefab(InteriorProps.Prefab(id), group);
                 prop.transform.localPosition = at.GetColumn(3);
                 prop.transform.localRotation = at.rotation;
@@ -83,7 +86,6 @@ namespace Game.EditorTools.World
         /// </summary>
         Interior Rooms(float width, float depth, Facade f, bool backDoor)
         {
-            m_Enterable = true;
             float t = f.Depth, hw = width * 0.5f, hd = depth * 0.5f, fh = f.FloorHeight;
             var room = new Rect(-hw + t, -hd + t, width - 2f * t, depth - 2f * t);
             int bays = Mathf.Max(1, Mathf.RoundToInt(width / f.Spacing));

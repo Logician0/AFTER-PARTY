@@ -78,6 +78,7 @@ namespace Game.Save
         {
             SaveData data = SaveData.Capture(Services.Get<StoryState>(), Items());
             data.Scene = gameObject.scene.name;
+            if (Services.Get<Game.UI.MapNavigator>()?.Marker is { } marker) (data.HasMarker, data.Marker) = (true, marker);
             if (m_Player != null)
             {
                 data.Position = m_Player.transform.position;
@@ -132,6 +133,7 @@ namespace Game.Save
 
         void RestorePlayer(SaveData data)
         {
+            if (data.HasMarker) Services.Get<Game.UI.MapNavigator>()?.SetMarker(data.Marker);
             if (m_Player == null) return;
             var controller = m_Player.GetComponent<CharacterController>();
             if (controller != null) controller.enabled = false;

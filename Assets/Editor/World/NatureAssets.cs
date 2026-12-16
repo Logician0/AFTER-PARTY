@@ -33,6 +33,9 @@ namespace Game.EditorTools.World
         const string k_Nature = "Assets/_Game/Art/World/Nature";
         const string k_Terrain = "Assets/_Game/Art/World/Terrain";
 
+        /// <summary>Trees, plants and grass meshes again, in place: the terrain uses their prefabs, so no world build is needed (tools/unity.sh nature).</summary>
+        public static void Refresh() => Create();
+
         /// <summary>Creates or refreshes every prefab and material.</summary>
         public static NatureSet Create()
         {
@@ -437,12 +440,115 @@ namespace Game.EditorTools.World
             collider.height = trunkHeight;
             collider.center = new Vector3(0f, trunkHeight * 0.5f, 0f);
             var group = root.AddComponent<LODGroup>();
-            group.SetLODs(new[] { new LOD(0.22f, new[] { renderers[0] }), new LOD(0.012f, new[] { renderers[1] }) });
+            // The quality settings double these distances. An 18 m tree: in full to 35 m, then copies that get lighter at about
+            // 75, 130 and 240 m (D-158): the meadows spent half a frame on leaves smaller than a pixel.
+            var near = (MeshRenderer)renderers[0];
+            var far = (MeshRenderer)renderers[1];
+            Renderer half = Triangles(near) > 10000 ? Lighter(root.transform, id + "_mid", near, 0.6f, 1.28f, Triangles(near) / 4) : null;
+            Renderer thin = Triangles(far) > 1200 ? Lighter(root.transform, id + "_lod2", far, 0.4f, 1.5f, 350) : null;
+            Renderer thinnest = Triangles(far) > 1200 ? Lighter(root.transform, id + "_lod3", far, 0.16f, 2.3f, 90) : null;
+            var lods = new List<LOD>();
+            if (half != null) { lods.Add(new LOD(0.9f, new Renderer[] { near })); lods.Add(new LOD(0.42f, new[] { half })); }
+            else lods.Add(new LOD(0.42f, new Renderer[] { near }));
+            if (thin == null) lods.Add(new LOD(0.012f, new Renderer[] { far }));
+            else
+            {
+                lods.Add(new LOD(0.24f, new Renderer[] { far }));
+                lods.Add(new LOD(0.13f, new[] { thin }));
+                lods.Add(new LOD(0.012f, new[] { thinnest }));
+            }
+            group.SetLODs(lods.ToArray());
             group.RecalculateBounds();
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{k_Folder}/P_Tree_{id}.prefab");
             Object.DestroyImmediate(root);
             Debug.Log($"[NatureAssets] {id}: {manifest.tris} tris near, far copy for distance, {manifest.size[1]:F1} m tall");
             return prefab;
+        }
+
+        static int Triangles(MeshRenderer part) => part.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3;
+
+        /// <summary>
+        /// A lighter copy of a tree for further away (D-157, D-158): a share of its leaf clusters, grown so that the crown
+        /// keeps its mass, and the larger branches up to a budget of triangles.
+        /// </summary>
+        static Renderer Lighter(Transform root, string name, MeshRenderer far, float share, float grown, int branches)
+        {
+            Mesh mesh = far.GetComponent<MeshFilter>().sharedMesh;
+            Vector3[] v = mesh.vertices, n = mesh.normals;
+            Vector2[] uv = mesh.uv;
+            Quaternion upright = far.transform.localRotation;
+            var builder = new MeshBuilder(mesh.subMeshCount);
+            var rng = new System.Random(WorldBuilder.StableHash(name));
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                bool leaves = far.sharedMaterials[Mathf.Min(sub, far.sharedMaterials.Length - 1)].GetFloat("_AlphaClip") > 0.5f;
+                List<List<int>> islands = Islands(mesh.GetTriangles(sub), v);
+                int budget = branches * 3;
+                // The trunk may be made of several pieces: whatever reaches into the lower part of the tree always stays.
+                float low = float.MaxValue, high = float.MinValue;
+                foreach (Vector3 p in v) { float y = (upright * p).y; low = Mathf.Min(low, y); high = Mathf.Max(high, y); }
+                bool Trunk(List<int> island) { foreach (int i in island) if ((upright * v[i]).y < low + (high - low) * 0.4f) return true; return false; }
+                foreach (List<int> island in islands.OrderByDescending(i => i.Count))
+                {
+                    float grow = 1f;
+                    if (leaves)
+                    {
+                        if (rng.NextDouble() > share) continue;
+                        grow = grown;
+                    }
+                    else if (!Trunk(island))
+                    {
+                        if (budget <= 0) continue;
+                        budget -= island.Count;
+                    }
+                    Vector3 centre = Vector3.zero;
+                    foreach (int i in island) centre += v[i] / island.Count;
+                    var map = new Dictionary<int, int>();
+                    foreach (int i in island)
+                    {
+                        if (!map.TryGetValue(i, out int k)) map[i] = k = builder.Vertex(centre + (v[i] - centre) * grow, n[i], uv[i]);
+                        builder.Triangles[sub].Add(k);
+                    }
+                }
+            }
+            Mesh thin = SaveMesh(builder.ToMesh(name));
+            Debug.Log($"[NatureAssets] {name}: {thin.triangles.Length / 3} of {mesh.triangles.Length / 3} tris");
+            var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            part.transform.SetParent(root, false);
+            part.transform.localRotation = far.transform.localRotation;
+            part.transform.localScale = far.transform.localScale;
+            part.GetComponent<MeshFilter>().sharedMesh = thin;
+            var renderer = part.GetComponent<MeshRenderer>();
+            renderer.sharedMaterials = far.sharedMaterials;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
+            return renderer;
+        }
+
+        /// <summary>Triangle lists of the parts that share corners.</summary>
+        static List<List<int>> Islands(int[] tris, Vector3[] v)
+        {
+            var parent = new Dictionary<Vector3, Vector3>();
+            Vector3 Find(Vector3 p)
+            {
+                while (parent[p] != p) p = parent[p] = parent[parent[p]];
+                return p;
+            }
+            foreach (int i in tris) parent[v[i]] = v[i];
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                Vector3 a = Find(v[tris[t]]);
+                parent[Find(v[tris[t + 1]])] = a;
+                a = Find(a);
+                parent[Find(v[tris[t + 2]])] = a;
+            }
+            var islands = new Dictionary<Vector3, List<int>>();
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                Vector3 key = Find(v[tris[t]]);
+                if (!islands.TryGetValue(key, out List<int> list)) islands[key] = list = new List<int>();
+                list.Add(tris[t]); list.Add(tris[t + 1]); list.Add(tris[t + 2]);
+            }
+            return islands.Values.ToList();
         }
 
         /// <summary>The photographed blades (tools/art/paint_blades.py): a detail map where 0.5 changes nothing, so it is read as linear data.</summary>
@@ -488,16 +594,12 @@ namespace Game.EditorTools.World
         /// <summary>
         /// A patch of grass blades (seeded) in three steps of detail: blades grow in clumps and lean away from each clump's
         /// centre, each a tapered, curved strip (5 triangles near, 3, then 1). Every blade has a number 0..1; Game/Grass hides
-        /// those above what it keeps at a distance, so the middle and far mesh only hold the low numbers (GrassField.k_Middle, k_Far).
+        /// those above what it keeps at a distance, so the meshes further off only hold the low numbers (GrassField.k_From).
         /// </summary>
         static Mesh[] BladePatch(string name, int seed, int count, float radius, float minHeight, float maxHeight, int clumps, float clumpSpread)
         {
-            return new[]
-            {
-                BladePatch(name, seed, count, radius, minHeight, maxHeight, clumps, clumpSpread, 1f, 0f, 0.38f, 0.72f),
-                BladePatch(name + "_Mid", seed, count, radius, minHeight, maxHeight, clumps, clumpSpread, 0.56f, 0f, 0.55f),
-                BladePatch(name + "_Far", seed, count, radius, minHeight, maxHeight, clumps, clumpSpread, 0.28f, 0f),
-            };
+            return GrassField.k_From.Select((from, lod) => BladePatch(lod == 0 ? name : $"{name}_{from:F0}m", seed, count, radius, minHeight, maxHeight, clumps, clumpSpread,
+                GrassField.Kept(from), from < 10f ? new[] { 0f, 0.38f, 0.72f } : from < 32f ? new[] { 0f, 0.55f } : new[] { 0f })).ToArray();
         }
 
         static Mesh BladePatch(string name, int seed, int count, float radius, float minHeight, float maxHeight, int clumps, float clumpSpread, float keep, params float[] rows)

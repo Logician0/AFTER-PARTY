@@ -1,0 +1,37 @@
+{
+ "materials": [
+  {
+   "name": "modular_factory_facade_trim_01",
+   "diff": "modular_factory_facade_trim_01_diff_1k.jpg",
+   "nor": "modular_factory_facade_trim_01_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modular_factory_facade_windows",
+   "diff": "modular_factory_facade_windows_diff_1k.jpg",
+   "nor": "modular_factory_facade_windows_nor_gl_1k.jpg",
+   "alpha": "modular_factory_facade_windows_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "modular_factory_facade_windows_glass",
+   "diff": "modular_factory_facade_windows_diff_1k.jpg",
+   "nor": "modular_factory_facade_windows_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "modular_factory_facade_brick",
+   "diff": "modular_factory_facade_brick_diff_1k.jpg",
+   "nor": "modular_factory_facade_brick_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  3.0,
+  3.0,
+  0.252
+ ]
+}

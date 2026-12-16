@@ -39,6 +39,8 @@ namespace Game.Save
         public string VehicleName;
         public Vector3 VehiclePosition;
         public float VehicleYaw;
+        public bool HasMarker;
+        public Vector2 Marker; // the player's own mark on the map (world x, z)
 
         /// <summary>Copies story flags and bag contents (pure, tested).</summary>
         public static SaveData Capture(StoryState state, ItemBag bag)

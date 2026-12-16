@@ -36,7 +36,7 @@ case "$CMD" in
   setup)     method SetupProject ;;
   packages)  run -executeMethod Game.EditorTools.BuildTools.InstallPackages ;;  # exits itself
   test-edit) run -runTests -testPlatform EditMode -testResults "$PROJ/TestResults/edit.xml" ;;
-  test-play) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -runTests -testPlatform PlayMode -testResults "$PROJ/TestResults/play.xml" ;;
+  test-play) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -runTests -testPlatform PlayMode -testResults "$PROJ/TestResults/play.xml" "${@:2}" ;;  # -testFilter Name runs one
   build-win) method BuildWindows ;;
   build-mac) method BuildMac ;;
   bake)      method BakeLighting ;;
@@ -46,8 +46,10 @@ case "$CMD" in
   zombies)   run -quit -executeMethod Game.EditorTools.Characters.ZombieAssets.Build ;;  # character roster (D-135)
   world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
   story)     run -quit -executeMethod Game.EditorTools.World.IslandStory.Run ;;  # chapters 6 to 8 only (D-149)
+  map)       "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.MapBuilder.Run ;;  # minimap and big map in place, with pictures (D-159)
   prints)    run -quit -executeMethod Game.EditorTools.World.SignArt.Redraw ;;  # redraw signs, posters, hoardings in place (D-150)
   audit-access) run -quit -executeMethod Game.EditorTools.World.AccessAudit.Run ;;  # can every front door be walked through
+  audit-walk) run -quit -executeMethod Game.EditorTools.World.WalkAudit.Run ;;  # holes, blocked streets, unseen colliders, floating things (D-157)
   shots)     "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.Capture ;;  # needs graphics
   location-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLocations ;;  # needs graphics
   bake-island) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.Pipeline.InteriorLighting.BakeIsland ;;  # GPU baker needs graphics
@@ -59,14 +61,16 @@ case "$CMD" in
   land-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLand ;;  # D-155, needs graphics
   land-preview) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.PreviewLand ;;  # rebuilds only the tiles in the pictures
   place-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CapturePlaces ;;  # D-145, needs graphics
+  nature)    run -quit -executeMethod Game.EditorTools.World.NatureAssets.Refresh ;;  # trees, plants, grass meshes in place
+  model-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureModels "${@:2}" ;;  # D-158, needs graphics; -only id,id -lots Park:1,Plaza:0
   interior-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureInteriors ;;  # needs graphics
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|city-shots|mountain-shots|land-shots|land-preview|story|prints|audit-access>" >&2; exit 64 ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|model-shots|nature|city-shots|mountain-shots|land-shots|land-preview|story|map|prints|audit-access|audit-walk>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e
 
 # Surface compile errors and our own log lines.
-grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|Scripts have compiler errors" "$LOG" | sort -u | tail -40 || true
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|\[WalkAudit\]|\[MapBuilder\]|Scripts have compiler errors" "$LOG" | awk '!seen[$0]++' | tail -80 || true
 case "$CMD" in test-*)
   [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
   [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"

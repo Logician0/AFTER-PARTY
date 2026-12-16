@@ -1,0 +1,37 @@
+{
+ "materials": [
+  {
+   "name": "modular_street_seating_armrests",
+   "diff": "modular_street_seating_armrests_diff_1k.jpg",
+   "nor": "modular_street_seating_armrests_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modular_street_seating_supports",
+   "diff": "modular_street_seating_supports_diff_1k.jpg",
+   "nor": "modular_street_seating_supports_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modular_street_seating_armrests.001",
+   "diff": "modular_street_seating_armrests_diff_1k.jpg",
+   "nor": "modular_street_seating_armrests_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modular_street_seating_timber",
+   "diff": "modular_street_seating_timber_diff_1k.jpg",
+   "nor": "modular_street_seating_timber_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  2.06,
+  0.867,
+  0.66
+ ]
+}

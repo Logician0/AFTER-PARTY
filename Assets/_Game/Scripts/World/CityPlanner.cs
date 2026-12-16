@@ -60,6 +60,7 @@ namespace Game.World
         public const float k_TunnelHeight = 6f;
         public const float k_StationDepth = 15f;    // hall floor below ground
         public const float k_StairSlope = 0.55f;    // rise over run of the entrance stairs
+        public const float k_ApronHalf = 5.5f, k_ApronFront = 3f, k_ApronBack = 12f; // paving round the top of the stairs, over the cut in the terrain
         public const int k_Variants = 6;            // architectures per lot kind (D-152)
 
         /// <summary>City ground (no jungle): inside a district's core, away from the jungle belts (D-146).</summary>
@@ -163,8 +164,127 @@ namespace Game.World
                     AddRuns(plan, run);
                 }
             }
+            LevelCrossings(plan);
             foreach (List<Vector3> street in plan.City.Streets)
                 RoadPlanner.Flatten(plan.Map, street, plan.RoadMask, k_StreetHalf + k_Sidewalk, 5f);
+        }
+
+        /// <summary>
+        /// Where two streets cross, or a street meets an island road, both must lie at the same height, or one runs over
+        /// the other's kerbs on a bank (D-157). Crossings take the mean height (a road's own where there is one), the
+        /// street is level across each, and the stretches between are smoothed again.
+        /// </summary>
+        static void LevelCrossings(WorldPlan plan)
+        {
+            List<List<Vector3>> streets = plan.City.Streets;
+            float level = k_StreetHalf + k_Sidewalk + 3f;
+            var meets = new List<(int a, float sa, int b, float sb, float fixedY)>(); // streets and the distance along them; b is -1 for a road
+            for (int a = 0; a < streets.Count; a++)
+            {
+                for (int b = a + 1; b < streets.Count; b++)
+                    Meet(streets[a], streets[b], level, (sa, sb, _) => meets.Add((a, sa, b, sb, 0f)));
+                foreach (List<Vector3> road in plan.Roads)
+                    Meet(streets[a], road, k_StreetHalf + k_Sidewalk + RoadPlanner.k_HalfWidth, (sa, _, y) => meets.Add((a, sa, -1, 0f, y)));
+            }
+            var heights = new float[streets.Count][];
+            var natural = new float[streets.Count][];
+            for (int s = 0; s < streets.Count; s++)
+            {
+                heights[s] = new float[streets[s].Count];
+                for (int i = 0; i < heights[s].Length; i++) heights[s][i] = streets[s][i].y;
+                natural[s] = (float[])heights[s].Clone();
+            }
+            float HeightAt(float[] h, float s)
+            {
+                float f = Mathf.Clamp(s / 10f, 0f, h.Length - 1.001f);
+                return Mathf.Lerp(h[(int)f], h[(int)f + 1], f - (int)f);
+            }
+            void Set(float[] h, float s, float y)
+            {
+                for (int i = Mathf.Max(0, Mathf.FloorToInt((s - level) / 10f)); i <= Mathf.Min(h.Length - 1, Mathf.CeilToInt((s + level) / 10f)); i++)
+                    if (Mathf.Abs(i * 10f - s) <= level + 2f) h[i] = y;
+            }
+            for (int round = 0; round < 300; round++) // the last rounds only settle crossings that lie close together
+            {
+                if (round < 60) foreach (float[] h in heights) // smooth, held lightly to the ground
+                {
+                    int s = System.Array.IndexOf(heights, h);
+                    for (int i = 1; i < h.Length - 1; i++) h[i] = Mathf.Lerp(Mathf.Lerp(h[i], (h[i - 1] + h[i + 1]) * 0.5f, 0.6f), natural[s][i], 0.04f);
+                }
+                foreach ((int a, float sa, int b, float sb, float fixedY) in meets)
+                {
+                    if (b < 0 && round > 200) continue; // a sloping road under two streets: the streets agree with each other
+                    float y = b < 0 ? fixedY : (HeightAt(heights[a], sa) + HeightAt(heights[b], sb)) * 0.5f;
+                    Set(heights[a], sa, y);
+                    if (b >= 0) Set(heights[b], sb, y);
+                }
+            }
+            for (int s = 0; s < streets.Count; s++)
+                for (int i = 0; i < heights[s].Length; i++) streets[s][i] = new Vector3(streets[s][i].x, heights[s][i], streets[s][i].z);
+        }
+
+        /// <summary>Calls found(distance along a, distance along b, height of b) for each place where two paths cross or one ends at the other.</summary>
+        static void Meet(List<Vector3> a, List<Vector3> b, float reach, System.Action<float, float, float> found)
+        {
+            float last = float.MinValue;
+            for (int i = 1; i < a.Count; i++)
+            {
+                Vector2 a0 = Plane(a[i - 1]), a1 = Plane(a[i]);
+                float lengthA = Vector2.Distance(a0, a1);
+                for (int j = 1; j < b.Count; j++)
+                {
+                    Vector2 b0 = Plane(b[j - 1]), b1 = Plane(b[j]);
+                    float lengthB = Vector2.Distance(b0, b1);
+                    if (Mathf.Abs(a0.x - b0.x) < lengthA + lengthB + reach && Mathf.Abs(a0.y - b0.y) < lengthA + lengthB + reach)
+                    {
+                        Vector2 r = a1 - a0, q = b1 - b0;
+                        float cross = r.x * q.y - r.y * q.x, t = -1f, u = -1f;
+                        if (Mathf.Abs(cross) > 1e-4f)
+                        {
+                            Vector2 w = b0 - a0;
+                            t = (w.x * q.y - w.y * q.x) / cross;
+                            u = (w.x * r.y - w.y * r.x) / cross;
+                        }
+                        bool crosses = t >= 0f && t <= 1f && u >= 0f && u <= 1f;
+                        if (!crosses) // an end that stops at the other path
+                        {
+                            t = u = -1f;
+                            if (i == 1 && Geometry.DistanceToSegment(a0, b0, b1, out float e) < reach) { t = 0f; u = e; }
+                            else if (i == a.Count - 1 && Geometry.DistanceToSegment(a1, b0, b1, out e) < reach) { t = 1f; u = e; }
+                            else if (j == 1 && Geometry.DistanceToSegment(b0, a0, a1, out e) < reach) { t = e; u = 0f; }
+                            else if (j == b.Count - 1 && Geometry.DistanceToSegment(b1, a0, a1, out e) < reach) { t = e; u = 1f; }
+                        }
+                        float at = (i - 1 + t) * 10f; // as CityPlanner.At counts
+                        if (t >= 0f && (crosses || Mathf.Abs(at - last) > 5f))
+                        {
+                            last = at;
+                            found(at, (j - 1 + u) * 10f, Mathf.Lerp(b[j - 1].y, b[j].y, u));
+                        }
+                    }
+                }
+            }
+        }
+
+        static Vector2 Plane(Vector3 p) => new Vector2(p.x, p.z);
+
+        /// <summary>Distance from a point to the middle of the nearest street other than own (islands roads count from their edge as if as wide), or a large number.</summary>
+        public static float FromOtherStreet(WorldPlan plan, int own, Vector3 p, bool onlyBefore = false)
+        {
+            float best = 1000f;
+            for (int k = 0; k < (onlyBefore ? own : plan.City.Streets.Count); k++)
+                if (k != own) best = Mathf.Min(best, Away(plan.City.Streets[k], p));
+            if (!onlyBefore)
+                foreach (List<Vector3> road in plan.Roads) best = Mathf.Min(best, Away(road, p) + k_StreetHalf - RoadPlanner.k_HalfWidth - 0.5f);
+            return best;
+        }
+
+        static float Away(List<Vector3> path, Vector3 p)
+        {
+            float best = 1000f;
+            for (int i = 1; i < path.Count; i++)
+                if (Mathf.Abs(path[i].x - p.x) < 30f && Mathf.Abs(path[i].z - p.z) < 30f)
+                    best = Mathf.Min(best, Geometry.DistanceToSegment(Plane(p), Plane(path[i - 1]), Plane(path[i]), out _));
+            return best;
         }
 
         /// <summary>No river or wet ground within 25 m (streets must not cut river banks).</summary>
@@ -226,7 +346,7 @@ namespace Game.World
             void Accept(Vector2 centre, float yaw, LotKind kind, District district, int variant, float floor)
             {
                 Vector2 size = LotSize(kind);
-                plan.Map.FlattenBox(centre, yaw, Rect.MinMaxRect(-size.x * 0.5f - 1f, -size.y * 0.5f - 4.3f, size.x * 0.5f + 1f, size.y * 0.5f + 1f), floor, 5f);
+                plan.Map.FlattenBox(centre, yaw, Rect.MinMaxRect(-size.x * 0.5f - 1f, -size.y * 0.5f - 4.3f, size.x * 0.5f + 1f, size.y * 0.5f + 1f), floor, 5f, keep: plan.RoadMask);
                 plan.City.Lots.Add(new CityLot { Position = new Vector3(centre.x, floor, centre.y), Yaw = yaw, Size = size, Kind = kind, Variant = variant, District = district });
                 built[(district, kind)] = built.TryGetValue((district, kind), out int n) ? n + 1 : 1;
                 taken.Add((centre, size.magnitude * 0.5f));
@@ -352,7 +472,7 @@ namespace Game.World
                     lot.Yaw += 180f;
                     if (!FrontWalkable(plan, lot, 4.5f)) continue;
                     var centre = new Vector2(lot.Position.x, lot.Position.z);
-                    plan.Map.FlattenBox(centre, lot.Yaw, Rect.MinMaxRect(-lot.Size.x * 0.5f - 1f, -lot.Size.y * 0.5f - 4.3f, lot.Size.x * 0.5f + 1f, lot.Size.y * 0.5f + 1f), lot.Position.y, 5f);
+                    plan.Map.FlattenBox(centre, lot.Yaw, Rect.MinMaxRect(-lot.Size.x * 0.5f - 1f, -lot.Size.y * 0.5f - 4.3f, lot.Size.x * 0.5f + 1f, lot.Size.y * 0.5f + 1f), lot.Position.y, 5f, keep: plan.RoadMask);
                     lots[i] = lot;
                 }
             int dropped = lots.RemoveAll(lot => !IsOpen(lot.Kind) && !FrontWalkable(plan, lot));
@@ -412,6 +532,12 @@ namespace Game.World
                 hi = Mathf.Max(hi, h);
                 lo = Mathf.Min(lo, h);
             }
+            for (float z = -size.y * 0.5f - 1f; z < size.y * 0.5f + 1f; z += 2f) // nor may any of it, fences and forecourt too, reach a carriageway
+            for (float x = -size.x * 0.5f - 1f; x <= size.x * 0.5f + 1f; x += 2f)
+            {
+                Vector3 o = q * new Vector3(x, 0f, z);
+                if (plan.RoadMask.Sample(c.x + o.x, c.y + o.z) > 0.8f) return false;
+            }
             return hi - lo <= slope + radius * 0.1f;
         }
 
@@ -462,11 +588,12 @@ namespace Game.World
                     float a = k * 45f * Mathf.Deg2Rad;
                     var top = best + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * reach;
                     float score = Mathf.Abs(plan.Map.Sample(top.x, top.y) - ground) + (plan.RoadMask.Sample(top.x, top.y) > 0.3f ? 50f : 0f)
-                                  + (plan.InPlace(top.x, top.y, 4f) ? 100f : 0f);
+                                  + (plan.InPlace(top.x, top.y, 9f) ? 100f : 0f);
                     if (score < stairScore) { stairScore = score; stairYaw = k * 45f + 180f; } // stairs head toward the hall
                 }
                 float ay = (stairYaw - 180f) * Mathf.Deg2Rad;
                 var entrance = best + new Vector2(Mathf.Sin(ay), Mathf.Cos(ay)) * reach;
+                plan.Map.FlattenBox(entrance, stairYaw, Rect.MinMaxRect(-k_ApronHalf - 1f, -k_ApronFront - 2f, k_ApronHalf + 1f, k_ApronBack + 1f), plan.Map.Sample(entrance.x, entrance.y), 5f, keep: plan.RoadMask);
                 plan.City.Stations.Add(new MetroStation
                 {
                     District = d, Surface = new Vector3(best.x, ground, best.y), Floor = Mathf.Max(ground - k_StationDepth, -50f),

@@ -93,5 +93,46 @@ namespace Game.Tests.EditMode
                 for (float z = d.z - 1f; z <= d.z + 1f; z += 0.2f)
                     Assert.IsTrue(CapsuleFree(new Vector3(d.x, d.y + 0.03f, z)), $"doorway at x {d.x:F2}, y {d.y:F2} blocked at z {z:F2}");
         }
+
+        [Test]
+        public void RoomsAreSavedApartFromTheOutside()
+        {
+            const string folder = "Assets/_Game/Data/World/Buildings/Test";
+            var kit = new BuildingKit();
+            var f = new BuildingKit.Facade
+            {
+                Wall = BuildingMaterials.Stucco, Frame = BuildingMaterials.Trim, Glass = BuildingMaterials.Glass, Door = BuildingMaterials.Door,
+                Floors = 3, FloorHeight = 3.2f, Spacing = 3f, WindowWidth = 1.3f, WindowHeight = 1.6f, Sill = 0.9f, Depth = 0.22f,
+                GroundDoor = true, Inside = Furniture.WallFinish(RoomKind.House), Floor = Furniture.FloorFinish(RoomKind.House),
+            };
+            Furniture.Furnish(kit, kit.Block(14f, 12f, f, BuildingKit.Roof.Flat, BuildingMaterials.RoofFlat), RoomKind.House, new System.Random(7));
+            m_Building = kit.Save("Test_01_Rooms", folder, null, new Vector3(40f, 0f, 0f), 30f);
+            try
+            {
+                var interior = m_Building.GetComponent<Game.World.BuildingInterior>();
+                Assert.AreEqual(3, interior.Storeys.Count);
+                foreach (Game.World.BuildingInterior.Storey storey in interior.Storeys)
+                {
+                    Assert.IsNotNull(storey.Inside, "authored storey");
+                    Assert.IsNotNull(Resources.Load<GameObject>(storey.Path), "the game can load " + storey.Path);
+                    Assert.Greater(storey.Inside.GetComponent<MeshFilter>().sharedMesh.vertexCount, 100, "walls and furniture");
+                }
+                Vector3 bedroom = m_Building.transform.TransformPoint(new Vector3(0f, 4.5f, 0f));
+                Assert.AreEqual(0f, interior.Distance(interior.Storeys[1], bedroom), 0.001f, "inside its storey");
+                Assert.Greater(interior.Distance(interior.Storeys[0], bedroom), 1f);
+                Assert.Less(m_Building.GetComponent<MeshFilter>().sharedMesh.vertexCount, 12000, "the outside alone is light");
+                Assert.AreEqual(3, interior.Strip(), "storeys taken out for the game");
+                Assert.IsNull(m_Building.transform.Find("Inside 0"));
+            }
+            finally
+            {
+                UnityEditor.AssetDatabase.DeleteAsset(folder);
+                for (int k = 0; k < 3; k++)
+                {
+                    UnityEditor.AssetDatabase.DeleteAsset($"{BuildingKit.k_StoreyFolder}/Test_01_Rooms_In{k}.prefab");
+                    UnityEditor.AssetDatabase.DeleteAsset($"Assets/_Game/Data/World/Interiors/Test_01_Rooms_In{k}.asset");
+                }
+            }
+        }
     }
 }

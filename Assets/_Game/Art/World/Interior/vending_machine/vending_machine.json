@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "vending_machine_0",
+   "diff": "vending_machine_0_diff.jpg",
+   "nor": "vending_machine_0_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "vending_machine_1",
+   "diff": "vending_machine_1_diff.jpg",
+   "nor": "vending_machine_1_nor.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.975,
+  1.95,
+  0.708
+ ]
+}

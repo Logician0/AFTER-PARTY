@@ -157,7 +157,9 @@ namespace Game.EditorTools.World
                     Building("Shed", Vector3.zero, 0f, w, d, F(Pick(M.Corrugated, M.RustyIron), 1, 8f, 6f, 3.5f, 1.2f, 5.5f, M.DarkTrim),
                         BuildingKit.Roof.Gable, M.Corrugated, 0.2f, kind: KindFor(p.Entry, RoomKind.Storage));
                     var yard = new BuildingKit();
-                    for (int i = 0; i < 3; i++) yard.Box(Pick(M.RedPaint, M.YellowPaint, M.Steel), new Vector3(w * 0.5f + 3f, i * 1.3f, -d * 0.25f + i * 0.2f), new Vector3(2.4f, 1.3f, 6f)); // stacked containers
+                    yard.Prop("shipping_container", new Vector3(w * 0.5f + 3f, 0f, -d * 0.25f));
+                    yard.Prop("pallet_stack", new Vector3(w * 0.5f + 2.6f, 0f, d * 0.08f));
+                    yard.Prop("site_reel", new Vector3(w * 0.5f + 3.2f, 0f, d * 0.2f));
                     yard.Box(M.YellowPaint, new Vector3(0f, 0.02f, -d * 0.5f - 4f), new Vector3(w * 0.8f, 0.02f, 0.2f));
                     Save(yard, "ServiceYard", Vector3.zero);
                     Sign(new Vector3(0f, 6.4f, -d * 0.5f - 0.15f), w * 0.45f);
@@ -170,17 +172,18 @@ namespace Game.EditorTools.World
                 case Archetype.Kiosk:
                 {
                     var kit = new BuildingKit();
-                    kit.Box(Pick(M.WhitePaint, M.Deck), new Vector3(0f, 0f, 0f), new Vector3(w - 0.6f, 1.1f, d - 0.6f));
-                    Save(kit, "Counter", Vector3.zero);
-                    Canopy(Vector3.zero, 0f, w, d, 2.6f, Pick(M.Awning, M.WhiteCanvas), M.Steel);
+                    kit.Prop(Pick("food_cart", "street_stall"), Vector3.zero);
+                    kit.Prop("standing_chalkboard_01", new Vector3(w * 0.5f + 0.4f, 0f, -d * 0.5f), -15f);
+                    Save(kit, "Stall", Vector3.zero);
                     break;
                 }
                 case Archetype.Pavilion:
                 {
                     var kit = new BuildingKit();
                     kit.Box(M.Deck, new Vector3(0f, -0.1f, 0f), new Vector3(w, 0.3f, d));
+                    if (s_Random.Next(3) > 0) kit.Prop("gazebo_round", new Vector3(0f, 0.2f, 0f), 22.5f);
+                    else foreach (float x in new[] { -1.9f, 1.9f }) kit.Prop("gazebo_picnic", new Vector3(x, 0.2f, 0f));
                     Save(kit, "Deck", Vector3.zero);
-                    Canopy(Vector3.zero, 0f, w, d, 3.2f, Pick(M.Deck, M.WhiteCanvas, M.ClayTiles), M.Deck);
                     break;
                 }
                 case Archetype.Yard:
@@ -199,6 +202,11 @@ namespace Game.EditorTools.World
                     var kit = new BuildingKit();
                     kit.Box(M.Deck, new Vector3(0f, -0.2f, 0f), new Vector3(w, 0.3f, d));
                     kit.Box(M.PoolWater, new Vector3(0f, -0.2f, 0f), new Vector3(w - 5f, 0.32f, d - 4f));
+                    foreach (float x in new[] { -w * 0.3f, w * 0.3f })
+                    {
+                        kit.Prop("sunchair", new Vector3(x, 0.1f, -d * 0.5f + 0.9f), 180f);
+                        kit.Prop("patio_parasol", new Vector3(x + 1.4f, 0.1f, -d * 0.5f + 0.9f));
+                    }
                     Save(kit, "Pool", Vector3.zero, 0f, collider: false);
                     break;
                 }
@@ -224,8 +232,11 @@ namespace Game.EditorTools.World
                 default: // Natural features and routes: a wayfinding post
                 {
                     var kit = new BuildingKit();
-                    kit.Box(M.Deck, Vector3.zero, new Vector3(0.18f, 2.2f, 0.18f));
+                    float ground = GroundAt(Vector3.zero);
+                    kit.Push(new Vector3(0f, ground, 0f));
+                    kit.Box(M.Deck, new Vector3(0f, -0.6f, 0f), new Vector3(0.18f, 2.8f, 0.18f));
                     kit.Box(Pick(M.WhitePaint, M.YellowPaint), new Vector3(0f, 1.5f, -0.12f), new Vector3(1.2f, 0.5f, 0.06f));
+                    kit.Pop();
                     Save(kit, "Waymark", Vector3.zero, 0f, collider: false);
                     break;
                 }
@@ -267,7 +278,8 @@ namespace Game.EditorTools.World
         {
             var kit = new BuildingKit();
             kit.Parapet(w, d, top, M.DarkTrim, 0.6f, 0.2f);
-            for (int i = 0; i < 2; i++) kit.Box(M.Steel, new Vector3(-w * 0.25f + i * 1.6f, top, d * 0.25f), new Vector3(1.2f, 0.9f, 0.9f));
+            for (int i = 0; i < 2; i++) kit.Prop("exterior_aircon_unit", new Vector3(-w * 0.25f + i * 1.6f, top, d * 0.25f), i * 12f);
+            kit.Prop("airduct_long", new Vector3(-w * 0.25f + 0.8f, top, d * 0.25f + 1.4f), 90f);
             if (solar)
                 for (int i = 0; i < 3; i++)
                 {
@@ -288,6 +300,7 @@ namespace Game.EditorTools.World
             var kit = new BuildingKit();
             float h = Mathf.Clamp(width / 8f, 0.45f, 2f), bw = Mathf.Min(h * 8f, width * 1.3f);
             kit.Box(M.DarkTrim, at, new Vector3(bw + 0.2f, h + 0.2f, 0.15f));
+            foreach (float x in new[] { -0.35f, 0.35f }) kit.Box(M.DarkTrim, at + new Vector3(x * bw, (h + 0.2f) * 0.5f, 0.4f), new Vector3(0.08f, 0.08f, 0.8f), bottom: true); // arms to the wall behind
             Vector3 face = at + new Vector3(0f, (h + 0.2f) * 0.5f, -0.08f);
             if (text != null && SignArt.HasBoard(text)) kit.Board(SignArt.SignMaterial, face, bw, h, SignArt.Board(text));
             else kit.Box(Pick(M.WhitePaint, M.YellowPaint, M.RedPaint), face - new Vector3(0f, h * 0.4f, 0.01f), new Vector3(bw * 0.9f, h * 0.8f, 0.03f));
@@ -311,7 +324,7 @@ namespace Game.EditorTools.World
             {
                 float t = (i + 0.5f) * going, ground = Ground(t, 0f);
                 Vector3 at = s_Root.TransformPoint(foot + q * new Vector3(0f, 0f, -t));
-                if (s_Plan.InPlace(at.x, at.z, 0.2f)) break; // never across a neighbour's front
+                if (s_Plan.InPlace(at.x, at.z, 0.2f) || s_Plan.RoadMask.Sample(at.x, at.z) > 0.6f) break; // never into a road or across a neighbour's front
                 top = Mathf.Max(ground, top - rise); // down the flight, or along the ground where that is gentler
                 if (top <= ground + 0.04f)
                 {
@@ -324,7 +337,6 @@ namespace Game.EditorTools.World
             }
             kit.Pop();
             if (!any) return;
-            kit.SolidMesh = true; // each step collides, so the flight can be walked
             Save(kit, "Steps", Vector3.zero);
         }
 
@@ -349,11 +361,10 @@ namespace Game.EditorTools.World
             }
             Palms(points.ToArray());
             var kit = new BuildingKit();
-            Material green = M.Plain("M_B_Hedge", new Color(0.18f, 0.36f, 0.14f), 0.1f);
             foreach (float x in new[] { -w * 0.35f, w * 0.35f })
             {
-                kit.Box(M.Concrete, new Vector3(x, 0f, -d * 0.5f - 0.9f), new Vector3(w * 0.22f, 0.5f, 0.9f));
-                kit.Box(green, new Vector3(x, 0.5f, -d * 0.5f - 0.9f), new Vector3(w * 0.2f, 0.45f, 0.75f));
+                kit.Box(M.Concrete, new Vector3(x, 0f, -d * 0.5f - 0.9f), new Vector3(w * 0.22f, 0.3f, 0.9f));
+                Hedge(kit, new Vector3(x, 0.26f, -d * 0.5f - 0.9f), w * 0.2f);
             }
             Save(kit, "Planters", Vector3.zero, 0f, collider: false);
         }

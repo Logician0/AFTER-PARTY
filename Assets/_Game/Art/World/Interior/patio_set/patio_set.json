@@ -1,0 +1,37 @@
+{
+ "materials": [
+  {
+   "name": "patio_set_0",
+   "diff": "patio_set_0_diff.jpg",
+   "nor": "patio_set_0_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "patio_set_1",
+   "diff": "patio_set_1_diff.jpg",
+   "nor": "patio_set_1_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "patio_set_2",
+   "diff": "patio_set_2_diff.png",
+   "nor": "patio_set_2_nor.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "patio_set_3",
+   "diff": "patio_set_3_diff.jpg",
+   "nor": "patio_set_3_nor.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  2.732,
+  2.56,
+  2.732
+ ]
+}

@@ -28,6 +28,7 @@ namespace Game.EditorTools.World
         {
             s_Plan = plan;
             AssetDatabase.DeleteAsset(k_MeshFolder);
+            AssetDatabase.DeleteAsset("Assets/_Game/Data/World/Interiors"); // the storeys of every building
             InteriorProps.Reset(); // rebuild the prop prefabs from their slimmed models once per world build
             var root = new GameObject("Locations").transform;
             int total = 0;
@@ -94,7 +95,6 @@ namespace Game.EditorTools.World
         static GameObject Save(BuildingKit kit, string name, Vector3 position, float yaw = 0f, bool collider = true)
         {
             s_Count++;
-            kit.SolidMesh = true; // the shape itself collides: a box round a canopy or porch would seal the door behind it
             string folder = $"{k_MeshFolder}/{s_Location.Name.Replace(" ", "")}";
             return kit.Save($"{s_Location.Name.Replace(" ", "")}_{s_Count:00}_{name}", folder, s_Root, position, yaw, collider);
         }
@@ -239,22 +239,11 @@ namespace Game.EditorTools.World
 
         // ── Shared structures ────────────────────────────────────────────────────
 
-        /// <summary>Timber watchtower: four legs, a railed platform and a tin roof.</summary>
-        static void Watchtower(Vector3 position, float height = 7f, Material wood = null)
+        /// <summary>A steel watchtower with stairs, or on beaches (height under 5 m) a lifeguard's hut on stilts (models, D-158).</summary>
+        static void Watchtower(Vector3 position, float height = 7f)
         {
-            wood ??= M.Deck;
             var kit = new BuildingKit();
-            for (int x = -1; x <= 1; x += 2)
-            for (int z = -1; z <= 1; z += 2)
-            {
-                kit.Box(wood, new Vector3(x * 1.7f, GroundAt(position) - 0.5f, z * 1.7f), new Vector3(0.3f, height + 3f - GroundAt(position) + 0.5f, 0.3f));
-            }
-            kit.Box(wood, new Vector3(0f, height, 0f), new Vector3(4.4f, 0.3f, 4.4f), bottom: true);
-            kit.Box(wood, new Vector3(0f, height + 0.3f, -2.1f), new Vector3(4.4f, 1f, 0.15f));
-            kit.Box(wood, new Vector3(0f, height + 0.3f, 2.1f), new Vector3(4.4f, 1f, 0.15f));
-            kit.Box(wood, new Vector3(-2.1f, height + 0.3f, 0f), new Vector3(0.15f, 1f, 4.1f));
-            kit.Box(wood, new Vector3(2.1f, height + 0.3f, 0f), new Vector3(0.15f, 1f, 4.1f));
-            kit.Box(M.RustyIron, new Vector3(0f, height + 3f, 0f), new Vector3(5f, 0.15f, 5f), bottom: true);
+            kit.Prop(height < 5f ? "lifeguard_tower" : "watch_tower", new Vector3(0f, GroundAt(position) - 0.1f, 0f));
             Save(kit, "Watchtower", position);
         }
 
@@ -294,25 +283,24 @@ namespace Game.EditorTools.World
         {
             var kit = new BuildingKit();
             float hw = s_Location.Size.x * 0.5f - inset, hd = s_Location.Size.y * 0.5f - inset;
-            float side = (2f * hw - gate) * 0.5f;
-            kit.Box(material, new Vector3(-hw + side * 0.5f, 0f, -hd), new Vector3(side, height, 0.4f));
-            kit.Box(material, new Vector3(hw - side * 0.5f, 0f, -hd), new Vector3(side, height, 0.4f));
-            kit.Box(material, new Vector3(0f, 0f, hd), new Vector3(2f * hw, height, 0.4f));
-            kit.Box(material, new Vector3(-hw, 0f, 0f), new Vector3(0.4f, height, 2f * hd));
-            kit.Box(material, new Vector3(hw, 0f, 0f), new Vector3(0.4f, height, 2f * hd));
-            var wall = Save(kit, "PerimeterWall", Vector3.zero, 0f, collider: false);
-            // Box colliders per side (one bounds box would fence in the whole pad).
-            foreach ((Vector3 c, Vector3 s) in new[]
+            void Run(Vector3 from, Vector3 to) // in 2 m pieces, open where a road passes through
             {
-                (new Vector3(-hw + side * 0.5f, height * 0.5f, -hd), new Vector3(side, height, 0.4f)), (new Vector3(hw - side * 0.5f, height * 0.5f, -hd), new Vector3(side, height, 0.4f)),
-                (new Vector3(0f, height * 0.5f, hd), new Vector3(2f * hw, height, 0.4f)), (new Vector3(-hw, height * 0.5f, 0f), new Vector3(0.4f, height, 2f * hd)),
-                (new Vector3(hw, height * 0.5f, 0f), new Vector3(0.4f, height, 2f * hd)),
-            })
-            {
-                var box = wall.AddComponent<BoxCollider>();
-                box.center = c;
-                box.size = s;
+                float length = Vector3.Distance(from, to);
+                int n = Mathf.Max(1, Mathf.RoundToInt(length / 2f));
+                Vector3 u = (to - from) / length;
+                for (int i = 0; i < n; i++)
+                {
+                    Vector3 c = from + u * ((i + 0.5f) * length / n), p = s_Root.TransformPoint(c);
+                    if (s_Plan.RoadMask.Sample(p.x, p.z) > 0.15f) continue;
+                    kit.Box(material, c + Vector3.down * 0.4f, new Vector3(0.4f, height + 0.4f, 0.4f) + Abs(u) * (length / n - (i == 0 || i == n - 1 ? 0f : 0.4f)));
+                }
             }
+            Run(new Vector3(-hw, 0f, -hd), new Vector3(-gate * 0.5f, 0f, -hd));
+            Run(new Vector3(gate * 0.5f, 0f, -hd), new Vector3(hw, 0f, -hd));
+            Run(new Vector3(-hw, 0f, hd), new Vector3(hw, 0f, hd));
+            Run(new Vector3(-hw, 0f, -hd), new Vector3(-hw, 0f, hd));
+            Run(new Vector3(hw, 0f, -hd), new Vector3(hw, 0f, hd));
+            Save(kit, "PerimeterWall", Vector3.zero);
         }
 
         // ── Locations ────────────────────────────────────────────────────────────
@@ -337,17 +325,15 @@ namespace Game.EditorTools.World
             for (int i = 0; i < 12; i++)
             {
                 float x = -15f + i * 2.7f;
-                pool.Box(M.WhitePaint, new Vector3(x, 0.12f, -9.5f), new Vector3(0.75f, 0.35f, 1.9f));
-                pool.Box(M.WhitePaint, new Vector3(x, 0.12f, 9.5f), new Vector3(0.75f, 0.35f, 1.9f));
+                pool.Prop("sunchair", new Vector3(x, 0.12f, -9.5f), 180f);
+                pool.Prop("sunchair", new Vector3(x, 0.12f, 9.5f));
+                if (i % 3 == 1) foreach (float z in new[] { -10.4f, 10.4f }) pool.Prop("patio_parasol", new Vector3(x + 1.35f, 0.12f, z), i * 20f);
             }
             for (int k = -1; k <= 1; k += 2)
             for (int j = 0; j < 3; j++)
             {
                 var c = new Vector3(k * 19f, 0.12f, -6f + j * 6f);
-                for (int x = -1; x <= 1; x += 2)
-                for (int z = -1; z <= 1; z += 2)
-                    pool.Box(M.Deck, c + new Vector3(x * 1.4f, 0f, z * 1.4f), new Vector3(0.12f, 2.6f, 0.12f));
-                pool.Box(M.WhiteCanvas, c + Vector3.up * 2.6f, new Vector3(3.2f, 0.12f, 3.2f), bottom: true);
+                pool.Prop("gazebo_picnic", c, k * 90f);
             }
             Save(pool, "PoolDeck", new Vector3(0f, 0f, -6f), 0f, collider: false);
 
@@ -365,8 +351,7 @@ namespace Game.EditorTools.World
             Building("MarinaMarket", new Vector3(24f, 0f, 16f), 0f, 14f, 10f, F(M.Plaster("Sky", new Color(0.7f, 0.84f, 0.95f)), 1, 4f, 3.5f, shopfront: true), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Shop);
             Canopy(new Vector3(24f, 0f, -10f), 0f, 11f, 8f, 4.6f, M.RedPaint, M.WhitePaint);
             var pumps = new BuildingKit();
-            pumps.Box(M.WhitePaint, new Vector3(-2f, 0f, 0f), new Vector3(0.8f, 1.6f, 0.6f));
-            pumps.Box(M.WhitePaint, new Vector3(2f, 0f, 0f), new Vector3(0.8f, 1.6f, 0.6f));
+            foreach (float x in new[] { -2f, 2f }) pumps.Prop("gas_pump", new Vector3(x, 0f, 0f));
             Save(pumps, "FuelPumps", new Vector3(24f, 0f, -10f));
             Building("Garage", new Vector3(-32f, 0f, -16f), 0f, 12f, 10f, F(M.Concrete, 1, 5f, 4f, 2.5f, 1.2f, 2.8f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Garage);
             Watchtower(new Vector3(38f, 0f, -22f), 6f);
@@ -374,16 +359,22 @@ namespace Game.EditorTools.World
             Palms(new Vector3(-36f, 0f, 22f), new Vector3(4f, 0f, 22f), new Vector3(40f, 0f, 24f), new Vector3(8f, 0f, -24f));
             if (!SeaPier(4f, 90f, "MainPier", out Vector3 start, out Vector3 end, out Vector3 dir)) return;
             Vector3 side = Vector3.Cross(Vector3.up, dir);
-            float length = (end - start).magnitude, deck = Mathf.Max(1.4f - s_Root.position.y, 0.2f);
+            float length = (end - start).magnitude, deck = 1.4f - s_Root.position.y; // level with the main pier
+            // An old sailing ship for visitors at the head of the pier, buoys marking the way in (D-158).
+            var harbour = new BuildingKit();
+            float sea = -s_Root.position.y, along = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            harbour.Prop("dutch_ship_medium", end - dir * 14f - side * 7f + Vector3.up * (sea - 2.2f), along + 90f);
+            foreach (float s in new[] { -1f, 1f }) harbour.Prop(s < 0f ? "lateral_sea_marker" : "ocean_buoy", end + dir * 26f + side * s * 16f + Vector3.up * (sea - 0.9f), s * 30f);
+            Save(harbour, "Harbour", Vector3.zero, 0f, collider: false);
             for (int i = 1; i <= 2; i++)
             {
-                Vector3 root = start + dir * length * (0.45f + 0.3f * (i - 1));
+                Vector3 root = start + dir * length * (i == 1 ? 0.78f : 0.48f); // the large yacht in the deeper water
                 var finger = new BuildingKit();
                 finger.Pier(root + side * 2f, root + side * 20f, 2.5f, deck, GroundAt);
                 Save(finger, "FingerPier", Vector3.zero, 0f, collider: false);
                 AddDeckCollider(root + side * 2f, root + side * 20f, 2.5f, deck);
                 var yacht = new BuildingKit();
-                yacht.Yacht(i == 1 ? 24f : 16f);
+                yacht.Prop(i == 1 ? "yacht_large" : "yacht_small", Vector3.up * (i == 1 ? -1f : -0.5f), 180f); // keel under water
                 float yaw = Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg;
                 Save(yacht, "Yacht", root + side * 11f + dir * (i == 1 ? 6f : 5f) + Vector3.up * (-s_Root.position.y - 0.6f), yaw);
             }
@@ -395,7 +386,8 @@ namespace Game.EditorTools.World
             Building("BeachBar", new Vector3(0f, 0f, 8f), 180f, 12f, 8f, F(M.WhitePlanks, 1, 3.4f, 3f, 2.4f, 1.6f, 1.1f, shopfront: true), BuildingKit.Roof.Gable, M.ClayTiles, 0.5f, kind: RoomKind.Bar);
             for (int i = 0; i < 3; i++)
                 Building("BeachHut", new Vector3(-24f + i * 9f, 0f, -12f), 0f, 5f, 4f, F(Pastel(), 1, 3f, 2.5f, 1.2f, 1.2f), BuildingKit.Roof.Gable, M.Corrugated, 0.6f, kind: RoomKind.House);
-            Watchtower(new Vector3(24f, 0f, -14f), 4f, M.WhitePlanks);
+            bool beach = NearestShore(150f, out Vector3 shore, out Vector3 seaward);
+            Watchtower(beach ? shore - seaward * 14f + Vector3.Cross(Vector3.up, seaward) * 16f : new Vector3(24f, 0f, -14f), 4f); // on the sand, beside the jetty
             SeaPier(3f, 60f, "Jetty", out _, out _, out _);
             Palms(new Vector3(-30f, 0f, 14f), new Vector3(-14f, 0f, 18f), new Vector3(16f, 0f, 16f), new Vector3(30f, 0f, 6f));
         }
@@ -437,11 +429,13 @@ namespace Game.EditorTools.World
             church.Pop();
             Save(church, "Church", new Vector3(0f, 0f, 6f));
 
+            var market = new BuildingKit();
             for (int i = 0; i < 6; i++)
             {
                 float a = i / 6f * Mathf.PI * 2f;
-                Canopy(new Vector3(Mathf.Cos(a) * 17f, 0f, -14f + Mathf.Sin(a) * 6f), Range(0f, 360f), 3.5f, 2.5f, 2.4f, M.Awning, M.Deck);
+                market.Prop(i % 2 == 0 ? "food_cart" : "street_stall", new Vector3(Mathf.Cos(a) * 17f, 0f, -14f + Mathf.Sin(a) * 6f), Range(0f, 360f));
             }
+            Save(market, "Market", Vector3.zero);
             SeaPier(3.5f, 80f, "WaterfrontPier", out _, out _, out _);
             Palms(new Vector3(-20f, 0f, -24f), new Vector3(20f, 0f, -24f), new Vector3(-24f, 0f, 20f), new Vector3(24f, 0f, 22f));
         }
@@ -496,7 +490,7 @@ namespace Game.EditorTools.World
             var fountain = new BuildingKit();
             fountain.Cylinder(M.Stucco, Vector3.zero, 5f, 0.6f, 24);
             fountain.Disc(M.PoolWater, new Vector3(0f, 0.62f, 0f), 4.6f);
-            fountain.Cylinder(M.Stucco, Vector3.zero, 0.6f, 2.4f, 12);
+            fountain.Prop("fountain_tiered", new Vector3(0f, 0.4f, 0f));
             Save(fountain, "Fountain", new Vector3(0f, 0f, -14f));
             Palms(new Vector3(-12f, 0f, -14f), new Vector3(12f, 0f, -14f), new Vector3(-20f, 0f, -4f), new Vector3(20f, 0f, -4f));
         }
@@ -674,19 +668,11 @@ namespace Game.EditorTools.World
             Building("ControlHut", new Vector3(17f, 0f, 17f), 225f, 6f, 5f, F(M.Stucco, 1, 3f, 2.5f, 1.4f, 1.2f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
         }
 
-        /// <summary>Summit radio mast with red and white bands, a dish and an equipment hut.</summary>
+        /// <summary>Summit radio tower (model, D-158) and an equipment hut.</summary>
         static void RadioTower()
         {
             var mast = new BuildingKit();
-            const int bands = 8;
-            for (int i = 0; i < bands; i++)
-            {
-                float r0 = Mathf.Lerp(1.8f, 0.3f, i / (float)bands), r1 = Mathf.Lerp(1.8f, 0.3f, (i + 1f) / bands);
-                mast.Cylinder(i % 2 == 0 ? M.RedPaint : M.WhitePaint, new Vector3(0f, i * 6f, 0f), r0, 6f, 4, r1, cap: false);
-            }
-            mast.Push(new Vector3(0f, 24f, 1.6f));
-            mast.Dome(M.WhitePaint, Vector3.zero, 1.6f, 0.6f, 16);
-            mast.Pop();
+            mast.Prop("radio_tower", Vector3.zero);
             Save(mast, "RadioMast", new Vector3(5f, 0f, 0f));
             Building("EquipmentHut", new Vector3(-6f, 0f, -2f), 0f, 6f, 5f, F(M.Concrete, 1, 3f, 3f, 1f, 1f, 1.2f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Garage);
         }

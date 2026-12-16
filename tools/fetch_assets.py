@@ -80,6 +80,19 @@ PROP_MODELS = [
     "concrete_road_barrier", "planter_box_01", "planter_box_02", "exterior_aircon_unit", "trashbag", "security_light",
     "lifebuoy", "water_manhole_cover", "plastic_jerrycan", "bench_vice_01", "binder_notebook", "fish_knife",
 ]
+# Ready made models in place of box shapes outdoors and on facades (D-158).
+OUTDOOR_MODELS = [
+    "modular_street_seating", "modular_urban_apartments_facade", "modular_factory_facade", "modular_fire_escape",
+    "modular_airduct_rectangular_01", "modular_airduct_circular_01", "modular_metal_gutter", "modular_electricity_poles",
+    "modular_wooden_pier", "gothic_statue", "bronze_whale_statue", "bronze_shark_statue", "bronze_ray_statue",
+    "concrete_cat_statue", "cannon_01", "planter_box_03", "planter_pot_clay", "street_lamp_02", "flood_lights",
+    "rollershutter_window_01", "rollershutter_window_02", "rollershutter_window_03", "standing_chalkboard_01",
+    "korean_public_payphone_01", "CoffeeCart_01", "utility_box_02", "garden_hose_wall_mounted_01", "garden_sprinkler_01",
+    "wooden_barrels_01", "wine_barrel_01", "gallinera_chair", "gallinera_table", "ocean_buoy", "lateral_sea_marker",
+    "life_jacket", "dutch_ship_medium", "large_iron_gate", "security_camera_02", "industrial_wall_lamp",
+    "concrete_road_barrier_02", "wicker_basket_01", "football", "WetFloorSign_01", "shrub_01", "shrub_02",
+    "flower_heliophila", "flower_ursinia", "flower_stinkkruid", "jacaranda_tree", "metal_stool_01", "ladder_sectioned_01",
+]
 # Outdoor sky (D-129): a cloudy daylight HDRI used as skybox, ambient light and reflections.
 SKIES = ["kloofendal_48d_partly_cloudy_puresky"]
 INTERIOR_TEXTURES = ["laminate_floor_02", "floor_tiles_06", "wood_floor_worn", "worn_concrete_floor", "old_linoleum_flooring_01", "white_plaster_02"]
@@ -138,11 +151,13 @@ def ambientcg(asset):
                     f.write(z.read(name))
 
 
-def license_rows(date="2026-12-12" if any(a in sys.argv for a in ("--props", "--snow", "--land")) else "2026-12-11"):
+def license_rows(date="2026-12-16" if "--outdoor" in sys.argv else "2026-12-12" if any(a in sys.argv for a in ("--props", "--snow", "--land")) else "2026-12-11"):
     if "--interiors" in sys.argv:
         chosen = INTERIOR_TEXTURES + INTERIOR_MODELS
     elif "--land" in sys.argv:
         chosen = LAND_TEXTURES + LAND_MODELS
+    elif "--outdoor" in sys.argv:
+        chosen = OUTDOOR_MODELS
     elif "--snow" in sys.argv:
         chosen = SNOW_TEXTURES + SNOW_MODELS
     elif "--mansion" in sys.argv:
@@ -163,16 +178,21 @@ def license_rows(date="2026-12-12" if any(a in sys.argv for a in ("--props", "--
                "island sky and ambient light" if asset in SKIES else
                "mission items, garage and street furniture" if asset in PROP_MODELS else
                "city land: ground, flowers and weeds" if asset in LAND_TEXTURES + LAND_MODELS else
+               "parks, streets and facades" if asset in OUTDOOR_MODELS else
                "snow mountain" if asset in SNOW_TEXTURES + SNOW_MODELS else
                "modern wake-up bedroom" if asset in HOTEL_TEXTURES + HOTEL_MODELS + BED_TEXTURES else "island terrain and props")
         print(f"| {info.get('name', asset)} (`{asset}`) | https://polyhaven.com/a/{asset} | {authors} | CC0 | none required | {date} | {use} |")
-    for asset in ([] if any(a in sys.argv for a in ("--buildings", "--interiors", "--snow", "--land", "--skies", "--mansion", "--hotel", "--props")) else AMBIENTCG):
+    for asset in ([] if any(a in sys.argv for a in ("--buildings", "--interiors", "--snow", "--land", "--skies", "--mansion", "--hotel", "--props", "--outdoor")) else AMBIENTCG):
         print(f"| {asset} | https://ambientcg.com/view?id={asset} | Lennart Demes (ambientCG) | CC0 | none required | {date} | terrain grass |")
 
 
 if __name__ == "__main__":
     if "--licenses" in sys.argv:
         license_rows()
+        sys.exit(0)
+    if "--outdoor" in sys.argv:
+        for a in OUTDOOR_MODELS:
+            print("outdoor model", a); polyhaven_model(a)
         sys.exit(0)
     if "--land" in sys.argv:
         for a in LAND_TEXTURES:

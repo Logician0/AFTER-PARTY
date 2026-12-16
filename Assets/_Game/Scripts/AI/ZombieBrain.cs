@@ -119,11 +119,28 @@ namespace Game.AI
         {
             CharacterVisual visual = GetComponentInChildren<CharacterVisual>();
             if (visual != null && visual.Animator != null && visual.Animator.runtimeAnimatorController != null) m_Animator = visual.Animator;
+            ConfigureCrowdTiming();
             m_LastPosition = transform.position;
             if (m_Target == null)
             {
                 GameObject player = GameObject.FindWithTag("Player");
                 if (player != null) SetTarget(player.transform);
+            }
+        }
+
+        // Only locomotion and dancing use these parameters. Animal controllers may omit both.
+        void ConfigureCrowdTiming()
+        {
+            if (m_Animator == null) return;
+            var random = new System.Random(GetEntityId().GetHashCode());
+            for (int i = 0; i < m_Animator.parameterCount; ++i)
+            {
+                AnimatorControllerParameter parameter = m_Animator.GetParameter(i);
+                if (parameter.type != AnimatorControllerParameterType.Float) continue;
+                if (parameter.name == "GaitPhase")
+                    m_Animator.SetFloat(parameter.nameHash, (float)random.NextDouble());
+                else if (parameter.name == "GaitRate")
+                    m_Animator.SetFloat(parameter.nameHash, 0.96f + (float)random.NextDouble() * 0.08f);
             }
         }
 

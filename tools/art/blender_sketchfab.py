@@ -51,7 +51,6 @@ VEHICLES = {
     "wreck_police_burnt2": dict(file="burned_police", length=5.0, side=1),
     "wreck_sedan_gutted": dict(file="destroyed_car03", length=5.3),
     "ambulance": dict(file="ambulance", length=6.2, drop=("shd_",)),
-    "golf_cart": dict(file="golf_cart", length=2.4, min_tris=20),
     "heli_crashed": dict(file="heli_crashed", length=12.5, drop=("gore", "missing", "shambler")),
     "bus_destroyed": dict(file="bus_destroyed", length=11.0),
     "jeep_offroad": dict(file="jeep", length=4.2),

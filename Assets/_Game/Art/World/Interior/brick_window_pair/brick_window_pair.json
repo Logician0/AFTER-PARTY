@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "modular_urban_apartments_facade_plaster",
+   "diff": "modular_urban_apartments_facade_plaster_diff_1k.jpg",
+   "nor": "modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modular_urban_apartments_facade_objects",
+   "diff": "modular_urban_apartments_facade_objects_diff_1k.jpg",
+   "nor": "modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+   "alpha": "modular_urban_apartments_facade_objects_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "modular_urban_apartments_facade_glass",
+   "diff": "modular_urban_apartments_facade_objects_diff_1k.jpg",
+   "nor": "modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  3.0,
+  3.0,
+  0.39
+ ]
+}

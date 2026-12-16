@@ -72,9 +72,13 @@ namespace Game.World
             if (m_Target == null) return;
             Vector3 position = m_Target.position;
 
-            foreach (Vector2Int tile in Wanted(position))
-                if (!m_Loaded.Contains(tile) && !m_Loading.ContainsKey(tile) && !m_Unloading.Contains(tile))
-                    Load(tile);
+            // The player's own tile at once, the others one after the other, nearest first: several arriving in one frame
+            // stopped the picture for a moment (D-158). At the start all come together.
+            List<Vector2Int> wanted = Wanted(position);
+            wanted.RemoveAll(tile => m_Loaded.Contains(tile) || m_Loading.ContainsKey(tile) || m_Unloading.Contains(tile));
+            wanted.Sort((a, b) => WorldGrid.DistanceToTile(position, a).CompareTo(WorldGrid.DistanceToTile(position, b)));
+            foreach (Vector2Int tile in wanted)
+                if (m_Loaded.Count == 0 || m_Loading.Count == 0 || WorldGrid.DistanceToTile(position, tile) < 1f) Load(tile);
 
             var toUnload = new List<Vector2Int>();
             foreach (Vector2Int tile in m_Loaded)

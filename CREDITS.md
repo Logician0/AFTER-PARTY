@@ -28,7 +28,6 @@ Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 * "Free Burned Police Cars" by Renafox (https://sketchfab.com/3d-models/free-burned-police-cars-ad16f7085cb047b494997cf9efed5059), CC BY 4.0.
 * "Destroyed Car 03 / Backrooms Car (Gameready ver)" by Renafox (https://sketchfab.com/3d-models/destroyed-car-03-backrooms-car-gameready-ver-efc4dfe2c7284a64bc9281eb4f61d402), CC BY 4.0.
 * "Ambulance" by mk2design (https://sketchfab.com/3d-models/ambulance-b78313c16c9d46a7a67643245cf278d2), CC BY 4.0.
-* "area 9 golf cart" by maxdragonn (https://sketchfab.com/3d-models/area-9-golf-cart-5fd13a5303af4f3bbbba993dad35f788), CC BY 4.0.
 * "Helicopter Crashed (T2)" by BimboCattibo90 (https://sketchfab.com/3d-models/helicopter-crashed-t2-c19f1a1ebdeb4ebf877bb9b47f06eb8c), CC BY 4.0.
 * "destroyed Bus 01" by o0ozexo0o (https://sketchfab.com/3d-models/destroyed-bus-01-fdf39ca893a64368af45f82a6b6d68a4), CC BY 4.0.
 * "jeep" by golukumar (https://sketchfab.com/3d-models/jeep-81bfdc1da40647048b2f1da045f8d090), CC BY 4.0.
@@ -40,3 +39,42 @@ Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 * "Tropical Plants Pack M02P" by MozzarellaARC (https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0), CC BY 4.0.
 
 Changes: reduced in polygon count, rescaled, textures resized, trees given a lighter distance version, animals repainted as zombies (drained fur, mange, wounds, blood).
+
+## Parks, streets, boats, towers and buildings (Sketchfab, https://sketchfab.com)
+
+Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+* "Abandoned Playground" by sergeilihandristov (https://sketchfab.com/3d-models/abandoned-playground-fee40d7bf3e24de5b694d7aa3486066a), CC BY 4.0.
+* "Abandoned children's slide" by sergeilihandristov (https://sketchfab.com/3d-models/abandoned-childrens-slide-11de2b21ec264c0a814ac024c45ab425), CC BY 4.0.
+* "Abandoned Carousel" by sergeilihandristov (https://sketchfab.com/3d-models/abandoned-carousel-f472e10e4ed54bd5a0871da3ec753fcc), CC BY 4.0.
+* "Playground (Realistic/withered version)" by MadeByYeshe (https://sketchfab.com/3d-models/playground-realisticwithered-version-ae5be1653d794902b651299114c5bbb3), CC BY 4.0.
+* "Fountain" by Andrii Kryshtop (https://sketchfab.com/3d-models/fountain-300ff8f626fe44e2a9dafc665cea81c5), CC BY 4.0.
+* "Gazebo" by ZareShadows (https://sketchfab.com/3d-models/gazebo-ab95dfb3816e4160989f26972c4c7c39), CC BY 4.0.
+* "Gazebo 1" by Elasta Kristya (https://sketchfab.com/3d-models/gazebo-1-9e1f69438b844f9e852d056892d29241), CC BY 4.0.
+* "Patio Set" by zhixson (https://sketchfab.com/3d-models/patio-set-37c3f6ee451f495ba183427a38a804b4), CC BY 4.0.
+* "Street stall" by Víctor Hernández (https://sketchfab.com/3d-models/street-stall-41e6a9883c4b4ac8bc476e167c949ff1), CC BY 4.0.
+* "Avika Street Food Cart" by AVIKA (https://sketchfab.com/3d-models/avika-street-food-cart-d54005c378fa45c3a06090d65a53fb23), CC BY 4.0.
+* "Vending Machine" by ¡Jacques (https://sketchfab.com/3d-models/vending-machine-f537e142a592428d85ca7a940be221d3), CC BY 4.0.
+* "Modern Bus Stop Shelter" by Ottto3d (https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84), CC BY 4.0.
+* "Metal Billboard Advertising Single Sided [Free]" by Jotrain Models (https://sketchfab.com/3d-models/metal-billboard-advertising-single-sided-free-33c164cf9e4346d1b48eb0c49cb2643f), CC BY 4.0.
+* "Road Traffic Sign" by Solarliu (https://sketchfab.com/3d-models/road-traffic-sign-13eeb2da01c046a1a0fc8ce8a7e262ab), CC BY 4.0.
+* "Animated Ticket Gate" by €r!c (https://sketchfab.com/3d-models/animated-ticket-gate-19a605237de941edbd9fe829ca0cfedf), CC BY 4.0.
+* "Classic Shipping Container (Free/Gameready)" by Sebastian Webster (https://sketchfab.com/3d-models/classic-shipping-container-freegameready-772f4be391a245f699c54e6cf157c58d), CC BY 4.0.
+* "Low Poly / Pallets" by Den1121 (https://sketchfab.com/3d-models/low-poly-pallets-18fbfb830f294b44aa8dff530cc2ea12), CC BY 4.0.
+* "Gasoline pump" by Artem Goyko (https://sketchfab.com/3d-models/gasoline-pump-b5a77ed450b64dac9141da87fc7d4c64), CC BY 4.0.
+* "Construction Site Asset Pack" by vmatthew (https://sketchfab.com/3d-models/construction-site-asset-pack-a6cccf5af6514f2f9289beeead38fe1b), CC BY 4.0.
+* "Golf Cart" by mikethornley (https://sketchfab.com/3d-models/golf-cart-c47ccbe5107d4d8f92b3caaf93f3d9cc), CC BY 4.0.
+* "Lifeguard Tower" by exiS7-Gs (https://sketchfab.com/3d-models/lifeguard-tower-8707a73922004d5f8b67088b91a7a393), CC BY 4.0.
+* "Watch tower" by _SeF_ (https://sketchfab.com/3d-models/watch-tower-042f327a0f4c4fc9bf458903666bb257), CC BY 4.0.
+* "Radio tower" by Gunnar Correa (https://sketchfab.com/3d-models/radio-tower-4b3c733d8bfd4ee2b91dcbcd02670686), CC BY 4.0.
+* "Sunchair" by hotdoghans (https://sketchfab.com/3d-models/sunchair-c2c86c8f882d46abb01d06ddf9d1d7a8), CC BY 4.0.
+* "Yacht" by Sergei (https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3), CC BY 4.0.
+* "Rowing Boat" by J.J.West (https://sketchfab.com/3d-models/rowing-boat-748e9f5262a24a489d10af0d87e0e9f7), CC BY 4.0.
+* "Stone Atelier — Two-Storey Shop with Terrace" by uliana (https://sketchfab.com/3d-models/stone-atelier-two-storey-shop-with-terrace-1c17febb34cd4953baf8580a0f842b45), CC BY 4.0.
+* "Gabled House with Timber Terrace" by uliana (https://sketchfab.com/3d-models/gabled-house-with-timber-terrace-0c08091a0e6346ae89827932492de4a6), CC BY 4.0.
+* "Brooklyn Street Twin Buildings Low Poly" by B0rn2D13 (https://sketchfab.com/3d-models/brooklyn-street-twin-buildings-low-poly-4038dd25616d420989b11c65a57fd35b), CC BY 4.0.
+* "Modern luxury villa house building" by saeedakbari (https://sketchfab.com/3d-models/modern-luxury-villa-house-building-d8e6be2601474f7d8cb7d06f8566f01a), CC BY 4.0.
+* "Modern luxury villa house building with pool" by saeedakbari (https://sketchfab.com/3d-models/modern-luxury-villa-house-building-with-pool-6757208506d941da8c6ed1758c7b7c8a), CC BY 4.0.
+* "modern tower office apartment house home" by saeedakbari (https://sketchfab.com/3d-models/modern-tower-office-apartment-house-home-4480869188b64658aa8c69ed31a730df), CC BY 4.0.
+
+Changes: reduced in polygon count, rescaled, textures resized, some split into separate parts or joined.

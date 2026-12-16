@@ -71,7 +71,6 @@ namespace Game.EditorTools.World
             var kit = new BuildingKit();
             foreach (float x in new[] { -w * 0.36f, w * 0.36f })
                 ClothBanner(kit, new Vector3(x, 0f, -d * 0.5f - 4f), 0f, 4f, 0.9f, NextPrint(), pole: true);
-            kit.SolidMesh = true;
             Save(kit, "EntranceBanners", Vector3.zero);
         }
 

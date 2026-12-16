@@ -109,6 +109,14 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-16: speed, ready made models, minimap and big map (D-157 to D-160)
+* Rooms load near the player, trees and grass have more steps of detail, the frame guard lightens far trees first: 35 fps or more at all 10 measured spots on the Mac mini, at full resolution (PERF_LOG).
+* Streets, crossings and stairs levelled, loose things set on the ground, rescue from under the map, new check `audit-walk`.
+* About 40 ready made models (Poly Haven, Sketchfab CC BY) for park, playground, streets, resort, marina and six closed buildings; CREDITS.md.
+* Minimap and big map (M) with symbols, own marker, way along the roads and detail that loads while zooming in. `tools/unity.sh map` refreshes them without a world build.
+* Not verified: the island has not been rebuilt since the last fixes (the Owner says when). Waiting for it: two adverts per billboard, yacht piers, lifeguard tower on sand, no cars inside the family house, water in the resort pool, metro gaps and station names. `audit-access`, `audit-walk` and the light bake follow the rebuild.
+* Next: models for the things still made of plain shapes (ticket machine, bathroom, kitchen, shop and hospital furniture), then story M09 onward.
+
 ## 2026-12-12 (night): doors, grassland cities, snow mountain, Monument Park (D-152 to D-155)
 * Wake up room door: double walnut leaves with levers, hinges and a full frame; opens with one press of E; furniture moved out of the doorway. Tested by looking and pressing in the mansion scene and on the full island.
 * Open city ground is grass and land again with the Owner's chosen tall grass, wildflowers and worn earth; playgrounds stay bare soil. Own grass drawing (`GrassField`) and ground shader.

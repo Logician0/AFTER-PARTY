@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "villa_white_0",
+   "diff": "villa_white_0_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "villa_white_1",
+   "diff": "villa_white_1_diff.png",
+   "nor": "",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  26.922,
+  8.696,
+  30.69
+ ]
+}

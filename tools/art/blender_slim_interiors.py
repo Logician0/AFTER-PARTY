@@ -15,7 +15,7 @@ import numpy
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SRC = os.path.join(ROOT, "SourceArt", "Downloads", "polyhaven")
-OUT = os.path.join(ROOT, "Assets", "_Game", "Art", "World", "Interior")
+OUT = os.environ.get("SLIM_OUT") or os.path.join(ROOT, "Assets", "_Game", "Art", "World", "Interior")
 
 SMALL = 1500    # triangles for hand sized props
 MEDIUM = 4000
@@ -73,6 +73,41 @@ SKIP = {"metal_trash_can": "_rust", "fire_hydrant": "_aged", "exterior_aircon_un
 KEEP = {"vintage_radio_transceiver": {"vintage_radio_transceiver", "vintage_radio_transceiver_dial"}}  # the set without its loose cables
 
 
+# Outdoor pieces in place of box shapes (D-158): the id, its source, the parts of a modular set to join (prefixes, None = all)
+# and the triangle budget.
+PARTS = {
+    "park_bench": ("modular_street_seating", ["crossbar", "legs_single", "back_support_r", "arm_rest_01", "seat_back", "=seat"], 2400),
+    "park_seat": ("modular_street_seating", ["suspended_support_02", "seat_bench"], 900),
+    "bronze_whale_statue": ("bronze_whale_statue", None, 3800), "bronze_shark_statue": ("bronze_shark_statue", None, 4000),
+    "bronze_ray_statue": ("bronze_ray_statue", None, 1800), "gothic_statue": ("gothic_statue", None, 6000),
+    "concrete_cat_statue": ("concrete_cat_statue", None, 1500),
+    "cannon_01": ("cannon_01", ["cannon_01_barrel", "cannon_01_frame", "cannon_01_wheel", "cannon_01_pusherblock"], 5000),
+    "CoffeeCart_01": ("CoffeeCart_01", None, 7000), "korean_public_payphone_01": ("korean_public_payphone_01", None, 2500),
+    "planter_box_03": ("planter_box_03", None, 1200), "planter_pot_clay": ("planter_pot_clay", None, 600),
+    "street_lamp_02": ("street_lamp_02", None, 1800), "utility_box_02": ("utility_box_02", None, 1200),
+    "flood_light_stand": ("flood_lights", ["flood_lights_standing_double_a"], 3000),
+    "shutter_wide": ("rollershutter_window_01", ["=rollershutter_window_01"], 560), "shutter_wide_graffiti": ("rollershutter_window_01", ["rollershutter_window_01_graffiti"], 560),
+    "shutter_mid": ("rollershutter_window_02", ["=rollershutter_window_02 "], 560), "shutter_mid_graffiti": ("rollershutter_window_02", ["rollershutter_window_02_graffiti"], 560),
+    "shutter_slim_graffiti": ("rollershutter_window_03", ["rollershutter_window_03_graffiti"], 560),
+    "standing_chalkboard_01": ("standing_chalkboard_01", None, 600), "garden_hose_wall_mounted_01": ("garden_hose_wall_mounted_01", None, 1500),
+    "garden_sprinkler_01": ("garden_sprinkler_01", None, 1500), "wooden_barrel": ("wooden_barrels_01", ["wooden_barrels_01_barrel01"], 1200),
+    "wine_barrel_01": ("wine_barrel_01", None, 1500), "ocean_buoy": ("ocean_buoy", None, 2500), "lateral_sea_marker": ("lateral_sea_marker", None, 3000),
+    "life_jacket": ("life_jacket", None, 1500), "dutch_ship_medium": ("dutch_ship_medium", None, 22000), "large_iron_gate": ("large_iron_gate", None, 5000),
+    "security_camera_02": ("security_camera_02", None, 1500), "industrial_wall_lamp": ("industrial_wall_lamp", None, 800),
+    "concrete_road_barrier_02": ("concrete_road_barrier_02", None, 600), "wicker_basket_01": ("wicker_basket_01", None, 1800),
+    "football": ("football", ["football_inflated"], 600), "WetFloorSign_01": ("WetFloorSign_01", None, 228),
+    "electricity_pole": ("modular_electricity_poles", ["preset_03"], 3500),
+    "fire_escape_platform": ("modular_fire_escape", ["modular_fire_escape_platform_middle", "modular_fire_escape_platform_railing"], 1900),
+    "fire_escape_stairs": ("modular_fire_escape", ["modular_fire_escape_stairs"], 2600), "fire_escape_ladder": ("modular_fire_escape", ["modular_fire_escape_ladder_bottom"], 600),
+    "airduct_long": ("modular_airduct_rectangular_01", ["modular_airduct_rectangular_01_tripple"], 500), "airduct_bend": ("modular_airduct_rectangular_01", ["modular_airduct_rectangular_01_bend_02"], 600),
+    "airduct_fan": ("modular_airduct_circular_01", ["modular_airduct_rectangular_vent_fan"], 900),
+    "brick_window": ("modular_urban_apartments_facade", ["wall_window_centered_large_02", "window_centered_large_02"], 900),
+    "brick_window_pair": ("modular_urban_apartments_facade", ["wall_window_centered_double_02", "window_centered_double_02"], 1200),
+    "brick_wall": ("modular_urban_apartments_facade", ["=wall_standard_standard_01"], 100),
+    "factory_window": ("modular_factory_facade", ["wall_window_tall_large_03", "window_tall_large_03"], 1400),
+}
+
+
 def triangles(obj):
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 
@@ -123,11 +158,48 @@ def cutout(folder, out, diff):
     return name
 
 
-def slim(asset, budget):
+def part(objects, prefixes):
+    """The pieces of a modular set whose names start with one of the prefixes ("=x" is the whole name)."""
+    return [o for o in objects if any(o.name == p[1:] if p[0] == "=" else o.name.startswith(p) for p in prefixes)]
+
+
+def assemble_bench(meshes):
+    """The street seating lies taken apart in its file: the left leg, arm and back support move to the seat, copies go right."""
+    shift = {"legs_single": (0.17, 0, 0), "arm_rest_01": (0.17, 0, -0.1), "back_support_r": (0.1, -0.03, 0)}
+    middle = -1.16
+    for o in list(meshes):
+        if o.name not in shift:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        for v in o.data.vertices:
+            v.co.x += shift[o.name][0]
+            v.co.y += shift[o.name][1]
+            v.co.z += shift[o.name][2]
+        other = o.copy()
+        other.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(other)
+        for v in other.data.vertices:
+            v.co.x = 2 * middle - v.co.x
+        other.data.flip_normals()
+        meshes.append(other)
+
+
+def slim(asset, budget, name=None, parts=None):
+    """Slims one source into the model called name (its own name unless given)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     folder = os.path.join(SRC, asset)
     bpy.ops.import_scene.gltf(filepath=os.path.join(folder, f"{asset}_1k.gltf"))
-    meshes = keep(asset, [o for o in bpy.context.scene.objects if o.type == "MESH"])
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    meshes = part(meshes, parts) if parts else meshes if name else keep(asset, meshes)
+    if not meshes:
+        raise SystemExit(f"no parts of {asset} for {name}")
+    if name == "park_bench":
+        assemble_bench(meshes)
+    name = name or asset
     for o in bpy.context.scene.objects:
         if o.type == "MESH" and o not in meshes:
             bpy.data.objects.remove(o, do_unlink=True)
@@ -159,27 +231,27 @@ def slim(asset, budget):
     obj.location.y -= (min(v.y for v in world) + max(v.y for v in world)) / 2
     obj.location.z -= min(v.z for v in world)
     bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
-    obj.name = asset
+    obj.name = name
 
-    out = os.path.join(OUT, asset)
+    out = os.path.join(OUT, name)
     os.makedirs(out, exist_ok=True)
     slots = []
     for material in obj.data.materials:
         found = maps(material)
-        for name in found.values():
-            shutil.copyfile(os.path.join(folder, "textures", name), os.path.join(out, name))
+        for image in found.values():
+            shutil.copyfile(os.path.join(folder, "textures", image), os.path.join(out, image))
         glass = material.blend_method == "BLEND" or "glass" in material.name.lower()
         slots.append({"name": material.name, "diff": found.get("diff", ""), "nor": found.get("nor_gl", ""),
                       "alpha": "" if glass else cutout(folder, out, found.get("diff", "")), "glass": glass})
     d = obj.dimensions
-    with open(os.path.join(out, f"{asset}.json"), "w") as f:
+    with open(os.path.join(out, f"{name}.json"), "w") as f:
         json.dump({"materials": slots, "size": [round(d.x, 3), round(d.z, 3), round(d.y, 3)]}, f, indent=1)
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=os.path.join(out, f"{asset}.fbx"), use_selection=True, object_types={"MESH"},
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out, f"{name}.fbx"), use_selection=True, object_types={"MESH"},
                              apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
                              bake_space_transform=True, mesh_smooth_type="FACE", path_mode="STRIP", embed_textures=False)
-    print(f"[slim] {asset}: {before} -> {triangles(obj)} tris, {d.x:.2f} x {d.y:.2f} m, {d.z:.2f} m tall, "
+    print(f"[slim] {name}: {before} -> {triangles(obj)} tris, {d.x:.2f} x {d.y:.2f} m, {d.z:.2f} m tall, "
           f"materials {[s['name'] for s in slots]}")
 
 
@@ -188,3 +260,6 @@ ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []  # slim j
 for name, tris in BUDGET.items():
     if not ONLY or name in ONLY:
         slim(name, tris)
+for name, (source, parts, tris) in PARTS.items():
+    if not ONLY or name in ONLY:
+        slim(source, tris, name, parts)

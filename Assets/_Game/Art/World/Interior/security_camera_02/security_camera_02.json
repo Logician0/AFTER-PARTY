@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "security_camera_02",
+   "diff": "security_camera_02_diff_1k.jpg",
+   "nor": "security_camera_02_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "security_camera_02_glass",
+   "diff": "security_camera_02_diff_1k.jpg",
+   "nor": "security_camera_02_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.141,
+  0.207,
+  0.393
+ ]
+}

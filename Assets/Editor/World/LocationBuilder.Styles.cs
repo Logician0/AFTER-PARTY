@@ -175,7 +175,6 @@ namespace Game.EditorTools.World
                 }
                 case Arch.Tropical: // slatted sun screens between the windows, roof struts, hanging green
                 {
-                    Material green = M.Plain("M_B_Hedge", new Color(0.18f, 0.36f, 0.14f), 0.1f);
                     for (int f = porch ? 0 : 1; f < floors; f++)
                         for (int i = 0; i < bays; i++)
                         {
@@ -184,7 +183,7 @@ namespace Game.EditorTools.World
                             for (int s = 0; s < 3; s++) kit.Box(M.Wood, new Vector3(cx, y + window - 0.15f - s * 0.22f, front - 0.22f - s * 0.06f), new Vector3(width + 0.3f, 0.04f, 0.3f), bottom: true);
                             if (f == 0) continue;
                             kit.Box(M.Wood, new Vector3(cx, y - 0.32f, front - 0.22f), new Vector3(width, 0.28f, 0.4f), bottom: true);
-                            kit.Box(green, new Vector3(cx, y - 0.04f, front - 0.22f), new Vector3(width - 0.1f, 0.25f, 0.46f));
+                            kit.Prop("window_green", new Vector3(cx, y - 0.1f, front - 0.22f));
                         }
                     for (int i = 0; i <= bays; i++) kit.Box(M.Wood, new Vector3(Mathf.Clamp(-hw + i * bay, -hw + 0.1f, hw - 0.1f), fh, front - 0.1f), new Vector3(0.2f, Mathf.Max(0.1f, top - fh), 0.2f), bottom: true);
                     if (!k.Flat) break;
@@ -264,7 +263,6 @@ namespace Game.EditorTools.World
                 kit.Cylinder(M.Concrete, p + Vector3.down * 0.3f, 0.85f, 0.75f, 16);
                 kit.Cylinder(Soil, p + Vector3.up * 0.44f, 0.72f, 0.02f, 16);
             }
-            kit.SolidMesh = true;
             Save(kit, "TreePots", Vector3.zero);
             for (int i = 0; i < points.Length; i++) points[i] += Vector3.up * 0.4f;
             Palms(points);

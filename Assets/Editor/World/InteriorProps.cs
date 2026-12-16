@@ -24,7 +24,8 @@ namespace Game.EditorTools.World
         {
             public readonly float Height, Width; // fit to this height (or width along x) when > 0; native size otherwise
             public readonly bool Solid;
-            public Spec(float height = 0f, float width = 0f, bool solid = true) { Height = height; Width = width; Solid = solid; }
+            public readonly bool Shape; // bumps into the model itself (walk into a gazebo, under a bus stop) instead of a box round it
+            public Spec(float height = 0f, float width = 0f, bool solid = true, bool shape = false) { Height = height; Width = width; Solid = solid; Shape = shape; }
         }
 
         static readonly Dictionary<string, Spec> k_Specs = new Dictionary<string, Spec>
@@ -88,6 +89,21 @@ namespace Game.EditorTools.World
             ["tire_pump"] = new Spec(solid: false), ["security_light"] = new Spec(solid: false), ["lifebuoy"] = new Spec(solid: false),
             ["water_manhole_cover"] = new Spec(solid: false), ["trashbag"] = new Spec(solid: false), ["dining_table"] = new Spec(height: 0.78f),
             ["metal_trash_can"] = new Spec(height: 0.85f),
+            // Sketchfab models (CC BY, credited in CREDITS.md, D-158) one walks into, under or between.
+            ["play_tower"] = new Spec(shape: true), ["play_swings"] = new Spec(shape: true), ["play_arch"] = new Spec(shape: true), ["play_slide"] = new Spec(shape: true),
+            ["fountain_tiered"] = new Spec(shape: true), ["gazebo_round"] = new Spec(shape: true), ["gazebo_picnic"] = new Spec(shape: true), ["patio_set"] = new Spec(shape: true),
+            ["patio_parasol"] = new Spec(solid: false), ["street_stall"] = new Spec(shape: true), ["food_cart"] = new Spec(shape: true), ["bus_stop"] = new Spec(shape: true),
+            ["billboard_big"] = new Spec(shape: true), ["traffic_light"] = new Spec(shape: true), ["traffic_light_double"] = new Spec(shape: true), ["traffic_light_gantry"] = new Spec(shape: true),
+            ["shipping_container"] = new Spec(shape: true), ["lifeguard_tower"] = new Spec(shape: true), ["watch_tower"] = new Spec(shape: true), ["radio_tower"] = new Spec(shape: true),
+            ["yacht_large"] = new Spec(shape: true), ["yacht_small"] = new Spec(shape: true), ["rowing_boat"] = new Spec(shape: true),
+            ["house_atelier"] = new Spec(shape: true), ["house_gabled"] = new Spec(shape: true), ["house_brooklyn"] = new Spec(shape: true),
+            ["villa_white"] = new Spec(shape: true), ["villa_pool"] = new Spec(shape: true), ["tower_flats"] = new Spec(height: 30f, shape: true),
+            // Parks, streets and fronts (D-158): statues at monument size, plants one can brush through.
+            ["bronze_whale_statue"] = new Spec(height: 3.2f), ["bronze_shark_statue"] = new Spec(height: 1.9f), ["bronze_ray_statue"] = new Spec(height: 2.2f),
+            ["bed_orange"] = new Spec(solid: false), ["bed_pink"] = new Spec(solid: false), ["bed_green"] = new Spec(solid: false), ["window_green"] = new Spec(solid: false),
+            ["security_camera_02"] = new Spec(solid: false), ["industrial_wall_lamp"] = new Spec(solid: false), ["street_lamp_02"] = new Spec(solid: false),
+            ["garden_hose_wall_mounted_01"] = new Spec(solid: false), ["garden_sprinkler_01"] = new Spec(solid: false), ["life_jacket"] = new Spec(solid: false),
+            ["wicker_basket_01"] = new Spec(solid: false), ["football"] = new Spec(solid: false), ["airduct_fan"] = new Spec(solid: false),
             ["hatchet"] = new Spec(solid: false), ["wooden_axe_03"] = new Spec(solid: false), ["rusted_spade_01"] = new Spec(solid: false), ["wooden_lantern_01"] = new Spec(height: 0.36f, solid: false),
         };
 
@@ -145,7 +161,8 @@ namespace Game.EditorTools.World
             renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
             Vector3 size = native * scale;
             s_Sizes[id] = size;
-            if (spec.Solid)
+            if (spec.Solid && spec.Shape) model.AddComponent<MeshCollider>().sharedMesh = mesh;
+            else if (spec.Solid)
             {
                 var box = root.AddComponent<BoxCollider>();
                 box.center = new Vector3(0f, size.y * 0.5f, 0f);
@@ -195,12 +212,26 @@ namespace Game.EditorTools.World
                 material.SetTexture("_BumpMap", NatureAssets.Texture($"{folder}/{slot.nor}", true, false, 512));
                 material.EnableKeyword("_NORMALMAP");
             }
+            else
+            {
+                material.SetTexture("_BumpMap", null);
+                material.DisableKeyword("_NORMALMAP");
+            }
             bool artGlass = slot.glass && slot.name.Contains("picture_frame"); // must not hide the painting
             material.SetColor("_BaseColor", artGlass ? new Color(1f, 1f, 1f, 0.05f) : slot.glass ? new Color(0.8f, 0.85f, 0.88f, 0.3f) : Color.white);
             material.SetFloat("_Smoothness", artGlass ? 0.6f : slot.glass ? 0.95f : 0.25f);
             material.SetFloat("_AlphaClip", cutout ? 1f : 0f);
             material.SetFloat("_Cutoff", 0.45f);
             material.SetFloat("_Cull", cutout ? (float)CullMode.Off : (float)CullMode.Back);
+            // A material may have been glass or cut out before its model was converted again: start from a solid one.
+            material.SetFloat("_Surface", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.One);
+            material.SetFloat("_DstBlend", (float)BlendMode.Zero);
+            material.SetFloat("_ZWrite", 1f);
+            material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.SetOverrideTag("RenderType", "Opaque");
+            material.renderQueue = -1;
             if (cutout)
             {
                 material.EnableKeyword("_ALPHATEST_ON");

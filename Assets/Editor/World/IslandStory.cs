@@ -131,7 +131,7 @@ namespace Game.EditorTools.World
             float cx = (x0 + x1) * 0.5f;
             Material wall = M.Plain("M_B_VipWall", new Color(0.16f, 0.07f, 0.1f), 0.35f), gold = M.Plain("M_B_VipGold", new Color(0.83f, 0.66f, 0.3f), 0.75f, 0.8f);
             Material velvet = M.Plain("M_B_VipVelvet", new Color(0.42f, 0.04f, 0.12f), 0.1f);
-            var kit = new BuildingKit { SolidMesh = true };
+            var kit = new BuildingKit();
             kit.Box(wall, new Vector3((x0 + cx - doorWidth * 0.5f) * 0.5f, 0f, z0), new Vector3(cx - doorWidth * 0.5f - x0, h, t));
             kit.Box(wall, new Vector3((x1 + cx + doorWidth * 0.5f) * 0.5f, 0f, z0), new Vector3(x1 - cx - doorWidth * 0.5f, h, t));
             kit.Box(wall, new Vector3(cx, 2.2f, z0), new Vector3(doorWidth, h - 2.2f, t), bottom: true);

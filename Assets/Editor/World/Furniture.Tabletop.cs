@@ -46,7 +46,7 @@ namespace Game.EditorTools.World
                     if (!clear) continue;
                     taken.Add(new Vector3(x, z, radius));
                     k.Push(centre + new Vector3(x, 0.001f, z), (float)rng.NextDouble() * 360f);
-                    Draw(k, item, rng);
+                    k.Soft(() => Draw(k, item, rng));
                     k.Pop();
                     break;
                 }
@@ -96,7 +96,7 @@ namespace Game.EditorTools.World
             k.PushTurned(at + Vector3.up * size.x * 0.5f, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f, 0f, 0f));
             k.ProductCylinder(SignArt.Product(0, design), new Vector3(0f, -size.y * 0.5f, 0f), size.x * 0.5f, size.y, -1f, 10);
             k.PushTurned(new Vector3(0f, -size.y * 0.5f, 0f), Quaternion.Euler(180f, 0f, 0f)); // the base, seen when it lies down
-            k.Cylinder(M.Steel, Vector3.zero, size.x * 0.47f, 0.002f, 10);
+            k.Soft(() => k.Cylinder(M.Steel, Vector3.zero, size.x * 0.47f, 0.002f, 10));
             k.Pop();
             k.Pop();
         }

@@ -103,10 +103,11 @@ namespace Game.EditorTools.Pipeline
             foreach (MeshCollider building in locations.GetComponentsInChildren<MeshCollider>())
             {
                 if (building.name == "Glass") continue; // window panes: see-through, not part of the bake
-                var renderer = building.GetComponent<MeshRenderer>();
+                if (!building.TryGetComponent(out MeshRenderer renderer)) continue;
                 GameObjectUtility.SetStaticEditorFlags(building.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
                 renderer.receiveGI = ReceiveGI.LightProbes;
                 renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+                if (building.transform.parent.GetComponent("BuildingInterior") != null) continue; // a storey bounces light; its building has the probes
 
                 Bounds local = building.sharedMesh.bounds;
                 var volume = new GameObject(building.name + " Probes").AddComponent<ProbeVolume>();

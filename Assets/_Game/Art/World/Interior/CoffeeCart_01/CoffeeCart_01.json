@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "CoffeeCart_01_cart",
+   "diff": "CoffeeCart_01_cart_diff_1k.jpg",
+   "nor": "CoffeeCart_01_cart_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "CoffeeCart_01_props",
+   "diff": "CoffeeCart_01_props_diff_1k.jpg",
+   "nor": "CoffeeCart_01_props_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "CoffeeCart_01_mugs",
+   "diff": "",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  2.167,
+  1.718,
+  1.073
+ ]
+}

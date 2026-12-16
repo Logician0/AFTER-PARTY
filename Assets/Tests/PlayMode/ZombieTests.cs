@@ -59,6 +59,34 @@ namespace Game.Tests
             return brain;
         }
 
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator CrowdTimingVariesWithoutChangingGlobalPlayback()
+        {
+            var definition = UnityEditor.AssetDatabase.LoadAssetAtPath<Game.Characters.CharacterDefinition>(
+                "Assets/_Game/Data/Characters/Humans/CHR_zombie_business_m.asset");
+            Assert.IsNotNull(definition);
+            Animator AddBody(float x)
+            {
+                ZombieBrain zombie = SpawnZombie(new Vector3(x, 0f, -4f));
+                var visual = zombie.gameObject.AddComponent<Game.Characters.CharacterVisual>();
+                visual.Apply(definition);
+                return visual.Animator;
+            }
+
+            Animator first = AddBody(-2f);
+            Animator second = AddBody(2f);
+            yield return null;
+            foreach (Animator animator in new[] { first, second })
+            {
+                Assert.That(animator.GetFloat("GaitRate"), Is.InRange(0.96f, 1.04f));
+                Assert.That(animator.GetFloat("GaitPhase"), Is.InRange(0f, 1f));
+                Assert.AreEqual(1f, animator.speed);
+            }
+            Assert.AreNotEqual(first.GetFloat("GaitPhase"), second.GetFloat("GaitPhase"));
+        }
+#endif
+
         [UnityTest]
         public IEnumerator ChasesAndHurtsThePlayer()
         {

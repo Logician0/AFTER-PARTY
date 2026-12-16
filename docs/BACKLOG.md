@@ -26,8 +26,6 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-020 | `WorldStreamer` | Addressables based tile loading, vehicle prefetch, floating origin (D-121). | 2 |
 | B-021 | World locations | Interiors (D-128): doors stand open (no opening or closing yet); shop goods and hospital beds are still kit boxes; no light sources inside (warehouses read dark). Loot spawn points on the furniture, NavMesh inside for zombies, roof access, street props (cars, signs, lamps, fences); beach club and ocean research platform not placed yet; Crown Mansion still the slice builder's box house. | 30 |
 | B-021 | World | NavMesh per tile and the zombie Spawn Director outdoors; swimming. | 10 |
-| B-022 | World | Minimap and full map from the island colour map, fog of war (Bible 7.8). | 16 |
-| B-022 | 2026-12-11 | Overnight request, in progress: animal zombies, wrecked vehicles and helicopters, new locations, FPP control polish. |
 | B-023 | 2026-12-11 | Island zombies steer straight at the player (no NavMesh outside the mansion pad); bake NavMesh per streamed tile so they path around buildings. Pooled ragdolls instead of the death clip (Phase 10). |
 | B-024 | 2026-12-11 | The D-131 antique and trophy models (Interior/: heads, chandeliers, gothic and Chinese furniture, clocks, bust) are no longer placed; use a few in the Party Hall or foyer, or delete them if the Owner prefers the modern look throughout. |
 | B-025 | 2026-12-11 | Character LODs: the MakeHuman people are 27k to 39k triangles each; add a decimated LOD1 and LOD2 (Blender decimate in blender_humans.py) before crowds of 18 are on screen at once. |
@@ -50,11 +48,10 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-042 | 2026-12-11 | Map has no route line or objective pin yet; fog of war and signage on roads pending. Weather has no thunder audio or wet surfaces. |
 | B-043 | 2026-12-11 | District boxes give Forest Reserve 2.96 km² and Beach Resort 0.26 km² against spec 1.40 and 0.70; rebalance the boxes (DistrictMap) toward section 5 targets. |
 | B-044 | 2026-12-12 | City buildings are procedural prefabs (36 variants) with real-time light only; replace with modelled CC0 or CC-BY buildings and give them baked light probes when the bake budget allows. Metro has no signage text, escalators or platform edge detail; the station hall ceiling renders dark and the entrance canopy is crude. |
-| B-045 | 2026-12-12 | City interiors are all instanced in the Island scene (thousands of furnished rooms and switchable lights); stream or cull interiors by distance and measure frame time and memory on hardware. Shop trades are four; signs use a stroke font (upper case only). |
+| B-045 | 2026-12-12 | Signs use a stroke font (upper case only). Interiors load near the player since D-157. |
 | B-046 | 2026-12-12 | Survivors at the hotel and Marcus use placeholder bodies, and infected ignore Marcus; needs final character models and companion combat. |
 | B-048 | 2026-12-12 | Cans and other table items are part of the furniture mesh: they cannot be picked up or knocked over yet. |
 | B-049 | 2026-12-12 | Generated building meshes take 3.7 GB (Island Plaza 727 MB, 6.6 million vertices): furniture is merged into one mesh per building and saved as text. For memory and download size, share furniture as instanced prefabs and save meshes as binary, with no visible change (Owner: never reduce map quality, D-151). |
 | B-050 | 2026-12-12 | On some shophouses the canopy hides the lower half of the name board when seen from close by. |
 | B-051 | 2026-12-12 | The game has no sound yet: wind and footsteps in snow, stove fire, waterfall, doors and zombies need audio. |
-| B-052 | 2026-12-12 | Buildings are the largest cost of a frame: 30 to 150 ms in city views on the development Mac (editor, 1600 x 900), against 7 to 35 ms for all grass. Needs far versions of buildings and interiors that are only drawn when near (see also B-045, B-049). |
 | B-053 | 2026-12-15 | The island light bake needs more memory than the 16 GB development Mac has and swaps to the internal disk: keep about 20 GB free there (it used about 15 GB), or bake the island in smaller parts. |

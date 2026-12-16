@@ -1,0 +1,16 @@
+{
+ "materials": [
+  {
+   "name": "buoy",
+   "diff": "ocean_buoy_diff_1k.jpg",
+   "nor": "ocean_buoy_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.065,
+  2.657,
+  0.949
+ ]
+}

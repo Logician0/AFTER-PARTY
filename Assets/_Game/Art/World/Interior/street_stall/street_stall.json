@@ -1,0 +1,37 @@
+{
+ "materials": [
+  {
+   "name": "street_stall_0",
+   "diff": "street_stall_0_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "street_stall_1",
+   "diff": "street_stall_1_diff.png",
+   "nor": "",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "street_stall_2",
+   "diff": "street_stall_2_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "street_stall_3",
+   "diff": "street_stall_3_diff.png",
+   "nor": "",
+   "alpha": "street_stall_3_diff.png",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.893,
+  2.35,
+  2.96
+ ]
+}

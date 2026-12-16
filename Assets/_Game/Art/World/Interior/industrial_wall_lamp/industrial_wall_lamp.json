@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "industrial_wall_lamp",
+   "diff": "industrial_wall_lamp_diff_1k.jpg",
+   "nor": "industrial_wall_lamp_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "industrial_wall_lamp_glass",
+   "diff": "industrial_wall_lamp_glass_diff_1k.jpg",
+   "nor": "industrial_wall_lamp_glass_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.273,
+  0.432,
+  0.14
+ ]
+}

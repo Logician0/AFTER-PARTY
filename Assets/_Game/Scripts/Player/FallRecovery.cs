@@ -4,7 +4,7 @@ namespace Game.Player
 {
     /// <summary>
     /// Safety net: remembers the last grounded position and puts the player back there if they fall below the
-    /// world (a tile not loaded yet, the deep sea off the island edge). Swimming comes later (BACKLOG).
+    /// world (a tile not loaded yet, the deep sea off the island edge, a gap in the ground: D-157). Swimming comes later (BACKLOG).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FallRecovery : MonoBehaviour
@@ -24,9 +24,24 @@ namespace Game.Player
             m_LastSafe = transform.position;
         }
 
+        /// <summary>Under the land with nothing below: a fall that can only end at the bottom of the world.</summary>
+        bool FallingOut()
+        {
+            Vector3 p = transform.position;
+            if (m_Controller.isGrounded || m_Controller.velocity.y > -4f) return false;
+            foreach (Terrain terrain in Terrain.activeTerrains)
+            {
+                Vector3 o = terrain.transform.position, size = terrain.terrainData.size;
+                if (p.x < o.x || p.z < o.z || p.x > o.x + size.x || p.z > o.z + size.z) continue;
+                if (terrain.SampleHeight(p) + o.y - p.y < 1.5f) return false;
+                return !Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, 120f, ~0, QueryTriggerInteraction.Ignore);
+            }
+            return false;
+        }
+
         void Update()
         {
-            if (transform.position.y < m_KillHeight)
+            if (transform.position.y < m_KillHeight || FallingOut())
             {
                 m_Controller.enabled = false;
                 transform.position = m_LastSafe + Vector3.up * 0.5f;

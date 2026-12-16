@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "standing_chalkboard_01_frame",
+   "diff": "standing_chalkboard_01_frame_diff_1k.jpg",
+   "nor": "standing_chalkboard_01_frame_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "standing_chalkboard_01_board",
+   "diff": "standing_chalkboard_01_board_diff_1k.jpg",
+   "nor": "standing_chalkboard_01_board_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.92,
+  1.509,
+  0.759
+ ]
+}

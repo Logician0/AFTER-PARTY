@@ -44,7 +44,7 @@ namespace Game.EditorTools.World
         static readonly string[] k_All =
         {
             "wreck_suv_crashed", "wreck_sedan_abandoned", "wreck_pickup_rusty", "wreck_sedan_burnt", "wreck_wagon_burnt",
-            "wreck_police_burnt", "wreck_police_burnt2", "wreck_sedan_gutted", "ambulance", "golf_cart", "heli_crashed",
+            "wreck_police_burnt", "wreck_police_burnt2", "wreck_sedan_gutted", "ambulance", "heli_crashed",
             "bus_destroyed", "jeep_offroad",
         };
 
@@ -53,6 +53,7 @@ namespace Game.EditorTools.World
         {
             var result = new Dictionary<string, GameObject>();
             foreach (string id in k_All) result[id] = BuildPrefab(id);
+            result["golf_cart"] = InteriorProps.Prefab("golf_cart"); // the same cart as on the course (D-158)
             AssetDatabase.SaveAssets();
             return result;
         }

@@ -29,7 +29,7 @@ namespace Game.EditorTools.World
         {
             var timer = System.Diagnostics.Stopwatch.StartNew();
             var plan = new WorldPlan(WorldBuilder.k_Seed, WorldBuilder.k_HeightSamplesPerTile);
-            Texture2D texture = Render(plan, 5, false, out float maxHeight);
+            Texture2D texture = Render(plan, 5, out float maxHeight);
             Directory.CreateDirectory(Path.GetDirectoryName(k_Path)!);
             File.WriteAllBytes(k_Path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
@@ -53,16 +53,8 @@ namespace Game.EditorTools.World
             for (int i = 0; i < w; i++) writer.Write(plan.Map.Sample(box.xMin + i * step, box.yMin + j * step));
         }
 
-        /// <summary>District tint colours for the in game map.</summary>
-        static readonly Color[] k_DistrictColors =
-        {
-            new Color(0.9f, 0.25f, 0.25f), new Color(0.95f, 0.7f, 0.85f), new Color(0.75f, 0.35f, 0.95f), new Color(0.45f, 0.9f, 0.35f),
-            new Color(0.3f, 0.75f, 1f), new Color(0.85f, 0.65f, 0.3f), new Color(0.1f, 0.5f, 0.2f), new Color(1f, 0.9f, 0.5f),
-            new Color(0.6f, 0.6f, 0.65f), new Color(0.95f, 0.95f, 0.95f),
-        };
-
-        /// <summary>Top down colour map of the island; districts tints the land by district (in game map).</summary>
-        public static Texture2D Render(WorldPlan plan, int scale, bool districts, out float maxHeight)
+        /// <summary>Top down colour map of the island with 500 m tile lines and the locations.</summary>
+        public static Texture2D Render(WorldPlan plan, int scale, out float maxHeight)
         {
             int w = (int)(WorldGrid.k_SizeX / scale), h = (int)(WorldGrid.k_SizeZ / scale);
             var texture = new Texture2D(w, h, TextureFormat.RGB24, false);
@@ -80,8 +72,7 @@ namespace Game.EditorTools.World
                 c = Color.Lerp(c, new Color(0.15f, 0.35f, 0.65f), plan.WetMask.Sample(x, z));
                 c = Color.Lerp(c, new Color(0.45f, 0.33f, 0.20f), plan.RoadMask.Sample(x, z));
                 c = Color.Lerp(c, new Color(0.75f, 0.2f, 0.15f), plan.TrailMask.Sample(x, z) * 0.7f);
-                if (districts && height >= 0f) c = Color.Lerp(c, k_DistrictColors[(int)plan.DistrictAt(x, z)], 0.28f);
-                else if (!districts && (i % 100 == 0 || j % 100 == 0)) c = Color.Lerp(c, Color.black, 0.35f); // 500 m tile lines
+                if (i % 100 == 0 || j % 100 == 0) c = Color.Lerp(c, Color.black, 0.35f); // 500 m tile lines
                 pixels[j * w + i] = c;
             }
             void Dot(Vector3 p, Color color)
@@ -93,8 +84,7 @@ namespace Game.EditorTools.World
                     if (i >= 0 && j >= 0 && i < w && j < h && di * di + dj * dj <= 16) pixels[j * w + i] = color;
                 }
             }
-            if (!districts)
-                foreach (Location l in plan.Locations) Dot(l.Position, l.Name == WorldPlan.k_Mansion ? Color.red : new Color(1f, 0.85f, 0.1f));
+            foreach (Location l in plan.Locations) Dot(l.Position, l.Name == WorldPlan.k_Mansion ? Color.red : new Color(1f, 0.85f, 0.1f));
             texture.SetPixels(pixels);
             texture.Apply();
             return texture;

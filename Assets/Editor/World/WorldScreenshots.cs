@@ -182,7 +182,7 @@ namespace Game.EditorTools.World
                 Transform t = building.transform;
                 Bounds room = b;
                 bool any = false;
-                Transform props = t.Find("Props");
+                Transform props = t.Find($"Inside {storey}/Props");
                 if (props != null)
                     foreach (Transform prop in props)
                     {

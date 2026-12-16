@@ -15,7 +15,6 @@ namespace Game.EditorTools.World
     /// </summary>
     public static class IslandSystems
     {
-        public const string k_MapPath = "Assets/_Game/Data/World/IslandMap.png";
         const string k_RainMaterial = "Assets/_Game/Data/World/M_Rain.mat";
 
         /// <summary>Quarantine line: open sea beyond this world rect is off limits.</summary>
@@ -42,26 +41,7 @@ namespace Game.EditorTools.World
             root.AddComponent<ColdClimate>().Configure(player, weather, Snowfall(root.transform), Breath(root.transform),
                 NatureAssets.Texture("Assets/_Game/Art/World/Snow/T_FrostEdge.png", false, true, 2048));
 
-            var pins = new List<MapPin>();
-            foreach (Location l in plan.Locations) pins.Add(new MapPin { Label = l.Name, World = new Vector2(l.Position.x, l.Position.z) });
-            root.AddComponent<IslandMapScreen>().Configure(MapTexture(plan), new Vector2(WorldGrid.k_SizeX, WorldGrid.k_SizeZ), player, pins);
-        }
-
-        static Texture2D MapTexture(WorldPlan plan)
-        {
-            Texture2D texture = IslandPreview.Render(plan, 5, true, out _);
-            Directory.CreateDirectory(Path.GetDirectoryName(k_MapPath)!);
-            File.WriteAllBytes(k_MapPath, texture.EncodeToPNG());
-            Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(k_MapPath);
-            if (AssetImporter.GetAtPath(k_MapPath) is TextureImporter importer)
-            {
-                importer.mipmapEnabled = false;
-                importer.npotScale = TextureImporterNPOTScale.None;
-                importer.wrapMode = TextureWrapMode.Clamp;
-                importer.SaveAndReimport();
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(k_MapPath);
+            MapBuilder.Attach(root, MapBuilder.Build(plan), player);
         }
 
         /// <summary>Snowflakes drifting down in a 36 m box round the camera; they end on whatever they touch, so none fall indoors.</summary>

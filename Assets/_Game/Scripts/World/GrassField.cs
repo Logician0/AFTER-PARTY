@@ -15,7 +15,7 @@ namespace Game.World
     [ExecuteAlways, RequireComponent(typeof(Terrain))]
     public sealed class GrassField : MonoBehaviour
     {
-        /// <summary>One way grass grows: near, middle and far mesh, its material and the size range of a patch.</summary>
+        /// <summary>One way grass grows: a mesh for each of k_From, its material and the size range of a patch.</summary>
         [System.Serializable]
         public sealed class Kind
         {
@@ -26,8 +26,13 @@ namespace Game.World
 
         /// <summary>Blades are gone at this distance in metres (the material's _FadeEnd).</summary>
         public const float k_Distance = 90f;
-        /// <summary>From these distances the middle and the far mesh take over (NatureAssets.BladePatch keeps blades to match).</summary>
-        public const float k_Middle = 16f, k_Far = 32f;
+        /// <summary>
+        /// From these distances the meshes take over. Each holds only the blades Game/Grass still shows there (Kept), so going
+        /// from one to the next changes nothing in the picture; many steps mean few blades are worked out for nothing (D-158).
+        /// </summary>
+        public static readonly float[] k_From = { 0f, 10f, 13f, 16f, 22f, 32f, 48f, 66f };
+        /// <summary>Squares closer than this are drawn in quarters, so that full detail ends close to where it has to.</summary>
+        const float k_Quarters = 24f;
         const int k_ChunkCells = 16;
         const int k_ChunksPerFrame = 4; // while walking; the first view fills at once
 
@@ -39,14 +44,16 @@ namespace Game.World
         {
             public Vector4 PlaceYaw;  // world position, turn in radians
             public Vector4 ScaleLean; // size, ground normal x and z, random
+            public Vector4 Tone;      // lighter or darker ground, drier ground (0..1, soft patches over the land)
         }
 
         sealed class Chunk
         {
             public GraphicsBuffer Buffer;
             public Bounds Bounds;
-            public int[] First, Count;
-            public MaterialPropertyBlock[] Properties;
+            public Bounds[] Quarter;
+            public int[] Count;                        // per kind and quarter
+            public MaterialPropertyBlock[] Properties; // the same; a kind's quarters lie one after the other
         }
 
         static readonly int s_Patches = Shader.PropertyToID("_Patches"), s_First = Shader.PropertyToID("_First"),
@@ -62,6 +69,18 @@ namespace Game.World
         Vector3 m_Origin, m_Size;
         int m_BuildFrame;
         int m_BuiltThisFrame;
+
+        /// <summary>Share of the blades the shader still shows at a distance (Game/Grass, "keep"), with a little to spare.</summary>
+        public static float Kept(float distance) => distance <= 9f ? 1f : Mathf.Min(1f, Mathf.Pow(9f / distance, 1.25f) + 0.02f);
+
+        static int Lod(float near)
+        {
+            int lod = k_From.Length - 1;
+            while (near < k_From[lod]) lod--;
+            return lod;
+        }
+
+        static float Gap(float at, float low, float size) => Mathf.Max(0f, Mathf.Max(low - at, at - low - size));
 
         /// <summary>Number of squares with blades ready to draw (tests and profiling).</summary>
         public int ChunkCount => m_Chunks.Count;
@@ -138,8 +157,8 @@ namespace Game.World
             for (int cz = z0; cz <= z1; cz++)
             for (int cx = x0; cx <= x1; cx++)
             {
-                float dx = Mathf.Max(0f, Mathf.Max(m_Origin.x + cx * metres - eye.x, eye.x - m_Origin.x - (cx + 1) * metres));
-                float dz = Mathf.Max(0f, Mathf.Max(m_Origin.z + cz * metres - eye.z, eye.z - m_Origin.z - (cz + 1) * metres));
+                float x = m_Origin.x + cx * metres, z = m_Origin.z + cz * metres;
+                float dx = Gap(eye.x, x, metres), dz = Gap(eye.z, z, metres);
                 float flat = dx * dx + dz * dz;
                 if (flat > k_Distance * k_Distance) continue;
                 int key = cz * chunks + cx;
@@ -153,19 +172,37 @@ namespace Game.World
                 float dy = Mathf.Max(0f, Mathf.Max(chunk.Bounds.min.y - eye.y, eye.y - chunk.Bounds.max.y));
                 float near = Mathf.Sqrt(flat + dy * dy);
                 if (near > k_Distance) continue;
-                int lod = near < k_Middle ? 0 : near < k_Far ? 1 : 2;
-                for (int k = 0; k < m_Kinds.Length; k++)
+                if (near >= k_Quarters)
                 {
-                    if (chunk.Count[k] == 0) continue;
-                    var render = new RenderParams(m_Kinds[k].Material)
+                    int lod = Lod(near);
+                    for (int k = 0; k < m_Kinds.Length; k++)
                     {
-                        camera = camera, worldBounds = chunk.Bounds, matProps = chunk.Properties[k], layer = gameObject.layer,
-                        shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off,
-                    };
-                    Graphics.RenderMeshPrimitives(render, m_Kinds[k].Lods[lod], 0, chunk.Count[k]);
+                        int all = 0;
+                        for (int q = 0; q < 4; q++) all += chunk.Count[k * 4 + q];
+                        DrawPatches(camera, k, lod, chunk.Properties[k * 4], all, chunk.Bounds);
+                    }
+                    continue;
+                }
+                float half = metres * 0.5f;
+                for (int q = 0; q < 4; q++)
+                {
+                    float qx = Gap(eye.x, x + (q & 1) * half, half), qz = Gap(eye.z, z + (q >> 1) * half, half);
+                    int lod = Lod(Mathf.Sqrt(qx * qx + qz * qz + dy * dy));
+                    for (int k = 0; k < m_Kinds.Length; k++) DrawPatches(camera, k, lod, chunk.Properties[k * 4 + q], chunk.Count[k * 4 + q], chunk.Quarter[q]);
                 }
             }
             Forget(eye, chunks, metres);
+        }
+
+        void DrawPatches(Camera camera, int kind, int lod, MaterialPropertyBlock properties, int count, Bounds bounds)
+        {
+            if (count == 0) return;
+            var render = new RenderParams(m_Kinds[kind].Material)
+            {
+                camera = camera, worldBounds = bounds, matProps = properties, layer = gameObject.layer,
+                shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off,
+            };
+            Graphics.RenderMeshPrimitives(render, m_Kinds[kind].Lods[lod], 0, count);
         }
 
         /// <summary>Frees squares well behind the camera.</summary>
@@ -187,16 +224,19 @@ namespace Game.World
 
         Chunk Build(int cx, int cz, float metres)
         {
-            var chunk = new Chunk { First = new int[m_Kinds.Length], Count = new int[m_Kinds.Length], Properties = new MaterialPropertyBlock[m_Kinds.Length] };
+            int parts = m_Kinds.Length * 4, half = k_ChunkCells / 2;
+            var chunk = new Chunk { Count = new int[parts], Properties = new MaterialPropertyBlock[parts], Quarter = new Bounds[4] };
+            var first = new int[parts];
             m_Patches.Clear();
             float cell = metres / k_ChunkCells, low = float.MaxValue, high = float.MinValue;
-            for (int k = 0; k < m_Kinds.Length; k++)
+            for (int part = 0; part < parts; part++)
             {
-                chunk.First[k] = m_Patches.Count;
+                int k = part / 4, i0 = cx * k_ChunkCells + (part & 1) * half, j0 = cz * k_ChunkCells + (part >> 1 & 1) * half;
+                first[part] = m_Patches.Count;
                 int layer = k * m_Resolution * m_Resolution;
                 Vector2 scale = m_Kinds[k].Scale;
-                for (int j = cz * k_ChunkCells; j < (cz + 1) * k_ChunkCells; j++)
-                for (int i = cx * k_ChunkCells; i < (cx + 1) * k_ChunkCells; i++)
+                for (int j = j0; j < j0 + half; j++)
+                for (int i = i0; i < i0 + half; i++)
                 {
                     int count = m_Cells[layer + j * m_Resolution + i];
                     for (int n = 0; n < count; n++)
@@ -211,23 +251,26 @@ namespace Game.World
                         {
                             PlaceYaw = new Vector4(wx, y, wz, Part(ref h) * Mathf.PI * 2f),
                             ScaleLean = new Vector4(Mathf.Lerp(scale.x, scale.y, grown), nx, nz, Part(ref h)),
+                            Tone = new Vector4(Noise(wx * 0.06f, wz * 0.06f), Noise(wx * 0.013f + 17.3f, wz * 0.013f + 17.3f)),
                         });
                         low = Mathf.Min(low, y);
                         high = Mathf.Max(high, y);
                     }
                 }
-                chunk.Count[k] = m_Patches.Count - chunk.First[k];
+                chunk.Count[part] = m_Patches.Count - first[part];
             }
             if (m_Patches.Count == 0) return chunk;
-            chunk.Buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m_Patches.Count, 32);
+            chunk.Buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m_Patches.Count, 48);
             chunk.Buffer.SetData(m_Patches);
             var centre = new Vector3(m_Origin.x + (cx + 0.5f) * metres, (low + high) * 0.5f + 0.5f, m_Origin.z + (cz + 0.5f) * metres);
             chunk.Bounds = new Bounds(centre, new Vector3(metres + 2f, high - low + 1.6f, metres + 2f));
-            for (int k = 0; k < m_Kinds.Length; k++)
+            for (int q = 0; q < 4; q++)
+                chunk.Quarter[q] = new Bounds(centre + new Vector3(((q & 1) - 0.5f) * metres * 0.5f, 0f, ((q >> 1) - 0.5f) * metres * 0.5f), new Vector3(metres * 0.5f + 2f, high - low + 1.6f, metres * 0.5f + 2f));
+            for (int part = 0; part < parts; part++)
             {
-                chunk.Properties[k] = new MaterialPropertyBlock();
-                chunk.Properties[k].SetBuffer(s_Patches, chunk.Buffer);
-                chunk.Properties[k].SetInteger(s_First, chunk.First[k]);
+                chunk.Properties[part] = new MaterialPropertyBlock();
+                chunk.Properties[part].SetBuffer(s_Patches, chunk.Buffer);
+                chunk.Properties[part].SetInteger(s_First, first[part]);
             }
             return chunk;
         }
@@ -247,6 +290,18 @@ namespace Game.World
             nz = -ez * up;
             return m_Origin.y + Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fz) * m_Size.y;
         }
+
+        /// <summary>Soft noise 0..1 over the land, one value per metre of its scale.</summary>
+        static float Noise(float x, float z)
+        {
+            int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(z);
+            float u = x - i, v = z - j;
+            u = u * u * (3f - 2f * u);
+            v = v * v * (3f - 2f * v);
+            return Mathf.Lerp(Mathf.Lerp(Corner(i, j), Corner(i + 1, j), u), Mathf.Lerp(Corner(i, j + 1), Corner(i + 1, j + 1), u), v);
+        }
+
+        static float Corner(int i, int j) => (Hash((uint)i, (uint)j, 911u) >> 8) / 16777216f;
 
         static uint Hash(uint x, uint z, uint n)
         {

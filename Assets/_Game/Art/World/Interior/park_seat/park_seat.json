@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "modular_street_seating_supports",
+   "diff": "modular_street_seating_supports_diff_1k.jpg",
+   "nor": "modular_street_seating_supports_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "modular_street_seating_timber",
+   "diff": "modular_street_seating_timber_diff_1k.jpg",
+   "nor": "modular_street_seating_timber_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.84,
+  0.325,
+  0.6
+ ]
+}

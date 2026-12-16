@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "gas_pump_0",
+   "diff": "gas_pump_0_diff.png",
+   "nor": "gas_pump_0_nor.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "gas_pump_1",
+   "diff": "gas_pump_1_diff.jpg",
+   "nor": "gas_pump_1_nor.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.731,
+  2.0,
+  0.509
+ ]
+}

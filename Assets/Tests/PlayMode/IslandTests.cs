@@ -9,6 +9,8 @@ using Game.Vehicles;
 using Game.World;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -162,10 +164,119 @@ namespace Game.Tests
             Assert.IsTrue(weather.GetComponentInChildren<ParticleSystem>().isPlaying, "rain falls");
             var map = Object.FindAnyObjectByType<IslandMapScreen>();
             Assert.IsNotNull(map);
+            var mini = Object.FindAnyObjectByType<MiniMap>();
+            for (int i = 0; i < 60 && Services.TryGet(out Game.Cutscenes.CutscenePlayer opening) && opening.IsBlocking; i++)
+            {
+                opening.Skip(); // one scene may follow another
+                yield return null;
+            }
+            yield return null;
+            Assert.IsTrue(mini.IsShown, "the minimap is on the screen");
             map.Toggle();
             Assert.IsTrue(map.IsOpen);
+            Assert.AreEqual(0f, Time.timeScale, "the game stands still behind the map");
+            yield return null;
+            Assert.IsFalse(mini.IsShown);
             map.Toggle();
             Assert.IsFalse(map.IsOpen);
+            Assert.AreEqual(1f, Time.timeScale);
+
+            var navigator = Services.Get<MapNavigator>();
+            navigator.SetMarker(new Vector2(2900f, 1300f));
+            for (float until = Time.realtimeSinceStartup + 10f; navigator.Route.Count == 0 && Time.realtimeSinceStartup < until;) yield return null;
+            Assert.Greater(navigator.Route.Count, 5, "a way to the marker");
+            navigator.SetMarker(navigator.Position + Vector2.one * 3f);
+            yield return null;
+            yield return null;
+            Assert.IsNull(navigator.Marker, "a marker that is reached goes away");
+        }
+
+        [UnityTest]
+        public IEnumerator TheBigMapFollowsKeysAndMouse()
+        {
+            yield return SceneManager.LoadSceneAsync("Island", LoadSceneMode.Single);
+            for (int i = 0; i < 60; i++)
+            {
+                if (Services.TryGet(out Game.Cutscenes.CutscenePlayer opening) && opening.IsBlocking) opening.Skip();
+                yield return null;
+            }
+            InputSettings settings = InputSystem.settings;
+            InputSettings.BackgroundBehavior before = settings.backgroundBehavior;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            // A batch run has no focused game view, which would swallow the keys.
+            InputSettings.EditorInputBehaviorInPlayMode routed = settings.editorInputBehaviorInPlayMode;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            var keys = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var map = Object.FindAnyObjectByType<IslandMapScreen>();
+                var navigator = Services.Get<MapNavigator>();
+                Assert.IsFalse(navigator.Player.InputLocked, "the player is free to move");
+                InputSystem.QueueStateEvent(keys, new KeyboardState(Key.M));
+                yield return null;
+                Assert.IsTrue(keys.mKey.isPressed, "the simulated key arrives");
+                InputSystem.QueueStateEvent(keys, new KeyboardState());
+                yield return null;
+                Assert.IsTrue(map.IsOpen, "M opens the map");
+
+                var at = new Vector2(Screen.width * 0.7f, Screen.height * 0.6f);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+                yield return null;
+                float scale = map.View.Scale;
+                Vector2 under = map.WorldAt(at);
+                for (int i = 0; i < 6; i++)
+                {
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = at, scroll = new Vector2(0f, 1f) });
+                    yield return null;
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+                    yield return null;
+                }
+                for (int i = 0; i < 90; i++) yield return null;
+                Assert.Greater(map.View.Scale, scale * 2f, "the wheel zooms in");
+                Assert.Less(Vector2.Distance(under, map.WorldAt(at)), 3f, "towards the pointer");
+                Assert.Greater(map.DetailCells, 0, "and loads the details");
+
+                Vector2 centre = map.View.Centre;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at - new Vector2(60f, 0f) }.WithButton(MouseButton.Left));
+                yield return null;
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at - new Vector2(60f, 0f) });
+                yield return null;
+                yield return null;
+                Assert.Greater(map.View.Centre.x, centre.x + 1f, "dragging moves the map");
+                Assert.IsNull(navigator.Marker, "dragging sets no marker");
+
+                Vector2 wanted = map.WorldAt(at);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+                yield return null;
+                yield return null;
+                Assert.IsTrue(navigator.Marker.HasValue, "a click sets the marker");
+                Assert.Less(Vector2.Distance(wanted, navigator.Marker.Value), 25f, "where it was clicked, or on the symbol there");
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Right));
+                yield return null;
+                yield return null;
+                Assert.IsNull(navigator.Marker, "a right click removes it");
+                InputSystem.QueueStateEvent(keys, new KeyboardState(Key.M));
+                yield return null;
+                yield return null;
+                Assert.IsFalse(map.IsOpen, "M closes the map");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keys);
+                InputSystem.RemoveDevice(mouse);
+                settings.backgroundBehavior = before;
+#if UNITY_EDITOR
+                settings.editorInputBehaviorInPlayMode = routed;
+#endif
+            }
         }
 
         [UnityTest]

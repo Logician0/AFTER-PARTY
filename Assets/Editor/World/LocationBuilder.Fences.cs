@@ -172,7 +172,6 @@ namespace Game.EditorTools.World
                 kit.Box(M.DarkTrim, new Vector3(0f, foot + 2.8f, 0f), new Vector3(2.5f, 0.36f, 0.06f));
                 kit.Board(SignArt.SignMaterial, new Vector3(0f, foot + 2.98f, -0.035f), 2.4f, 0.3f, SignArt.Board("JUNGLE TRAIL"));
             }
-            kit.SolidMesh = true;
             Save(kit, gate.Road ? "RoadGate" : "FootGate", gate.Position, gate.Yaw);
         }
 
@@ -199,7 +198,6 @@ namespace Game.EditorTools.World
                 kit.Box(post, new Vector3(x, -0.3f, front), new Vector3(0.34f, 1.75f, 0.34f));
                 kit.Box(M.DarkTrim, new Vector3(x, 1.45f, front), new Vector3(0.42f, 0.08f, 0.42f));
             }
-            kit.SolidMesh = true;
             Save(kit, "LotFence", Vector3.zero);
 
             void Run(Vector3 a, Vector3 b) => FenceRun(kit, style, a, b);
@@ -229,7 +227,7 @@ namespace Game.EditorTools.World
                     break;
                 case FenceStyle.Hedge:
                     kit.Box(M.Concrete, mid + Vector3.down * 0.4f, new Vector3(0.7f, 0.6f, length));
-                    kit.Box(M.Plain("M_B_Hedge", new Color(0.18f, 0.36f, 0.14f), 0.1f), mid + Vector3.up * 0.2f, new Vector3(0.55f, 1.1f, length));
+                    Hedge(kit, mid + Vector3.up * 0.18f, length, alongZ: true);
                     break;
                 case FenceStyle.Wire:
                 {

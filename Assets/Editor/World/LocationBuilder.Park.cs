@@ -200,15 +200,10 @@ namespace Game.EditorTools.World
                 jetty.Box(M.Deck, new Vector3(1.1f, 0.06f, 8f), new Vector3(2.2f, 0.14f, 17f), bottom: true);
                 for (float z = 2f; z < 17f; z += 4f) foreach (float x in new[] { 0.1f, 2.1f }) jetty.Cylinder(M.Wood, new Vector3(x, -1.6f, z), 0.12f, 2.3f, 8);
                 for (int i = 0; i < 5; i++) jetty.Box(Stone, new Vector3(-1.3f, -1.7f, 0.2f + i * 0.4f), new Vector3(2f, 1.7f - i * 0.27f, 0.42f));
-                for (int i = 0; i < 3; i++) // pedal boats
+                for (int i = 0; i < 3; i++) // rowing boats
                 {
                     jetty.Push(new Vector3(3.6f, ParkPlan.k_WaterLevel - 0.15f, 4f + i * 4.4f), 4f * i);
-                    Material hull = i == 0 ? M.RedPaint : i == 1 ? M.YellowPaint : M.Plain("M_B_PlayBlue", new Color(0.15f, 0.4f, 0.8f), 0.4f);
-                    jetty.Box(hull, Vector3.zero, new Vector3(1.6f, 0.45f, 3f));
-                    jetty.Box(M.WhitePaint, new Vector3(0f, 0.45f, 0.3f), new Vector3(1.4f, 0.12f, 0.6f));
-                    jetty.Box(M.WhitePaint, new Vector3(0f, 0.5f, 0.65f), new Vector3(1.4f, 0.6f, 0.1f));
-                    foreach (float x in new[] { -0.7f, 0.7f }) foreach (float z in new[] { -0.7f, 0.9f }) jetty.Cylinder(M.Steel, new Vector3(x, 0.45f, z), 0.025f, 1.4f, 6);
-                    jetty.Box(M.WhiteCanvas, new Vector3(0f, 1.85f, 0.1f), new Vector3(1.6f, 0.06f, 1.9f), bottom: true);
+                    jetty.Prop("rowing_boat", Vector3.zero, i * 180f);
                     jetty.Pop();
                 }
                 SignPost(jetty, new Vector3(-1.6f, 0.06f, -2.2f), 0f, side > 0 ? "BOAT RIDES" : "NO SWIMMING");
@@ -263,7 +258,8 @@ namespace Game.EditorTools.World
                 var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 kit.Push(d * 7.8f + Vector3.up * 0.25f, Face(-d));
                 kit.Box(Stone, Vector3.zero, new Vector3(3.2f, 0.45f, 1.1f));
-                kit.Box(Flower(i), new Vector3(0f, 0.45f, 0f), new Vector3(2.9f, 0.22f, 0.85f));
+                kit.Box(Soil, new Vector3(0f, 0.4f, 0f), new Vector3(2.9f, 0.07f, 0.85f));
+                Planted(kit, Blooms(i), new Vector3(0f, 0.47f, 0f), 2.9f, 0.85f);
                 kit.Pop();
                 foreach (float o in new[] { -0.42f, 0.42f })
                 {
@@ -378,7 +374,7 @@ namespace Game.EditorTools.World
                 // Camera pole.
                 Vector3 pole = new Vector3(s * 11.8f, 0f, -5f);
                 kit.Cylinder(M.DarkTrim, pole, 0.07f, 4.6f, 8);
-                foreach (float z in new[] { -0.35f, 0.35f }) kit.Box(M.WhitePaint, pole + new Vector3(-s * 0.25f, 4.3f, z), new Vector3(0.2f, 0.18f, 0.45f));
+                foreach (float z in new[] { -0.35f, 0.35f }) kit.Prop("security_camera_02", pole + new Vector3(0f, 4.25f, z), z < 0f ? 0f : 180f);
             }
             SignPost(kit, new Vector3(-9.6f, 0f, -8.6f), 0f, "SECURITY CHECK");
             SignPost(kit, new Vector3(9.6f, 0f, -8.6f), 0f, "OPEN 6 AM TO 10 PM");
@@ -388,7 +384,6 @@ namespace Game.EditorTools.World
             PosterCase(kit, new Vector3(-10.5f, 0f, 16f), 0f, 4);
             Bin(kit, new Vector3(-8.2f, 0f, 14f));
             Bin(kit, new Vector3(7f, 0f, 16f));
-            kit.SolidMesh = true;
             Save(kit, "SecurityEntrance", origin, yaw);
             foreach (float s in new[] { -1f, 1f })
                 Building("GuardBooth", origin + q * new Vector3(s * 10.8f, 0.05f, 5.5f), yaw + (s > 0f ? 90f : -90f), 5f, 4f,
@@ -521,7 +516,8 @@ namespace Game.EditorTools.World
                 kit.Pop();
                 kit.Push(outside, Face(-d)); // flower bed behind
                 kit.Box(Stone, new Vector3(0f, -0.2f, 0f), new Vector3(4.6f, 0.45f, 1.3f));
-                kit.Box(Flower(k), new Vector3(0f, 0.25f, 0f), new Vector3(4.3f, 0.18f, 1f));
+                kit.Box(Soil, new Vector3(0f, 0.2f, 0f), new Vector3(4.3f, 0.07f, 1f));
+                Planted(kit, k % 3 == 2 ? "bed_green" : Blooms(k), new Vector3(0f, 0.27f, 0f), 4.4f, 1f);
                 kit.Pop();
             }
             for (int g = 0; g < layout.Gates.Count; g++)
@@ -538,12 +534,10 @@ namespace Game.EditorTools.World
                     }
                 // Ice cream and drinks beside the forecourt.
                 kit.Push(V(court + n * 10f, 0.03f), Face(V(-n)));
-                kit.Box(M.WhitePaint, Vector3.zero, new Vector3(3.4f, 1.1f, 1.8f));
-                kit.Box(M.Wood, Vector3.up * 1.1f, new Vector3(3.6f, 0.06f, 2f));
-                foreach (float x in new[] { -1.65f, 1.65f }) kit.Box(M.Steel, new Vector3(x, 1.1f, 0.8f), new Vector3(0.06f, 1.4f, 0.06f));
-                kit.Box(M.Awning, new Vector3(0f, 2.5f, 0f), new Vector3(4f, 0.1f, 2.8f), bottom: true);
-                kit.Board(SignArt.SignMaterial, new Vector3(0f, 0.62f, -0.92f), 3f, 0.38f, SignArt.Board("ICE CREAM"));
-                Stock(kit, 3f, 0.2f, 1.16f, 0.3f);
+                kit.Prop(g % 2 == 0 ? "food_cart" : "street_stall", Vector3.zero);
+                foreach (float x in new[] { -5.6f, 5.2f }) kit.Prop("patio_set", new Vector3(x, 0f, -1.4f), x * 30f);
+                kit.Prop("standing_chalkboard_01", new Vector3(2.6f, 0f, -0.8f), -20f);
+                kit.Prop("CoffeeCart_01", new Vector3(-3.2f, 0f, 0f));
                 kit.Pop();
             }
             // Picnic lawns.
@@ -553,7 +547,9 @@ namespace Game.EditorTools.World
                 for (int i = 0; i < 4; i++)
                 {
                     Vector2 p = c + new Vector2(i % 2 * 7f - 3.5f, i / 2 * 8f - 4f);
-                    if (layout.Lawn(p, 1.2f)) PicnicTable(kit, V(p), i * 25f);
+                    if (!layout.Lawn(p, 1.2f)) continue;
+                    if (i % 2 == 0) PicnicTable(kit, V(p), i * 25f);
+                    else kit.Prop("gazebo_picnic", V(p), i * 25f);
                 }
                 if (layout.Lawn(c, 0.5f)) Bin(kit, V(c));
             }
@@ -622,6 +618,7 @@ namespace Game.EditorTools.World
                 SignPost(tee, new Vector3(3.8f, 0f, -1.5f), 0f, "HOLE " + (h + 1));
                 Bench(tee, new Vector3(-3.8f, 0f, -1f), -90f);
                 Bin(tee, new Vector3(-3.8f, 0f, 0.6f));
+                tee.Prop("golf_cart", new Vector3(5.6f, 0f, 1.2f), 160f + h * 11f);
                 Save(tee, "Tee", Local(teeAt), Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             }
         }
@@ -665,7 +662,6 @@ namespace Game.EditorTools.World
             SignPost(kit, new Vector3(-half - 2f, 0f, 1f), 180f, "DRIVING RANGE");
             Bench(kit, new Vector3(half + 1.8f, 0f, 1.6f), 0f);
             Bin(kit, new Vector3(half + 1.8f, 0f, -0.4f));
-            kit.SolidMesh = true;
             Save(kit, "DrivingRange", at, 0f);
         }
 

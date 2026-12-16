@@ -243,7 +243,7 @@ namespace Game.EditorTools.World
             terrain.shadowCastingMode = ShadowCastingMode.TwoSided;
             terrain.treeDistance = 450f;
             terrain.treeBillboardDistance = 450f; // mesh trees: no billboards, culled at treeDistance
-            terrain.detailObjectDistance = 95f;
+            terrain.detailObjectDistance = 60f; // flowers and ferns; the grass has its own distance (GrassField)
             terrain.detailObjectDensity = 1f;
             string grassPath = $"{k_TerrainFolder}/Grass_{name}.bytes";
             File.WriteAllBytes(grassPath, GrassField.Pack(blades));
@@ -686,6 +686,7 @@ namespace Game.EditorTools.World
             LocationBuilder.BuildFences(plan);                 // between the cities and the jungle (D-152)
             WaterfallBuilder.Build(plan);
             VehicleAssets.Place(plan);
+            LooseThings.Settle(plan);
             List<GameObject> proxies = BuildFarProxies(plan, landTiles);
 
             // Mansion site on the pad; the house centre (16, 11) sits on the site point.
@@ -904,6 +905,9 @@ namespace Game.EditorTools.World
                 float depth = -plan.Map.Sample((i + 0.5f) * scale, (j + 0.5f) * scale);
                 Color c = depth < 8f ? Color.Lerp(shallow, lagoon, Smooth(0f, 8f, depth)) : Color.Lerp(lagoon, deep, Smooth(8f, 24f, depth));
                 c.a = Mathf.Lerp(0.3f, 1f, Smooth(0.3f, 10f, depth));
+                // Well inland there is no sea (the shader leaves it out): it would show inside metro stations near the coast (D-158).
+                bool Dry(float dx, float dz) => plan.Map.Sample((i + 0.5f) * scale + dx, (j + 0.5f) * scale + dz) > 3f;
+                if (Dry(0f, 0f) && Dry(12f, 0f) && Dry(-12f, 0f) && Dry(0f, 12f) && Dry(0f, -12f)) c.a = 0f;
                 pixels[j * w + i] = c;
             }
             colours.SetPixels(pixels);

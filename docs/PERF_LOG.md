@@ -64,3 +64,11 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 * Light bake 2512 s for 202 buildings. Lowest free space on the internal disk during the bake 11.4 GB, from 26 GB at the start; two earlier tries that started with 6.6 and 7.2 GB free were killed by macOS (B-053).
 * EditMode about 5 min, PlayMode 15 min, Mac build 20 min and 1518 MB.
 * Frame time in a player build: not measured yet.
+
+## 2026-12-16 Player build, rooms loaded near the player, frame guard (D-157 to D-160)
+* First real numbers: Mac mini M4 (10 core GPU, 16 GB), own player build, 1920 x 1080, `-perfTour` at 10 spots standing and walking plus two drives.
+* Mean frame: thick jungle 20 to 29 ms (35 to 49 fps), meadow 24 ms, villas 17 to 22 ms, city 11 to 12 ms (about 87 fps), drives 14 and 18 ms. Slowest mean 28.5 ms (35 fps). One frame of about 9,450 took longer than 33 ms (34.4 ms).
+* The picture stayed at full resolution in every spot; the guard only used lighter far trees. Without the guard the thickest jungle takes 31 to 38 ms.
+* Costs in the thickest jungle: trees and plants about 20 ms, grass about 10 ms, ambient occlusion about 2 ms.
+* Memory 1.7 to 2.0 GB. Mac build 1653 MB in 16 min. Numbers vary about 15% with the heat of the machine.
+* Not measured: a Windows PC, and fights with many zombies.

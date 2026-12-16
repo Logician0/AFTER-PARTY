@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "flood_lights",
+   "diff": "flood_lights_diff_1k.jpg",
+   "nor": "flood_lights_nor_gl_1k.jpg",
+   "alpha": "flood_lights_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "flood_lights_glass",
+   "diff": "flood_lights_glass_diff_1k.jpg",
+   "nor": "flood_lights_glass_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  0.779,
+  1.787,
+  1.282
+ ]
+}

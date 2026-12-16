@@ -104,6 +104,7 @@ Shader "Game/Water"
             half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 half4 depthColour = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
+                if (_MapSize.x > 0) clip(depthColour.a - 0.02); // no sea under the land: it would cut through metro stations
                 float2 rippleUV = i.uv * _RippleTiling;
                 half3 na = UnpackNormal(SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, rippleUV + _FlowA.xy * _Time.y));
                 half3 nb = UnpackNormal(SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, rippleUV * 1.7 + _FlowB.xy * _Time.y));

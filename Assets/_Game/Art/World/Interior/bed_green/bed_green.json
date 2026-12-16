@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "fern_02",
+   "diff": "fern_02_diff_1k.jpg",
+   "nor": "fern_02_nor_gl_1k.jpg",
+   "alpha": "fern_02_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "calathea_orbifolia_01",
+   "diff": "calathea_orbifolia_01_diff_1k.jpg",
+   "nor": "calathea_orbifolia_01_nor_gl_1k.jpg",
+   "alpha": "calathea_orbifolia_01_diff_alpha_1k.png",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.323,
+  0.316,
+  1.0
+ ]
+}

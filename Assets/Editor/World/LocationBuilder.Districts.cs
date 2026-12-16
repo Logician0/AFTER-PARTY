@@ -40,6 +40,9 @@ namespace Game.EditorTools.World
             Building("Armoury", new Vector3(330f, 0f, runwayZ + 100f), 180f, 14f, 10f, F(M.DarkConcrete, 1, 3.6f, 3f, 1f, 0.8f, 1.8f), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Storage);
             Building("Terminal", new Vector3(140f, 0f, runwayZ + 112f), 180f, 40f, 16f, F(M.Stucco, 2, 3.6f, 3.4f, 2.4f, 2.2f, ribbon: true), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Office);
             Canopy(new Vector3(400f, 0f, runwayZ + 70f), 0f, 18f, 12f, 5f, M.WhitePaint, M.Steel); // fuel station
+            var fuel = new BuildingKit();
+            foreach (float x in new[] { -4f, 0f, 4f }) fuel.Prop("gas_pump", new Vector3(x, 0f, 0f));
+            Save(fuel, "FuelPumps", new Vector3(400f, 0f, runwayZ + 70f));
             var bunker = new BuildingKit();
             bunker.Box(M.DarkConcrete, new Vector3(0f, -0.5f, 0f), new Vector3(12f, 4.5f, 8f));
             bunker.Box(M.RustyMetal, new Vector3(0f, 0f, -4.05f), new Vector3(3.2f, 2.8f, 0.15f));
@@ -77,6 +80,10 @@ namespace Game.EditorTools.World
                 Save(pool, "VillaPool", new Vector3(x, 0f, z - face * -17f), 0f, collider: false);
                 Building("Garage", new Vector3(x + 14f, 0f, z + face * 2f), yaw, 7f, 9f, F(M.Concrete, 1, 3f, 3f, 2.6f, 2.2f, 0.2f, M.DarkTrim), BuildingKit.Roof.Flat, M.RoofFlat, kind: RoomKind.Garage);
             }
+            var estates = new BuildingKit(); // ready made villas between ours, shut for good (Owner, D-158)
+            estates.Prop("villa_white", new Vector3(-45f, -0.05f, 36f), 180f);
+            estates.Prop("villa_pool", new Vector3(45f, -1.55f, -36f), 0f);
+            Save(estates, "Estates", Vector3.zero);
             Palms(new Vector3(-110f, 0f, 0f), new Vector3(-40f, 0f, 0f), new Vector3(40f, 0f, 0f), new Vector3(110f, 0f, 0f));
         }
 
@@ -102,7 +109,7 @@ namespace Game.EditorTools.World
                     s_Root.SetPositionAndRotation(p, Quaternion.LookRotation(new Vector3(outward.x, 0f, outward.z).normalized));
                     s_Random = new System.Random(WorldBuilder.k_Seed + count);
                     var kit = new BuildingKit();
-                    kit.Box(M.YellowPaint, new Vector3(0f, 1f, 0f), new Vector3(9f, 0.15f, 0.15f));
+                    kit.Box(M.YellowPaint, new Vector3(-4.8f, 1f, 0f), new Vector3(0.15f, 8.6f, 0.15f)); // the arm stands open: nothing bars a road
                     kit.Box(M.Steel, new Vector3(-4.8f, 0f, 0f), new Vector3(0.4f, 1.2f, 0.4f));
                     foreach (float x in new[] { -7f, 7f }) kit.Box(M.Concrete, new Vector3(x, 0f, 0f), new Vector3(3f, 0.9f, 0.8f));
                     kit.Box(M.RedPaint, new Vector3(6f, 0f, 3f), new Vector3(0.15f, 3.2f, 0.15f));

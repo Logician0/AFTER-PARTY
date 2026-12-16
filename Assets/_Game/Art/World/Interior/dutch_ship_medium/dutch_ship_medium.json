@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "dutch_ship_medium_rigging",
+   "diff": "dutch_ship_medium_rigging_diff_1k.jpg",
+   "nor": "dutch_ship_medium_rigging_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "dutch_ship_medium_hull",
+   "diff": "dutch_ship_medium_hull_diff_1k.jpg",
+   "nor": "dutch_ship_medium_hull_nor_gl_1k.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "dutch_ship_medium_sails",
+   "diff": "dutch_ship_medium_sails_diff_1k.jpg",
+   "nor": "dutch_ship_medium_sails_nor_gl_1k.jpg",
+   "alpha": "dutch_ship_medium_sails_diff_alpha_1k.png",
+   "glass": false
+  }
+ ],
+ "size": [
+  24.07,
+  24.648,
+  6.808
+ ]
+}

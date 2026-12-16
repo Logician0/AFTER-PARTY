@@ -162,6 +162,29 @@ namespace Game.Tests
         }
 
         [Test]
+        public void StreetsMeetAtOneHeight()
+        {
+            // Owner (D-157): sidewalks of one street ran over the other on a bank. No crossing may have a step.
+            int crossings = 0;
+            List<List<Vector3>> streets = Plan.City.Streets;
+            for (int a = 0; a < streets.Count; a++)
+            for (int b = a + 1; b < streets.Count; b++)
+            for (int i = 1; i < streets[a].Count; i++)
+            for (int j = 1; j < streets[b].Count; j++)
+            {
+                Vector3 p = streets[a][i - 1], r = streets[a][i] - p, q = streets[b][j - 1], s = streets[b][j] - q;
+                if (Mathf.Abs(p.x - q.x) > 25f || Mathf.Abs(p.z - q.z) > 25f) continue;
+                float cross = r.x * s.z - r.z * s.x;
+                if (Mathf.Abs(cross) < 1e-3f) continue;
+                float t = ((q.x - p.x) * s.z - (q.z - p.z) * s.x) / cross, u = ((q.x - p.x) * r.z - (q.z - p.z) * r.x) / cross;
+                if (t < 0f || t > 1f || u < 0f || u > 1f) continue;
+                crossings++;
+                Assert.AreEqual((p + r * t).y, (q + s * u).y, 0.15f, $"streets {a + 1} and {b + 1} at {p}");
+            }
+            Assert.Greater(crossings, 50, "the districts are street grids");
+        }
+
+        [Test]
         public void LotsLineTheStreetsAndTheMetroJoinsEveryDistrict()
         {
             var plan = new WorldPlan(20261210, 64);

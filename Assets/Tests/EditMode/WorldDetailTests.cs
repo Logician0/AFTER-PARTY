@@ -182,5 +182,30 @@ namespace Game.Tests
             Assert.Greater(grassCells, 0);
             Assert.Greater(jungle / (float)jungleCells, 5f * grass / grassCells, "jungle is much denser than grassland");
         }
+
+        /// <summary>The picture shrinks only when the graphics chip is too slow, never below its floor, and grows back with room (D-158).</summary>
+        [Test]
+        public void FrameGuardKeepsThePictureAsLargeAsItCan()
+        {
+            int easy = 0, last = Game.Util.FrameGuard.k_Steps.Length - 1;
+            Assert.AreEqual(0, Game.Util.FrameGuard.Next(0, 16f, 14f, ref easy), "fast enough");
+            int first = Game.Util.FrameGuard.Next(0, 31f, 30f, ref easy);
+            Assert.AreEqual(1, first, "a little too slow");
+            Assert.AreEqual(1f, Game.Util.FrameGuard.k_Steps[first].scale, "the picture keeps its size at first");
+            Assert.AreEqual(0, Game.Util.FrameGuard.Next(0, 40f, 12f, ref easy), "the processor is the slow part");
+            int step = 0;
+            for (int i = 0; i < 20; i++) step = Game.Util.FrameGuard.Next(step, 60f, 58f, ref easy);
+            Assert.AreEqual(last, step, "floor");
+            for (int i = 0; i < 60; i++) step = Game.Util.FrameGuard.Next(step, 10f, 9f, ref easy);
+            Assert.AreEqual(0, step, "back to full quality");
+        }
+
+        /// <summary>The far grass meshes hold every blade the shader still shows from there on (D-158).</summary>
+        [Test]
+        public void GrassKeepsTheBladesTheShaderShows()
+        {
+            foreach (float d in GrassField.k_From)
+                Assert.GreaterOrEqual(GrassField.Kept(d), Mathf.Min(1f, Mathf.Pow(9f / Mathf.Max(d, 1f), 1.25f)), d + " m");
+        }
     }
 }

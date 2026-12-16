@@ -162,7 +162,6 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Sketchfab "Free Burned Police Cars" | https://sketchfab.com/3d-models/free-burned-police-cars-ad16f7085cb047b494997cf9efed5059 | Renafox | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | wreck_police_burnt, wreck_police_burnt2 (D-138) |
 | Sketchfab "Destroyed Car 03 / Backrooms Car (Gameready ver)" | https://sketchfab.com/3d-models/destroyed-car-03-backrooms-car-gameready-ver-efc4dfe2c7284a64bc9281eb4f61d402 | Renafox | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | wreck_sedan_gutted (D-138) |
 | Sketchfab "Ambulance" | https://sketchfab.com/3d-models/ambulance-b78313c16c9d46a7a67643245cf278d2 | mk2design | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | ambulance (D-138) |
-| Sketchfab "area 9 golf cart" | https://sketchfab.com/3d-models/area-9-golf-cart-5fd13a5303af4f3bbbba993dad35f788 | maxdragonn | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | golf_cart (D-138) |
 | Sketchfab "Helicopter Crashed (T2)" | https://sketchfab.com/3d-models/helicopter-crashed-t2-c19f1a1ebdeb4ebf877bb9b47f06eb8c | BimboCattibo90 | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | heli_crashed (D-138) |
 | Sketchfab "destroyed Bus 01" | https://sketchfab.com/3d-models/destroyed-bus-01-fdf39ca893a64368af45f82a6b6d68a4 | o0ozexo0o | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | bus_destroyed (D-138) |
 | Sketchfab "jeep" | https://sketchfab.com/3d-models/jeep-81bfdc1da40647048b2f1da045f8d090 | golukumar | CC BY 4.0 | yes, CREDITS.md | 2026-12-11 | jeep_offroad (D-138) |
@@ -247,3 +246,87 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Flower Gazania (`flower_gazania`) | https://polyhaven.com/a/flower_gazania | James Ray Cock, Jenelle van Heerden | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
 | Nettle Plant (`nettle_plant`) | https://polyhaven.com/a/nettle_plant | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-12 | city land: ground, flowers and weeds |
 | Fish Knife (`fish_knife`) | https://polyhaven.com/a/fish_knife | Mateusz Sadek | CC0 | none required | 2026-12-12 | mission items, garage and street furniture |
+| Modular Street Seating (`modular_street_seating`) | https://polyhaven.com/a/modular_street_seating | Stuart Attenborrow | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Urban Apartments Facade (`modular_urban_apartments_facade`) | https://polyhaven.com/a/modular_urban_apartments_facade | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Factory Facade (`modular_factory_facade`) | https://polyhaven.com/a/modular_factory_facade | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Fire Escape (`modular_fire_escape`) | https://polyhaven.com/a/modular_fire_escape | Juniix | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Airduct Rectangular 01 (`modular_airduct_rectangular_01`) | https://polyhaven.com/a/modular_airduct_rectangular_01 | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Airduct Circular 01 (`modular_airduct_circular_01`) | https://polyhaven.com/a/modular_airduct_circular_01 | Riley Queen | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Metal Gutter (`modular_metal_gutter`) | https://polyhaven.com/a/modular_metal_gutter | Maxim Domnin | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Electricity Poles (`modular_electricity_poles`) | https://polyhaven.com/a/modular_electricity_poles | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Modular Wooden Pier (`modular_wooden_pier`) | https://polyhaven.com/a/modular_wooden_pier | Rico Cilliers | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Gothic Statue (`gothic_statue`) | https://polyhaven.com/a/gothic_statue | Benny Weimer | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Bronze Whale Statue (`bronze_whale_statue`) | https://polyhaven.com/a/bronze_whale_statue | Tina | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Bronze Shark Statue (`bronze_shark_statue`) | https://polyhaven.com/a/bronze_shark_statue | Tina | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Bronze Ray Statue (`bronze_ray_statue`) | https://polyhaven.com/a/bronze_ray_statue | Tina | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Concrete Cat Statue (`concrete_cat_statue`) | https://polyhaven.com/a/concrete_cat_statue | Rico Cilliers, Riley Queen | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Cannon 01 (`cannon_01`) | https://polyhaven.com/a/cannon_01 | Yann Kervran, James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Planter Box 03 (`planter_box_03`) | https://polyhaven.com/a/planter_box_03 | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Planter Pot Clay (`planter_pot_clay`) | https://polyhaven.com/a/planter_pot_clay | Amal Kumar | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Street Lamp 02 (`street_lamp_02`) | https://polyhaven.com/a/street_lamp_02 | Josh Dean | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Flood Lights (`flood_lights`) | https://polyhaven.com/a/flood_lights | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Rollershutter Window 01 (`rollershutter_window_01`) | https://polyhaven.com/a/rollershutter_window_01 | MP | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Rollershutter Window 02 (`rollershutter_window_02`) | https://polyhaven.com/a/rollershutter_window_02 | MP | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Rollershutter Window 03 (`rollershutter_window_03`) | https://polyhaven.com/a/rollershutter_window_03 | MP | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Standing Chalkboard 01 (`standing_chalkboard_01`) | https://polyhaven.com/a/standing_chalkboard_01 | ParzivalCG | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Korean Public Payphone 01 (`korean_public_payphone_01`) | https://polyhaven.com/a/korean_public_payphone_01 | UM JOORIN | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Coffee Cart 01 (`CoffeeCart_01`) | https://polyhaven.com/a/CoffeeCart_01 | Joe Seabuhr | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Utility Box 02 (`utility_box_02`) | https://polyhaven.com/a/utility_box_02 | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Garden Hose Wall Mounted 01 (`garden_hose_wall_mounted_01`) | https://polyhaven.com/a/garden_hose_wall_mounted_01 | Kuutti Siitonen | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Garden Sprinkler 01 (`garden_sprinkler_01`) | https://polyhaven.com/a/garden_sprinkler_01 | Amal Kumar | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Wooden Barrels 01 (`wooden_barrels_01`) | https://polyhaven.com/a/wooden_barrels_01 | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Wine Barrel 01 (`wine_barrel_01`) | https://polyhaven.com/a/wine_barrel_01 | James Ray Cock | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Gallinera Chair (`gallinera_chair`) | https://polyhaven.com/a/gallinera_chair | Ulan Cabanilla | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Gallinera Table (`gallinera_table`) | https://polyhaven.com/a/gallinera_table | Ulan Cabanilla | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Ocean Buoy (`ocean_buoy`) | https://polyhaven.com/a/ocean_buoy | Mateusz Sadek | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Lateral Sea Marker (`lateral_sea_marker`) | https://polyhaven.com/a/lateral_sea_marker | James Ray Cock, Kuutti Siitonen | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Life Jacket (`life_jacket`) | https://polyhaven.com/a/life_jacket | PierreB3D | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Dutch Ship Medium (`dutch_ship_medium`) | https://polyhaven.com/a/dutch_ship_medium | James Ray Cock, Rico Cilliers, Nicolò Zubbini | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Large Iron Gate (`large_iron_gate`) | https://polyhaven.com/a/large_iron_gate | Josh Dean | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Security Camera 02 (`security_camera_02`) | https://polyhaven.com/a/security_camera_02 | Garrison Gager, Yann Kervran | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Industrial Wall Lamp (`industrial_wall_lamp`) | https://polyhaven.com/a/industrial_wall_lamp | Kuutti Siitonen | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Concrete Road Barrier 02 (`concrete_road_barrier_02`) | https://polyhaven.com/a/concrete_road_barrier_02 | Amal Kumar | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Wicker Basket 01 (`wicker_basket_01`) | https://polyhaven.com/a/wicker_basket_01 | Kuutti Siitonen | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Football (`football`) | https://polyhaven.com/a/football | Amal Kumar | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Wet Floor Sign 01 (`WetFloorSign_01`) | https://polyhaven.com/a/WetFloorSign_01 | Fran Calvente | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Shrub 01 (`shrub_01`) | https://polyhaven.com/a/shrub_01 | Rico Cilliers | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Shrub 02 (`shrub_02`) | https://polyhaven.com/a/shrub_02 | Rico Cilliers | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Flower Heliophila (`flower_heliophila`) | https://polyhaven.com/a/flower_heliophila | Jenelle van Heerden | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Flower Ursinia (`flower_ursinia`) | https://polyhaven.com/a/flower_ursinia | Jenelle van Heerden, Rico Cilliers | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Flower Stinkkruid (`flower_stinkkruid`) | https://polyhaven.com/a/flower_stinkkruid | Jenelle van Heerden, Rico Cilliers | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Jacaranda Tree (`jacaranda_tree`) | https://polyhaven.com/a/jacaranda_tree | Rob Tuytel, Rico Cilliers | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Metal Stool 01 (`metal_stool_01`) | https://polyhaven.com/a/metal_stool_01 | Ulan Cabanilla | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Ladder Sectioned 01 (`ladder_sectioned_01`) | https://polyhaven.com/a/ladder_sectioned_01 | MP | CC0 | none required | 2026-12-16 | parks, streets and facades |
+| Sketchfab "Abandoned Playground" | https://sketchfab.com/3d-models/abandoned-playground-fee40d7bf3e24de5b694d7aa3486066a | sergeilihandristov | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | playgrounds (D-158) |
+| Sketchfab "Abandoned children's slide" | https://sketchfab.com/3d-models/abandoned-childrens-slide-11de2b21ec264c0a814ac024c45ab425 | sergeilihandristov | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | playgrounds (D-158) |
+| Sketchfab "Abandoned Carousel" | https://sketchfab.com/3d-models/abandoned-carousel-f472e10e4ed54bd5a0871da3ec753fcc | sergeilihandristov | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | playgrounds (D-158) |
+| Sketchfab "Playground (Realistic/withered version)" | https://sketchfab.com/3d-models/playground-realisticwithered-version-ae5be1653d794902b651299114c5bbb3 | MadeByYeshe | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | playgrounds (D-158) |
+| Sketchfab "Fountain" | https://sketchfab.com/3d-models/fountain-300ff8f626fe44e2a9dafc665cea81c5 | Andrii Kryshtop | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | parks and plazas (D-158) |
+| Sketchfab "Gazebo" | https://sketchfab.com/3d-models/gazebo-ab95dfb3816e4160989f26972c4c7c39 | ZareShadows | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | parks and pavilions (D-158) |
+| Sketchfab "Gazebo 1" | https://sketchfab.com/3d-models/gazebo-1-9e1f69438b844f9e852d056892d29241 | Elasta Kristya | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | picnic lawns, resort pool (D-158) |
+| Sketchfab "Patio Set" | https://sketchfab.com/3d-models/patio-set-37c3f6ee451f495ba183427a38a804b4 | zhixson | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | cafe terraces, pools (D-158) |
+| Sketchfab "Street stall" | https://sketchfab.com/3d-models/street-stall-41e6a9883c4b4ac8bc476e167c949ff1 | Víctor Hernández | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | street food, markets (D-158) |
+| Sketchfab "Avika Street Food Cart" | https://sketchfab.com/3d-models/avika-street-food-cart-d54005c378fa45c3a06090d65a53fb23 | AVIKA | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | street food, markets (D-158) |
+| Sketchfab "Vending Machine" | https://sketchfab.com/3d-models/vending-machine-f537e142a592428d85ca7a940be221d3 | ¡Jacques | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | stations and bus stops (D-158) |
+| Sketchfab "Modern Bus Stop Shelter" | https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84 | Ottto3d | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | bus stops (D-158) |
+| Sketchfab "Metal Billboard Advertising Single Sided [Free]" | https://sketchfab.com/3d-models/metal-billboard-advertising-single-sided-free-33c164cf9e4346d1b48eb0c49cb2643f | Jotrain Models | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | street billboards (D-158) |
+| Sketchfab "Road Traffic Sign" | https://sketchfab.com/3d-models/road-traffic-sign-13eeb2da01c046a1a0fc8ce8a7e262ab | Solarliu | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | traffic lights (D-158) |
+| Sketchfab "Animated Ticket Gate" | https://sketchfab.com/3d-models/animated-ticket-gate-19a605237de941edbd9fe829ca0cfedf | €r!c | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | metro stations (D-158) |
+| Sketchfab "Classic Shipping Container (Free/Gameready)" | https://sketchfab.com/3d-models/classic-shipping-container-freegameready-772f4be391a245f699c54e6cf157c58d | Sebastian Webster | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | warehouse yards (D-158) |
+| Sketchfab "Low Poly / Pallets" | https://sketchfab.com/3d-models/low-poly-pallets-18fbfb830f294b44aa8dff530cc2ea12 | Den1121 | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | warehouse yards (D-158) |
+| Sketchfab "Gasoline pump" | https://sketchfab.com/3d-models/gasoline-pump-b5a77ed450b64dac9141da87fc7d4c64 | Artem Goyko | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | fuel stations (D-158) |
+| Sketchfab "Construction Site Asset Pack" | https://sketchfab.com/3d-models/construction-site-asset-pack-a6cccf5af6514f2f9289beeead38fe1b | vmatthew | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | warehouse yards (D-158) |
+| Sketchfab "Golf Cart" | https://sketchfab.com/3d-models/golf-cart-c47ccbe5107d4d8f92b3caaf93f3d9cc | mikethornley | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | golf course, resorts (D-158) |
+| Sketchfab "Lifeguard Tower" | https://sketchfab.com/3d-models/lifeguard-tower-8707a73922004d5f8b67088b91a7a393 | exiS7-Gs | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | beach (D-158) |
+| Sketchfab "Watch tower" | https://sketchfab.com/3d-models/watch-tower-042f327a0f4c4fc9bf458903666bb257 | _SeF_ | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | settlement and marina towers (D-158) |
+| Sketchfab "Radio tower" | https://sketchfab.com/3d-models/radio-tower-4b3c733d8bfd4ee2b91dcbcd02670686 | Gunnar Correa | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | Radio Tower (D-158) |
+| Sketchfab "Sunchair" | https://sketchfab.com/3d-models/sunchair-c2c86c8f882d46abb01d06ddf9d1d7a8 | hotdoghans | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | pools (D-158) |
+| Sketchfab "Yacht" | https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3 | Sergei | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | marina (D-158) |
+| Sketchfab "Rowing Boat" | https://sketchfab.com/3d-models/rowing-boat-748e9f5262a24a489d10af0d87e0e9f7 | J.J.West | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | park lake (D-158) |
+| Sketchfab "Stone Atelier — Two-Storey Shop with Terrace" | https://sketchfab.com/3d-models/stone-atelier-two-storey-shop-with-terrace-1c17febb34cd4953baf8580a0f842b45 | uliana | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | city, ready made buildings (D-158) |
+| Sketchfab "Gabled House with Timber Terrace" | https://sketchfab.com/3d-models/gabled-house-with-timber-terrace-0c08091a0e6346ae89827932492de4a6 | uliana | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | city, ready made buildings (D-158) |
+| Sketchfab "Brooklyn Street Twin Buildings Low Poly" | https://sketchfab.com/3d-models/brooklyn-street-twin-buildings-low-poly-4038dd25616d420989b11c65a57fd35b | B0rn2D13 | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | city, ready made buildings (D-158) |
+| Sketchfab "Modern luxury villa house building" | https://sketchfab.com/3d-models/modern-luxury-villa-house-building-d8e6be2601474f7d8cb7d06f8566f01a | saeedakbari | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | Millionaire Villas (D-158) |
+| Sketchfab "Modern luxury villa house building with pool" | https://sketchfab.com/3d-models/modern-luxury-villa-house-building-with-pool-6757208506d941da8c6ed1758c7b7c8a | saeedakbari | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | Millionaire Villas (D-158) |
+| Sketchfab "modern tower office apartment house home" | https://sketchfab.com/3d-models/modern-tower-office-apartment-house-home-4480869188b64658aa8c69ed31a730df | saeedakbari | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | city, ready made buildings (D-158) |
+| Maki map symbols (43 of them, drawn on coloured discs by tools/art/map_icons.py) | https://github.com/mapbox/maki | Mapbox | CC0 1.0 | not required | 2026-12-16 | minimap and big map, Assets/_Game/Art/UI/Map/MapIcons.png (D-159) |

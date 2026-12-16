@@ -198,6 +198,11 @@ namespace Game.EditorTools.Characters
             c.AddParameter(k_Attack, AnimatorControllerParameterType.Trigger);
             c.AddParameter(k_Hit, AnimatorControllerParameterType.Trigger);
             c.AddParameter(k_Dead, AnimatorControllerParameterType.Bool);
+            c.AddParameter("GaitPhase", AnimatorControllerParameterType.Float);
+            c.AddParameter(new AnimatorControllerParameter
+            {
+                name = "GaitRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f
+            });
             AnimatorStateMachine sm = c.layers[0].stateMachine;
 
             AnimatorState move = c.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
@@ -213,6 +218,14 @@ namespace Game.EditorTools.Characters
             dance.motion = Clip("Dance_Loop");
             Link(move, dance, 0.4f).AddCondition(AnimatorConditionMode.If, 0f, k_Dancing);
             Link(dance, move, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0f, k_Dancing);
+
+            foreach (AnimatorState loop in new[] { move, dance })
+            {
+                loop.speedParameter = "GaitRate";
+                loop.speedParameterActive = true;
+                loop.cycleOffsetParameter = "GaitPhase";
+                loop.cycleOffsetParameterActive = true;
+            }
 
             AnimatorState attack = sm.AddState("Attack");
             attack.motion = Clip("Zombie_Scratch");

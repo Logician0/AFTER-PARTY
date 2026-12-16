@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "flower_gazania",
+   "diff": "flower_gazania_diff_1k.jpg",
+   "nor": "flower_gazania_nor_gl_1k.jpg",
+   "alpha": "flower_gazania_diff_alpha_1k.png",
+   "glass": false
+  },
+  {
+   "name": "flower_ursinia",
+   "diff": "flower_ursinia_diff_1k.jpg",
+   "nor": "flower_ursinia_nor_gl_1k.jpg",
+   "alpha": "flower_ursinia_diff_alpha_1k.png",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.214,
+  0.217,
+  0.965
+ ]
+}
