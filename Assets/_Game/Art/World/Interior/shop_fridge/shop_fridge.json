@@ -1,0 +1,51 @@
+{
+ "materials": [
+  {
+   "name": "shop_fridge_0",
+   "diff": "shop_fridge_0_diff.jpg",
+   "nor": "shop_fridge_0_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "shop_fridge_1",
+   "diff": "shop_fridge_1_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "shop_fridge_2",
+   "diff": "shop_fridge_2_diff.jpg",
+   "nor": "shop_fridge_2_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "shop_fridge_3",
+   "diff": "shop_fridge_3_diff.png",
+   "nor": "shop_fridge_3_nor.jpg",
+   "alpha": "",
+   "glass": true
+  },
+  {
+   "name": "shop_fridge_4",
+   "diff": "shop_fridge_4_diff.jpg",
+   "nor": "shop_fridge_4_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "shop_fridge_5",
+   "diff": "shop_fridge_5_diff.png",
+   "nor": "shop_fridge_5_nor.jpg",
+   "alpha": "",
+   "glass": true
+  }
+ ],
+ "size": [
+  3.107,
+  2.16,
+  0.887
+ ]
+}

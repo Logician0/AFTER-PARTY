@@ -20,7 +20,8 @@ SRC = os.path.join(ROOT, "SourceArt", "Downloads", "sketchfab")
 OUT = os.environ.get("SLIM_OUT") or os.path.join(ROOT, "Assets", "_Game", "Art", "World", "Interior")
 
 # id: dict(src folder, use = mesh name prefixes (all when left out), drop = prefixes left out, tris budget, height in metres
-# (native size when left out), turn in degrees, size of the colour maps, maps = colour and normal file for models that name none)
+# (native size when left out), turn in degrees, keep_x = only the faces between these x values (one of several copies),
+# squash = width factor, solid = ignore the transparency of the colour map, size of the colour maps, maps = colour and normal file for models that name none)
 PROPS = {
     # playgrounds
     "play_swings": dict(src="abandoned_playground", use=["Cylinder006", "Cylinder007", "Cylinder008"], tris=1100, height=2.3, turn=90),
@@ -56,6 +57,22 @@ PROPS = {
     "site_reel": dict(src="construction_site_asset_pack", use=["Cylinder.001"], tris=850, height=1.1),
     "site_concrete_pipes": dict(src="construction_site_asset_pack", use=["Concrete_Pipe2"], tris=620, height=1.1),
     "golf_cart": dict(src="golf_cart", tris=5000, height=1.85, turn=0),
+    # rooms, shops and stations
+    "ticket_machine": dict(src="train_ticket_machine", turn=90, tris=1300, height=2.1),
+    "atm": dict(src="atm_machine", turn=-90, tris=1500, height=1.57),
+    "toilet": dict(src="toilet", tris=3200, height=0.8),
+    "shower_cabin": dict(src="shower_cabin", tris=6000, height=2.2),
+    "vanity_basin": dict(src="designer_vessel_on_wooden_vanity_unit", drop=["Backwall"], turn=90, tris=7000),
+    "fridge": dict(src="not-too-modern_fridge", turn=180, tris=1400, height=1.85),
+    "kitchen_unit": dict(src="small_kitchen_with_oven", tris=6000, solid=True),
+    "hospital_bed": dict(src="hospital_bed", turn=90, tris=8000, height=1.1, squash=0.72),
+    "shop_fridge": dict(src="food_shop_showcase", tris=4000, height=2.16),
+    "clothes_rack_a": dict(src="wardrobe_rack", use=["rack 1"], turn=90, tris=2100, height=1.65),
+    "clothes_rack_b": dict(src="wardrobe_rack", use=["rack 2"], turn=90, tris=2200, height=1.65),
+    "slot_machine": dict(src="slot_machine", tris=1900, height=1.65),
+    "locker_row": dict(src="locker", keep_x=(-1000, 60), tris=1300, height=1.9),
+    "bunk_bed": dict(src="bunk_bed", tris=1300, height=1.67),
+    "church_pew": dict(src="church_pew", tris=2200, height=1.05),
     # towers, beach and boats
     "lifeguard_tower": dict(src="lifeguard_tower", tris=8000, height=9.6, size=2048),
     "watch_tower": dict(src="watch_tower", tris=4200, height=11.5, size=2048),
@@ -171,6 +188,19 @@ def palette(obj, name, out):
     bpy.ops.object.material_slot_remove_unused()
 
 
+def merge_slots(obj):
+    """Slots with the same colour and normal map become one: fewer draws."""
+    first, target = {}, {}
+    for k, slot in enumerate(obj.material_slots):
+        shader = shader_of(slot.material)
+        colour = image_behind(shader.inputs["Base Color"]) if shader else None
+        key = (colour.name, getattr(image_behind(shader.inputs["Normal"]), "name", ""), is_glass(slot.material, shader)) if colour else k
+        target[k] = first.setdefault(key, k)
+    for polygon in obj.data.polygons:
+        polygon.material_index = target[polygon.material_index]
+    bpy.ops.object.material_slot_remove_unused()
+
+
 def shader_of(material):
     return next((n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if material and material.node_tree else None
 
@@ -180,7 +210,7 @@ def is_glass(material, shader):
     return (not alpha.links and alpha.default_value < 0.7) or shader.inputs["Transmission Weight"].default_value > 0.5 or "glass" in material.name.lower()
 
 
-def convert(name, src, tris, use=None, drop=(), height=None, turn=0, size=1024, maps=None):
+def convert(name, src, tris, use=None, drop=(), height=None, turn=0, size=1024, maps=None, keep_x=None, squash=1, solid=False):
     folder, parts, budget = src, use, tris
     bpy.ops.wm.read_factory_settings(use_empty=True)
     base = os.path.join(SRC, folder)
@@ -209,6 +239,12 @@ def convert(name, src, tris, use=None, drop=(), height=None, turn=0, size=1024, 
         obj.shape_key_clear()
     obj.modifiers.clear()
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if keep_x:
+        part = bmesh.new()
+        part.from_mesh(obj.data)
+        bmesh.ops.delete(part, geom=[f for f in part.faces if not keep_x[0] < f.calc_center_median().x < keep_x[1]], context="FACES")
+        part.to_mesh(obj.data)
+        part.free()
     obj.data.transform(mathutils.Matrix.Rotation(math.radians(turn), 4, "Z"))
     before = triangles(obj)
     if before > budget * 1.1:
@@ -219,6 +255,8 @@ def convert(name, src, tris, use=None, drop=(), height=None, turn=0, size=1024, 
     obj.data.transform(mathutils.Matrix.Translation((-(low[0] + high[0]) / 2, -(low[1] + high[1]) / 2, -low[2])))
     if height:
         obj.data.transform(mathutils.Matrix.Scale(height / (high[2] - low[2]), 4))
+    if squash != 1:
+        obj.data.transform(mathutils.Matrix.Scale(squash, 4, (1, 0, 0)))
     bpy.context.view_layer.update()
     obj.name = name
 
@@ -233,6 +271,7 @@ def convert(name, src, tris, use=None, drop=(), height=None, turn=0, size=1024, 
             links.new(node.outputs[0], shader_of(material).inputs[socket])
     bpy.ops.object.material_slot_remove_unused()
     palette(obj, name, out)
+    merge_slots(obj)
     # Unity numbers the materials in the order in which the faces use them: put the faces in the order of the slots.
     mesh = bmesh.new()
     mesh.from_mesh(obj.data)
@@ -248,7 +287,7 @@ def convert(name, src, tris, use=None, drop=(), height=None, turn=0, size=1024, 
         if shader:
             opacity = shader.inputs["Alpha"]
             colour = image_behind(shader.inputs["Base Color"])
-            cut = bool(opacity.links) and colour is not None and colour.channels == 4
+            cut = bool(opacity.links) and colour is not None and colour.channels == 4 and not solid
             pane = is_glass(material, shader)
             if colour:
                 diff = f"{name}_{k}_diff.{'png' if cut else 'jpg'}"

@@ -1047,9 +1047,8 @@ namespace Game.EditorTools.World
             foreach (float x in new[] { -8.6f, 8.6f }) hall.Prop("vending_machine", new Vector3(x, 0f, 1.2f));
             foreach (float x in new[] { -7f, 7f })
             {
-                hall.Box(M.DarkTrim, new Vector3(x, 0f, 1.2f), new Vector3(1f, 1.8f, 0.55f));
-                hall.Box(M.Plain("M_B_Screen", new Color(0.2f, 0.6f, 0.9f), 0.8f), new Vector3(x, 1.15f, 0.92f), new Vector3(0.6f, 0.4f, 0.01f));
-                hall.Board(SignArt.SignMaterial, new Vector3(x, 2.05f, 0.9f), 1.6f, 0.2f, SignArt.Board("TICKETS"));
+                hall.Prop("ticket_machine", new Vector3(x, 0f, 1.2f));
+                hall.Board(SignArt.SignMaterial, new Vector3(x, 2.3f, 0.9f), 1.2f, 0.2f, SignArt.Board("TICKETS"));
             }
             hall.Pop();
             // Wall boards between the openings: the map first, then the station name and posters in turn.

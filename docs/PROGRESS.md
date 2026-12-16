@@ -109,6 +109,11 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-16 (later): ready made furniture (D-161)
+* 14 more downloaded models plus a home bed replace plain shapes in homes, shops, hospitals, casinos, barracks, churches and metro stations; storage racks, pallets, filing cabinets and the altar are better built. Credited in CREDITS.md.
+* New `tools/unity.sh room-shots` (`-only House,Shop` or `-props atm,fridge`): pictures of furnished test rooms in about a minute, no island build.
+* Waits for the next world build (only when the Owner asks): the island still has the old rooms.
+
 ## 2026-12-16: speed, ready made models, minimap and big map (D-157 to D-160)
 * Rooms load near the player, trees and grass have more steps of detail, the frame guard lightens far trees first: 35 fps or more at all 10 measured spots on the Mac mini, at full resolution (PERF_LOG).
 * Streets, crossings and stairs levelled, loose things set on the ground, rescue from under the map, new check `audit-walk`.

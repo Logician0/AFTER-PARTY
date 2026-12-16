@@ -63,8 +63,9 @@ case "$CMD" in
   place-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CapturePlaces ;;  # D-145, needs graphics
   nature)    run -quit -executeMethod Game.EditorTools.World.NatureAssets.Refresh ;;  # trees, plants, grass meshes in place
   model-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureModels "${@:2}" ;;  # D-158, needs graphics; -only id,id -lots Park:1,Plaza:0
+  room-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureRooms "${@:2}" ;;  # D-161, needs graphics; furnishes test rooms, the island is not touched; -only House,Shop
   interior-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureInteriors ;;  # needs graphics
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|model-shots|nature|city-shots|mountain-shots|land-shots|land-preview|story|map|prints|audit-access|audit-walk>" >&2; exit 64 ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|model-shots|room-shots|nature|city-shots|mountain-shots|land-shots|land-preview|story|map|prints|audit-access|audit-walk>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e

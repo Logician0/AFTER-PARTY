@@ -55,6 +55,20 @@ Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 * "Street stall" by Víctor Hernández (https://sketchfab.com/3d-models/street-stall-41e6a9883c4b4ac8bc476e167c949ff1), CC BY 4.0.
 * "Avika Street Food Cart" by AVIKA (https://sketchfab.com/3d-models/avika-street-food-cart-d54005c378fa45c3a06090d65a53fb23), CC BY 4.0.
 * "Vending Machine" by ¡Jacques (https://sketchfab.com/3d-models/vending-machine-f537e142a592428d85ca7a940be221d3), CC BY 4.0.
+* "Train Ticket Machine" by Nader.Kaseb (https://sketchfab.com/3d-models/train-ticket-machine-1dcdc3cc7052413f8822878470bca9c6), CC BY 4.0.
+* "ATM Machine" by local.yany (https://sketchfab.com/3d-models/atm-machine-a46268e7c6ad4950bf5b346ce3981568), CC BY 4.0.
+* "Toilet" by HippoStance (https://sketchfab.com/3d-models/toilet-132a8ee2af3a40d39d270fbed3d3666c), CC BY 4.0.
+* "Shower Cabin" by Heliona (https://sketchfab.com/3d-models/shower-cabin-e2c6a8dd490e4e4398378e1f6c9121a8), CC BY 4.0.
+* "Designer vessel on wooden vanity unit" by attilakozma (https://sketchfab.com/3d-models/designer-vessel-on-wooden-vanity-unit-b0b478131827419c8965132a19eb8993), CC BY 4.0.
+* "Not-too-modern fridge" by anDDDres (https://sketchfab.com/3d-models/not-too-modern-fridge-fe9bd6617f924ac096cb37e2157c4d2a), CC BY 4.0.
+* "Small Kitchen with Oven" by AleixoAlonso (https://sketchfab.com/3d-models/small-kitchen-with-oven-e783d6d64f8c453ab534bdde715b210d), CC BY 4.0.
+* "Hospital Bed" by Ansh_Singla (https://sketchfab.com/3d-models/hospital-bed-0e974ea6eb9a4c069c56f152ae5162a4), CC BY 4.0.
+* "Food shop showcase" by bretzel44 (https://sketchfab.com/3d-models/food-shop-showcase-9079bf17aacf4570a0c2b2587104c5ab), CC BY 4.0.
+* "Wardrobe Rack" by Khoa Nguyen (https://sketchfab.com/3d-models/wardrobe-rack-6cf5500314b34485b88e72d9a53b4855), CC BY 4.0.
+* "Slot_machine" by morrrtu1o (https://sketchfab.com/3d-models/slot-machine-d58181162e154af2ab73e8667db2e81d), CC BY 4.0.
+* "Locker" by neverfollow81 (https://sketchfab.com/3d-models/locker-41f55ae53fca41c3b861cebe5244b5dd), CC BY 4.0.
+* "Bunk Bed" by neverfollow81 (https://sketchfab.com/3d-models/bunk-bed-3ddab7a93381496eba3c36677e777912), CC BY 4.0.
+* "Church pew" by vadim92.34 (https://sketchfab.com/3d-models/church-pew-dedcd15abd9b4c3ab3ee5d667d17c7ce), CC BY 4.0.
 * "Modern Bus Stop Shelter" by Ottto3d (https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84), CC BY 4.0.
 * "Metal Billboard Advertising Single Sided [Free]" by Jotrain Models (https://sketchfab.com/3d-models/metal-billboard-advertising-single-sided-free-33c164cf9e4346d1b48eb0c49cb2643f), CC BY 4.0.
 * "Road Traffic Sign" by Solarliu (https://sketchfab.com/3d-models/road-traffic-sign-13eeb2da01c046a1a0fc8ce8a7e262ab), CC BY 4.0.

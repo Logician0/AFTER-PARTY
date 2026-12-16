@@ -20,7 +20,9 @@ namespace Game.EditorTools.World
         {
             public readonly float Width, Depth;
             public readonly System.Action<BuildingKit> Draw;
-            public Piece(float width, float depth, System.Action<BuildingKit> draw) { Width = width; Depth = depth; Draw = draw; }
+            public readonly bool Single; // at most one in a room
+            public Piece(float width, float depth, System.Action<BuildingKit> draw, bool single = false) { Width = width; Depth = depth; Draw = draw; Single = single; }
+            public Piece Once() => new Piece(Width, Depth, Draw, true);
         }
 
         /// <summary>Ground floor area (x, z) of the next building left empty for a mission to build in.</summary>
@@ -82,12 +84,13 @@ namespace Game.EditorTools.World
                         Rect cell = layout.Cells[i];
                         lit.Add(cell);
                         bool hall = interior.HasStairs && i == layout.Cells.Count - 1; // opens onto the stair landing
-                        if (!hall) AlongWalls(kit, cell, y, blocked, use == RoomKind.House && i == 0 ? Bathroom() : CellPieces(use, random), random);
+                        if (!hall) AlongWalls(kit, cell, y, blocked, use == RoomKind.House && i == 0 ? Bathroom() : CellPieces(use, random, cell), random, inOrder: true);
                     }
                 }
                 lit.Add(front);
                 WallPosters(kit, interior, floor, y, front, use, blocked);
-                AlongWalls(kit, front, y, blocked, WallPieces(use, interior.Floors), random);
+                if (use == RoomKind.Hall && floor == 0) AltarAtTheBack(kit, front, y, blocked);
+                AlongWalls(kit, front, y, blocked, WallPieces(use, rooms != null), random, inOrder: use == RoomKind.House);
                 if (CentrePiece(use, out Piece centre, out Vector2 spacing)) Rows(kit, front, y, blocked, centre, spacing);
                 foreach (Rect area in lit) Ceiling(kit, area, interior, floor, use);
                 Switches(kit, interior, floor, y, front, rooms); // every room has a light switch (D-147)
@@ -113,12 +116,12 @@ namespace Game.EditorTools.World
         static bool HasBackRooms(RoomKind use) => use == RoomKind.House || use == RoomKind.Office || use == RoomKind.Ward;
 
         /// <summary>What goes in a back room, shuffled per room.</summary>
-        static Piece[] CellPieces(RoomKind use, System.Random random)
+        static Piece[] CellPieces(RoomKind use, System.Random random, Rect cell)
         {
             Piece[] set;
             switch (use)
             {
-                case RoomKind.House: set = new[] { Bed(), Wardrobe(), Dresser(), Plant(random.Next(2)) }; break;
+                case RoomKind.House: set = new[] { cell.height > 3.8f ? Bed() : BedAlongWall(), Wardrobe(), Dresser(), Plant(random.Next(2)) }; break;
                 case RoomKind.Office: set = new[] { Desk(), Bookshelf(), Cabinet(), Plant(random.Next(2)) }; break;
                 case RoomKind.Ward: set = new[] { HospitalBed(), Cabinet(), Wheelchair(), TrashCan() }; break;
                 default: return new Piece[0];
@@ -128,6 +131,7 @@ namespace Game.EditorTools.World
                 int j = 1 + random.Next(i);
                 (set[i], set[j]) = (set[j], set[i]);
             }
+            for (int i = 0; i < set.Length; i++) set[i] = set[i].Once();
             return set;
         }
 
@@ -175,23 +179,23 @@ namespace Game.EditorTools.World
             }
         }
 
-        static Piece[] WallPieces(RoomKind use, int floors)
+        static Piece[] WallPieces(RoomKind use, bool bedrooms)
         {
             switch (use)
             {
                 case RoomKind.House:
-                    return floors == 1 ? new[] { Bed(), TvUnit(), Wardrobe(), Kitchen(), Lounge("Sofa_01"), FloorLamp(), Dresser(), Plant(0) }
-                                       : new[] { Kitchen(), Fridge(), Lounge("sofa_02"), TvUnit(), Bookshelf(), FloorLamp(), Plant(1), Armchair("ArmChair_01"), Dresser() };
-                case RoomKind.Hotel: return new[] { Counter(), Lounge("Sofa_01"), Armchair("modern_arm_chair_01"), Plant(0), Lounge("sofa_02"), Plant(1) };
+                    return bedrooms ? new[] { Kitchen().Once(), Lounge("sofa_02").Once(), TvUnit().Once(), Bookshelf(), FloorLamp(), Plant(1), Armchair("ArmChair_01"), Dresser().Once() }
+                                    : new[] { Bed().Once(), Kitchen().Once(), TvUnit().Once(), Wardrobe().Once(), Lounge("Sofa_01").Once(), FloorLamp(), Dresser().Once(), Plant(0) };
+                case RoomKind.Hotel: return new[] { Counter(), Model("atm").Once(), Lounge("Sofa_01"), Armchair("modern_arm_chair_01"), Plant(0), Lounge("sofa_02"), Plant(1) };
                 case RoomKind.Shop: return ShopWall();
                 case RoomKind.Office: return new[] { Desk(), Cabinet(), Bookshelf(), Desk(), Extinguisher(), Plant(1), TrashCan() };
                 case RoomKind.Ward: return new[] { HospitalBed(), HospitalBed(), Cabinet(), Wheelchair(), HospitalBed(), Extinguisher(), TrashCan() };
                 case RoomKind.Storage: return new[] { Rack(), MetalRack(), Crates(), Rack(), Barrels(), Boxes(), Extinguisher() };
-                case RoomKind.Hall: return new[] { Altar(), Plant(0), Plant(1) };
+                case RoomKind.Hall: return new[] { Plant(0), Model("painted_wooden_bench"), Plant(1), Model("wooden_bookshelf_worn").Once() };
                 case RoomKind.Barracks: return new[] { Bunk(), Locker(), Bunk(), Locker(), Crates() };
                 case RoomKind.Lab: return new[] { LabBench(), Cabinet(), LabBench(), Fridge(), Extinguisher() };
                 case RoomKind.Bar: return new[] { BarCounter(), BackBar(), Cooler(), Plant(0), BackBar() };
-                case RoomKind.Casino: return new[] { SlotMachines(), SlotMachines(), BarCounter(), BackBar(), SlotMachines(), Plant(0) };
+                case RoomKind.Casino: return new[] { SlotMachines(), SlotMachines(), BarCounter(), BackBar(), SlotMachines(), Model("atm").Once(), Plant(0) };
                 case RoomKind.Barn: return new[] { HayStack(), Workbench(), HayStack(), Pallet(), Barrels() };
                 case RoomKind.Garage: return new[] { Workbench(), ToolChest(), Rack(), Locker(), Tyres(), Barrels(), Extinguisher() };
                 default: return new Piece[0];
@@ -228,41 +232,69 @@ namespace Game.EditorTools.World
             return true;
         }
 
-        /// <summary>Walks each wall (north, west, east, south) placing pieces backed against it, 0.5 m apart.</summary>
-        static void AlongWalls(BuildingKit kit, Rect room, float y, List<Rect> blocked, Piece[] pieces, System.Random random)
+        /// <summary>
+        /// Walks each wall (north, west, east, south) placing pieces backed against it, 0.5 m apart: in turn from a random
+        /// one, or in order from the first. What is too wide for the rest of the wall, or is in the room already and wanted
+        /// once, is passed over. A piece in order waits for a place it fits, so a small bathroom still gets its shower.
+        /// </summary>
+        static void AlongWalls(BuildingKit kit, Rect room, float y, List<Rect> blocked, Piece[] pieces, System.Random random, bool inOrder = false)
         {
             if (pieces.Length == 0) return;
             int next = random.Next(pieces.Length);
+            if (inOrder) next = 0;
+            var placed = new bool[pieces.Length];
             for (int wall = 0; wall < 4; wall++)
             {
                 bool alongX = wall == 0 || wall == 3;
                 float length = alongX ? room.width : room.height;
                 for (float s = 0.3f; s < length;)
                 {
-                    Piece piece = pieces[next % pieces.Length];
-                    float w = piece.Width, d = piece.Depth;
-                    float c = s + w * 0.5f;
-                    Rect r;
-                    Vector3 at;
-                    float yaw;
-                    switch (wall)
+                    bool stood = false;
+                    for (int i = 0; i < pieces.Length && !stood; i++)
                     {
-                        case 0: r = new Rect(room.xMin + s, room.yMax - d, w, d); at = new Vector3(room.xMin + c, y, room.yMax - d * 0.5f); yaw = 0f; break;
-                        case 1: r = new Rect(room.xMin, room.yMax - s - w, d, w); at = new Vector3(room.xMin + d * 0.5f, y, room.yMax - c); yaw = -90f; break;
-                        case 2: r = new Rect(room.xMax - d, room.yMin + s, d, w); at = new Vector3(room.xMax - d * 0.5f, y, room.yMin + c); yaw = 90f; break;
-                        default: r = new Rect(room.xMax - s - w, room.yMin, w, d); at = new Vector3(room.xMax - c, y, room.yMin + d * 0.5f); yaw = 180f; break;
+                        int k = (next + i) % pieces.Length;
+                        Piece piece = pieces[k];
+                        if (piece.Single && placed[k] || s + piece.Width > length - 0.3f) continue;
+                        Rect r = AgainstWall(room, wall, s, piece, out Vector3 at, out float yaw);
+                        at.y = y;
+                        if (Fits(room, Grow(r, -0.01f), blocked))
+                        {
+                            kit.Place(at, yaw, piece.Draw);
+                            blocked.Add(Grow(r, 0.25f));
+                            s += piece.Width + 0.5f;
+                            placed[k] = stood = true;
+                            if (i == 0 || !inOrder) next = k + 1; // in order, what did not fit here is tried again further on
+                        }
+                        else if (!inOrder) break;
                     }
-                    if (s + w > length - 0.3f) break;
-                    if (Fits(room, Grow(r, -0.01f), blocked))
-                    {
-                        kit.Place(at, yaw, piece.Draw);
-                        blocked.Add(Grow(r, 0.25f));
-                        s += w + 0.5f;
-                        next++;
-                    }
-                    else s += 0.5f;
+                    if (!stood) s += 0.5f;
                 }
             }
+        }
+
+        /// <summary>Footprint, place and turn of a piece that starts s metres along a wall of the room.</summary>
+        static Rect AgainstWall(Rect room, int wall, float s, Piece piece, out Vector3 at, out float yaw)
+        {
+            float w = piece.Width, d = piece.Depth, c = s + w * 0.5f;
+            switch (wall)
+            {
+                case 0: at = new Vector3(room.xMin + c, 0f, room.yMax - d * 0.5f); yaw = 0f; return new Rect(room.xMin + s, room.yMax - d, w, d);
+                case 1: at = new Vector3(room.xMin + d * 0.5f, 0f, room.yMax - c); yaw = -90f; return new Rect(room.xMin, room.yMax - s - w, d, w);
+                case 2: at = new Vector3(room.xMax - d * 0.5f, 0f, room.yMin + c); yaw = 90f; return new Rect(room.xMax - d, room.yMin + s, d, w);
+                default: at = new Vector3(room.xMax - c, 0f, room.yMin + d * 0.5f); yaw = 180f; return new Rect(room.xMax - s - w, room.yMin, w, d);
+            }
+        }
+
+        /// <summary>The altar stands in the middle of the back wall, where the benches look.</summary>
+        static void AltarAtTheBack(BuildingKit kit, Rect room, float y, List<Rect> blocked)
+        {
+            Piece altar = Altar();
+            Rect r = AgainstWall(room, 0, (room.width - altar.Width) * 0.5f, altar, out Vector3 at, out float yaw);
+            r.yMin -= 0.8f;
+            if (!Fits(room, Grow(r, -0.01f), blocked)) return;
+            at += new Vector3(0f, y, -0.6f); // the priest stands behind it
+            kit.Place(at, yaw, altar.Draw);
+            blocked.Add(Grow(r, 0.4f));
         }
 
         /// <summary>A grid of one piece in the middle of the room, 1.2 m clear of the wall pieces.</summary>
@@ -299,34 +331,28 @@ namespace Game.EditorTools.World
                 k.Box(m, new Vector3(x * (w * 0.5f - inset), 0f, z * (d * 0.5f - inset)), new Vector3(thick, h, thick));
         }
 
-        static Piece Bed() => new Piece(2.2f, 2.1f, k =>
+        /// <summary>Made up double bed with a night stand.</summary>
+        static Piece Bed()
         {
-            k.Box(M.Wood, new Vector3(-0.3f, 0f, 0f), new Vector3(1.6f, 0.35f, 2.1f));
-            k.Box(M.Mattress, new Vector3(-0.3f, 0.35f, 0.03f), new Vector3(1.5f, 0.2f, 2f));
-            k.Box(Pastel(3), new Vector3(-0.3f, 0.55f, -0.35f), new Vector3(1.54f, 0.04f, 1.25f));
-            k.Box(M.Mattress, new Vector3(-0.3f, 0.55f, 0.75f), new Vector3(1.3f, 0.12f, 0.35f));
-            k.Box(M.Wood, new Vector3(-0.3f, 0f, 1.02f), new Vector3(1.6f, 1.1f, 0.06f));
-            k.Prop("painted_wooden_nightstand", new Vector3(0.82f, 0f, 0.75f));
-        });
-
-        static Piece HospitalBed() => new Piece(1f, 2.1f, k =>
-        {
-            Legs(k, 0.95f, 2f, 0.5f, M.Steel);
-            k.Box(M.Steel, new Vector3(0f, 0.5f, 0f), new Vector3(0.95f, 0.06f, 2f), bottom: true);
-            k.Box(M.Mattress, new Vector3(0f, 0.56f, 0f), new Vector3(0.9f, 0.14f, 1.95f));
-            k.Box(M.Steel, new Vector3(0f, 0f, 1f), new Vector3(0.95f, 1.05f, 0.05f));
-            k.Box(M.Fabric(new Color(0.55f, 0.75f, 0.78f)), new Vector3(0f, 0.7f, -0.3f), new Vector3(0.92f, 0.03f, 1.1f));
-        });
-
-        static Piece Bunk() => new Piece(1f, 2f, k =>
-        {
-            Legs(k, 1f, 2f, 1.8f, M.Steel, 0.04f, 0.05f);
-            foreach (float y in new[] { 0.3f, 1.2f })
+            Vector3 bed = InteriorProps.Size("home_bed"), stand = InteriorProps.Size("painted_wooden_nightstand");
+            float width = bed.x + stand.x + 0.04f;
+            return new Piece(width, bed.z, k =>
             {
-                k.Box(M.Steel, new Vector3(0f, y, 0f), new Vector3(0.95f, 0.05f, 1.95f), bottom: true);
-                k.Box(M.Fabric(new Color(0.36f, 0.4f, 0.27f)), new Vector3(0f, y + 0.05f, 0f), new Vector3(0.88f, 0.14f, 1.9f));
-            }
-        });
+                k.Prop("home_bed", new Vector3(-width * 0.5f + bed.x * 0.5f, 0f, 0f));
+                k.Prop("painted_wooden_nightstand", new Vector3(width * 0.5f - stand.x * 0.5f, 0f, bed.z * 0.5f - stand.z * 0.5f));
+            });
+        }
+
+        /// <summary>The same bed with its side to the wall, for bedrooms too short to walk past its foot.</summary>
+        static Piece BedAlongWall()
+        {
+            Vector3 bed = InteriorProps.Size("home_bed");
+            return new Piece(bed.z, bed.x, k => k.Prop("home_bed", Vector3.zero, -90f));
+        }
+
+        static Piece HospitalBed() => Model("hospital_bed");
+
+        static Piece Bunk() => Model("bunk_bed");
 
         static Piece Wardrobe() => Model("drawer_cabinet");
 
@@ -336,22 +362,23 @@ namespace Game.EditorTools.World
             k.Prop("Television_01", new Vector3(0f, InteriorProps.Size("painted_wooden_cabinet").y, 0.02f));
         });
 
-        static Piece Kitchen() => new Piece(2.6f, 0.65f, k =>
+        /// <summary>Sink, cupboards and oven with a shelf of crockery and the microwave above, and the fridge beside them.</summary>
+        static Piece Kitchen()
         {
-            k.Box(M.Wood, Vector3.zero, new Vector3(2.6f, 0.86f, 0.62f));
-            k.Box(M.Trim, new Vector3(0f, 0.86f, 0f), new Vector3(2.62f, 0.04f, 0.65f));
-            k.Box(M.Steel, new Vector3(0.6f, 0.9f, 0f), new Vector3(0.6f, 0.02f, 0.42f));
-            k.Box(M.Wood, new Vector3(0f, 1.5f, 0.12f), new Vector3(2.6f, 0.7f, 0.35f), bottom: true);
-            k.Prop("vintage_microwave", new Vector3(-0.75f, 0.9f, 0.05f));
-            Clutter(k, new Vector3(-0.08f, 0.9f, -0.05f), 0.26f, 0.16f, 4, Mess.Home);
-            Clutter(k, new Vector3(1.1f, 0.9f, 0f), 0.12f, 0.18f, 2, Mess.Home);
-        });
+            Vector3 unit = InteriorProps.Size("kitchen_unit"), fridge = InteriorProps.Size("fridge");
+            float width = unit.x + fridge.x + 0.03f, depth = Mathf.Max(unit.z, fridge.z), x = -width * 0.5f + unit.x * 0.5f, wall = depth * 0.5f;
+            return new Piece(width, depth, k =>
+            {
+                k.Prop("kitchen_unit", new Vector3(x, 0f, wall - unit.z * 0.5f));
+                k.Prop("fridge", new Vector3(width * 0.5f - fridge.x * 0.5f, 0f, wall - fridge.z * 0.5f));
+                foreach (float y in new[] { 1.45f, 1.85f }) k.Box(M.Wood, new Vector3(x, y, wall - 0.17f), new Vector3(unit.x, 0.035f, 0.34f), bottom: true);
+                k.Prop("vintage_microwave", new Vector3(x - 0.48f, 1.485f, wall - 0.19f));
+                Clutter(k, new Vector3(x + 0.32f, 1.485f, wall - 0.17f), 0.4f, 0.1f, 6, Mess.Home);
+                Clutter(k, new Vector3(x, 1.885f, wall - 0.17f), 0.7f, 0.1f, 7, Mess.Home);
+            });
+        }
 
-        static Piece Fridge() => new Piece(0.75f, 0.7f, k =>
-        {
-            k.Box(M.WhitePaint, Vector3.zero, new Vector3(0.75f, 1.8f, 0.7f));
-            k.Box(M.Steel, new Vector3(0.28f, 0.9f, -0.36f), new Vector3(0.03f, 0.5f, 0.03f));
-        });
+        static Piece Fridge() => Model("fridge");
 
         /// <summary>A model piece: its fitted footprint, nothing else.</summary>
         static Piece Model(string id)
@@ -455,13 +482,22 @@ namespace Game.EditorTools.World
             });
         }
 
-        static Piece Cabinet() => new Piece(0.5f, 0.6f, k => k.Box(M.Steel, Vector3.zero, new Vector3(0.5f, 1.3f, 0.6f)));
-
-        static Piece Locker() => new Piece(0.9f, 0.5f, k =>
+        /// <summary>Steel filing cabinet with four drawers.</summary>
+        static Piece Cabinet() => new Piece(0.5f, 0.62f, k =>
         {
-            k.Box(M.Fabric(new Color(0.3f, 0.38f, 0.32f)), Vector3.zero, new Vector3(0.9f, 1.9f, 0.5f));
-            for (int i = -1; i <= 1; i++) k.Box(M.DarkTrim, new Vector3(i * 0.3f, 0.2f, -0.255f), new Vector3(0.01f, 1.5f, 0.01f));
+            k.Box(M.DarkTrim, new Vector3(0f, 0f, 0.02f), new Vector3(0.48f, 1.3f, 0.56f));
+            k.Box(M.Steel, new Vector3(0f, 1.3f, 0.01f), new Vector3(0.5f, 0.02f, 0.6f), bottom: true);
+            foreach (float x in new[] { -0.245f, 0.245f }) k.Box(M.Steel, new Vector3(x, 0f, 0.01f), new Vector3(0.01f, 1.3f, 0.6f));
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 0.06f + i * 0.31f;
+                k.Box(M.Steel, new Vector3(0f, y, -0.27f), new Vector3(0.465f, 0.295f, 0.025f), bottom: true);
+                k.Box(M.DarkTrim, new Vector3(0f, y + 0.15f, -0.29f), new Vector3(0.14f, 0.02f, 0.02f), bottom: true);
+                k.Box(M.WhitePaint, new Vector3(0f, y + 0.2f, -0.284f), new Vector3(0.09f, 0.045f, 0.005f));
+            }
         });
+
+        static Piece Locker() => Model("locker_row");
 
         static Piece LabBench() => new Piece(2.4f, 0.8f, k =>
         {
@@ -472,24 +508,37 @@ namespace Game.EditorTools.World
             k.Cylinder(M.Glass, new Vector3(0.6f, 0.94f, 0.1f), 0.05f, 0.18f, 8);
         });
 
+        /// <summary>Pallet racking with cardboard boxes on three levels.</summary>
         static Piece Rack() => new Piece(3f, 1f, k =>
         {
             for (int x = -1; x <= 1; x += 2)
             for (int z = -1; z <= 1; z += 2)
                 k.Box(M.YellowPaint, new Vector3(x * 1.45f, 0f, z * 0.45f), new Vector3(0.08f, 3f, 0.08f));
+            Vector3 b = InteriorProps.Size("cardboard_box_01");
             for (int i = 0; i < 3; i++)
             {
                 float y = 0.15f + i * 1f;
                 k.Box(M.Steel, new Vector3(0f, y, 0f), new Vector3(3f, 0.05f, 1f), bottom: true);
-                for (int j = 0; j < 3; j++) k.Box(M.Cardboard, new Vector3(-1f + j * 1f, y + 0.05f, 0f), new Vector3(0.8f, 0.5f + 0.1f * ((i + j) % 3), 0.8f));
+                for (int j = 0; j < 5; j++)
+                {
+                    float x = -1.12f + j * 0.56f;
+                    if ((i * 3 + j) % 5 == 4) continue; // gaps where something was taken
+                    k.Prop("cardboard_box_01", new Vector3(x, y + 0.05f, 0f), (i * 7 + j * 11) % 13 - 6f);
+                    if ((i + j) % 2 == 0) k.Prop("cardboard_box_01", new Vector3(x + 0.02f, y + 0.05f + b.y, 0.02f), (i * 5 + j * 17) % 19 - 9f);
+                }
             }
         });
 
-        static Piece Pallet() => new Piece(1.2f, 1.2f, k =>
+        /// <summary>A wooden pallet loaded with cardboard boxes, two layers and a loose one on top.</summary>
+        static Piece Pallet() => new Piece(1.42f, 1.51f, k =>
         {
-            k.Box(M.Deck, Vector3.zero, new Vector3(1.2f, 0.15f, 1.2f));
-            k.Box(M.Cardboard, new Vector3(0f, 0.15f, 0f), new Vector3(1.1f, 0.9f, 1.1f));
-            k.Box(M.Cardboard, new Vector3(0.1f, 1.05f, -0.1f), new Vector3(0.7f, 0.5f, 0.7f));
+            Vector3 p = InteriorProps.Size("pallet_pile"), b = InteriorProps.Size("cardboard_box_01");
+            k.Prop("pallet_pile", Vector3.zero);
+            for (int layer = 0; layer < 2; layer++)
+            for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 1; z += 2)
+                k.Prop("cardboard_box_01", new Vector3(x * (b.x + 0.02f), p.y + layer * b.y, z * (b.z * 0.5f + 0.01f)), z < 0 ? 0f : 180f);
+            k.Prop("cardboard_box_01", new Vector3(0.1f, p.y + 2f * b.y, 0.1f), 24f);
         });
 
         static Piece Workbench() => new Piece(2f, 0.8f, k =>
@@ -549,18 +598,26 @@ namespace Game.EditorTools.World
             });
         }
 
-        static Piece Pew() => new Piece(3.2f, 0.7f, k =>
+        /// <summary>Two church benches end to end, looking to the back of the church.</summary>
+        static Piece Pew()
         {
-            k.Box(M.Wood, new Vector3(0f, 0.42f, 0f), new Vector3(3.2f, 0.06f, 0.45f), bottom: true);
-            k.Box(M.Wood, new Vector3(0f, 0.42f, 0.22f), new Vector3(3.2f, 0.5f, 0.05f));
-            k.Box(M.Wood, new Vector3(-1.55f, 0f, 0f), new Vector3(0.08f, 0.9f, 0.6f));
-            k.Box(M.Wood, new Vector3(1.55f, 0f, 0f), new Vector3(0.08f, 0.9f, 0.6f));
-        });
+            Vector3 size = InteriorProps.Size("church_pew");
+            return new Piece(size.x * 2f + 0.04f, size.z, k =>
+            {
+                for (int x = -1; x <= 1; x += 2) k.Prop("church_pew", new Vector3(x * (size.x * 0.5f + 0.02f), 0f, 0f), 180f);
+            });
+        }
 
+        /// <summary>Wooden altar under a white cloth, with candles and a vase.</summary>
         static Piece Altar() => new Piece(2.4f, 1f, k =>
         {
-            k.Box(M.WhitePaint, Vector3.zero, new Vector3(2.4f, 1f, 1f));
-            k.Box(M.Awning, new Vector3(0f, 1f, 0f), new Vector3(2.5f, 0.03f, 1.05f));
+            k.Box(M.Wood, Vector3.zero, new Vector3(2.1f, 0.94f, 0.8f));
+            k.Box(M.DarkTrim, Vector3.zero, new Vector3(2.2f, 0.1f, 0.9f));
+            k.Box(M.Wood, new Vector3(0f, 0.94f, 0f), new Vector3(2.4f, 0.06f, 1f), bottom: true);
+            k.Box(M.WhiteCanvas, new Vector3(0f, 0.62f, 0f), new Vector3(1.3f, 0.385f, 1.02f), bottom: true);
+            k.Prop("brass_candleholders", new Vector3(0f, 1.005f, 0.2f));
+            k.Prop("brass_vase_01", new Vector3(-0.95f, 1f, 0.1f));
+            k.Prop("brass_vase_01", new Vector3(0.95f, 1f, 0.1f), 90f);
         });
     }
 }

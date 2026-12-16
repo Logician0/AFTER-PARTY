@@ -1,0 +1,30 @@
+{
+ "materials": [
+  {
+   "name": "hospital_bed_0",
+   "diff": "hospital_bed_0_diff.jpg",
+   "nor": "hospital_bed_0_nor.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hospital_bed_1",
+   "diff": "hospital_bed_1_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "hospital_bed_2",
+   "diff": "hospital_bed_2_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.034,
+  1.1,
+  2.124
+ ]
+}

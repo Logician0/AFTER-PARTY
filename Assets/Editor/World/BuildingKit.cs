@@ -542,6 +542,9 @@ namespace Game.EditorTools.World
         /// <summary>The combined mesh (one submesh per material, in Materials order), not saved.</summary>
         public Mesh ToMesh(string name) => ToMesh(name, (m, t) => true, out _);
 
+        /// <summary>The same with the materials of its submeshes.</summary>
+        public Mesh ToMesh(string name, out Material[] materials) => ToMesh(name, (m, t) => true, out materials);
+
         int m_SoftFrom = -1;
         readonly List<(int from, int to)> m_Soft = new List<(int, int)>();
 

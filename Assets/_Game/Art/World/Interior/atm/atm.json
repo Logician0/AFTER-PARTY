@@ -1,0 +1,23 @@
+{
+ "materials": [
+  {
+   "name": "atm_0",
+   "diff": "atm_0_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "atm_1",
+   "diff": "atm_1_diff.jpg",
+   "nor": "",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  0.607,
+  1.57,
+  0.73
+ ]
+}

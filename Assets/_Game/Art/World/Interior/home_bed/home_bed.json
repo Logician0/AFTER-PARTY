@@ -1,0 +1,51 @@
+{
+ "materials": [
+  {
+   "name": "home_bed_runner",
+   "diff": "home_bed_runner_diff.jpg",
+   "nor": "home_bed_runner_nor_gl.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "home_bed_walnut",
+   "diff": "home_bed_walnut_diff.jpg",
+   "nor": "home_bed_walnut_nor_gl.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "home_bed_linen",
+   "diff": "home_bed_linen_diff.jpg",
+   "nor": "home_bed_linen_nor_gl.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "home_bed_duvet",
+   "diff": "home_bed_duvet_diff.jpg",
+   "nor": "home_bed_duvet_nor_gl.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "home_bed_cushion",
+   "diff": "home_bed_cushion_diff.jpg",
+   "nor": "home_bed_cushion_nor_gl.jpg",
+   "alpha": "",
+   "glass": false
+  },
+  {
+   "name": "home_bed_boucle",
+   "diff": "home_bed_boucle_diff.jpg",
+   "nor": "home_bed_boucle_nor_gl.jpg",
+   "alpha": "",
+   "glass": false
+  }
+ ],
+ "size": [
+  1.671,
+  1.478,
+  2.113
+ ]
+}

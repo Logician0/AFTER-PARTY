@@ -308,6 +308,20 @@ Every third party asset, logged at import (Bible 26.6). CC0, CC BY, or otherwise
 | Sketchfab "Street stall" | https://sketchfab.com/3d-models/street-stall-41e6a9883c4b4ac8bc476e167c949ff1 | Víctor Hernández | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | street food, markets (D-158) |
 | Sketchfab "Avika Street Food Cart" | https://sketchfab.com/3d-models/avika-street-food-cart-d54005c378fa45c3a06090d65a53fb23 | AVIKA | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | street food, markets (D-158) |
 | Sketchfab "Vending Machine" | https://sketchfab.com/3d-models/vending-machine-f537e142a592428d85ca7a940be221d3 | ¡Jacques | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | stations and bus stops (D-158) |
+| Sketchfab "Train Ticket Machine" | https://sketchfab.com/3d-models/train-ticket-machine-1dcdc3cc7052413f8822878470bca9c6 | Nader.Kaseb | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | metro stations (D-161) |
+| Sketchfab "ATM Machine" | https://sketchfab.com/3d-models/atm-machine-a46268e7c6ad4950bf5b346ce3981568 | local.yany | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | shops, hotels, casinos (D-161) |
+| Sketchfab "Toilet" | https://sketchfab.com/3d-models/toilet-132a8ee2af3a40d39d270fbed3d3666c | HippoStance | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | bathrooms (D-161) |
+| Sketchfab "Shower Cabin" | https://sketchfab.com/3d-models/shower-cabin-e2c6a8dd490e4e4398378e1f6c9121a8 | Heliona | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | bathrooms (D-161) |
+| Sketchfab "Designer vessel on wooden vanity unit" | https://sketchfab.com/3d-models/designer-vessel-on-wooden-vanity-unit-b0b478131827419c8965132a19eb8993 | attilakozma | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | bathrooms (D-161) |
+| Sketchfab "Not-too-modern fridge" | https://sketchfab.com/3d-models/not-too-modern-fridge-fe9bd6617f924ac096cb37e2157c4d2a | anDDDres | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | kitchens, labs (D-161) |
+| Sketchfab "Small Kitchen with Oven" | https://sketchfab.com/3d-models/small-kitchen-with-oven-e783d6d64f8c453ab534bdde715b210d | AleixoAlonso | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | kitchens (D-161) |
+| Sketchfab "Hospital Bed" | https://sketchfab.com/3d-models/hospital-bed-0e974ea6eb9a4c069c56f152ae5162a4 | Ansh_Singla | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | hospital wards (D-161) |
+| Sketchfab "Food shop showcase" | https://sketchfab.com/3d-models/food-shop-showcase-9079bf17aacf4570a0c2b2587104c5ab | bretzel44 | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | shops, bars (D-161) |
+| Sketchfab "Wardrobe Rack" | https://sketchfab.com/3d-models/wardrobe-rack-6cf5500314b34485b88e72d9a53b4855 | Khoa Nguyen | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | clothes shops (D-161) |
+| Sketchfab "Slot_machine" | https://sketchfab.com/3d-models/slot-machine-d58181162e154af2ab73e8667db2e81d | morrrtu1o | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | casinos (D-161) |
+| Sketchfab "Locker" | https://sketchfab.com/3d-models/locker-41f55ae53fca41c3b861cebe5244b5dd | neverfollow81 | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | barracks, garages (D-161) |
+| Sketchfab "Bunk Bed" | https://sketchfab.com/3d-models/bunk-bed-3ddab7a93381496eba3c36677e777912 | neverfollow81 | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | barracks (D-161) |
+| Sketchfab "Church pew" | https://sketchfab.com/3d-models/church-pew-dedcd15abd9b4c3ab3ee5d667d17c7ce | vadim92.34 | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | churches (D-161) |
 | Sketchfab "Modern Bus Stop Shelter" | https://sketchfab.com/3d-models/modern-bus-stop-shelter-2904d92a65b947e7bed44319bc320e84 | Ottto3d | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | bus stops (D-158) |
 | Sketchfab "Metal Billboard Advertising Single Sided [Free]" | https://sketchfab.com/3d-models/metal-billboard-advertising-single-sided-free-33c164cf9e4346d1b48eb0c49cb2643f | Jotrain Models | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | street billboards (D-158) |
 | Sketchfab "Road Traffic Sign" | https://sketchfab.com/3d-models/road-traffic-sign-13eeb2da01c046a1a0fc8ce8a7e262ab | Solarliu | CC BY 4.0 | yes, CREDITS.md | 2026-12-16 | traffic lights (D-158) |
