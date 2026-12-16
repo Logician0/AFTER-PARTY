@@ -109,6 +109,12 @@
 2. Loot points and street props (B-021), characters from the character sheets.
 3. Tree billboards for far views, shore foam, wind (B-019).
 
+## 2026-12-17: Infected Doctor, coat with physics (D-162)
+* Prefab `ZMB_InfectedDoctor`, definition `CHR_zombie_infected_doctor`, built by `tools/unity.sh doctor`. Uses the shared zombie animations.
+* Walk test in a running game: shoes within 1.6 cm of the floor, hem swings 2.5 cm, coat and belly stretch 0%.
+* Tests: EditMode 129/129, PlayMode 38/38.
+* Not done: he is not placed on the island, and nobody has played against him.
+
 ## 2026-12-16 (later): ready made furniture (D-161)
 * 14 more downloaded models plus a home bed replace plain shapes in homes, shops, hospitals, casinos, barracks, churches and metro stations; storage racks, pallets, filing cabinets and the altar are better built. Credited in CREDITS.md.
 * New `tools/unity.sh room-shots` (`-only House,Shop` or `-props atm,fridge`): pictures of furnished test rooms in about a minute, no island build.

@@ -21,3 +21,4 @@
 - [ ] Decide the AI generated asset policy (Bible 26.1 item 4).
 - [ ] Approve the vertical slice art test after Phase 3.
 - [ ] Optional: sign in to Sketchfab in the app's browser if you want more models from there (doors, walkie talkie, breaker panel, G-class car; all CC Attribution).
+- [ ] Check that the service which made the 3D character models allows use in a released game (needed before release for the Infected Doctor and every other generated character, D-162).

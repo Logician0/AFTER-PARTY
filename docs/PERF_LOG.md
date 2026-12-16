@@ -72,3 +72,8 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 * Costs in the thickest jungle: trees and plants about 20 ms, grass about 10 ms, ambient occlusion about 2 ms.
 * Memory 1.7 to 2.0 GB. Mac build 1653 MB in 16 min. Numbers vary about 15% with the heat of the machine.
 * Not measured: a Windows PC, and fights with many zombies.
+
+## 2026-12-17 Infected Doctor coat (D-162)
+* One coat, one frame: 0.32 ms of processor time, measured in the editor on the Mac mini M4. Not measured in a player build.
+* Detail levels 249,000, 88,000 and 24,000 triangles. Art folder 54 MB.
+* Not measured: several doctors at once on the island.

@@ -44,6 +44,7 @@ case "$CMD" in
   mansion)   run -quit -executeMethod Game.EditorTools.MansionSliceBuilder.Build ;;
   island-preview) run -quit -executeMethod Game.EditorTools.World.IslandPreview.Write ;;
   zombies)   run -quit -executeMethod Game.EditorTools.Characters.ZombieAssets.Build ;;  # character roster (D-135)
+  doctor)    run -quit -executeMethod Game.EditorTools.Characters.DoctorAssets.Build ;;  # infected doctor with live coat (D-162)
   world)     run -quit -executeMethod Game.EditorTools.World.WorldBuilder.Build ;;
   story)     run -quit -executeMethod Game.EditorTools.World.IslandStory.Run ;;  # chapters 6 to 8 only (D-149)
   map)       "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.MapBuilder.Run ;;  # minimap and big map in place, with pictures (D-159)
@@ -65,13 +66,13 @@ case "$CMD" in
   model-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureModels "${@:2}" ;;  # D-158, needs graphics; -only id,id -lots Park:1,Plaza:0
   room-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureRooms "${@:2}" ;;  # D-161, needs graphics; furnishes test rooms, the island is not touched; -only House,Shop
   interior-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureInteriors ;;  # needs graphics
-  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|model-shots|room-shots|nature|city-shots|mountain-shots|land-shots|land-preview|story|map|prints|audit-access|audit-walk>" >&2; exit 64 ;;
+  *) echo "Usage: $0 <compile|setup|packages|test-edit|test-play|build-win|build-mac|bake|validate|mansion|island-preview|world|shots|location-shots|interior-shots|bake-island|place-shots|model-shots|room-shots|nature|city-shots|mountain-shots|land-shots|land-preview|story|map|prints|audit-access|audit-walk|doctor>" >&2; exit 64 ;;
 esac
 CODE=$?
 set -e
 
 # Surface compile errors and our own log lines.
-grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|\[WalkAudit\]|\[MapBuilder\]|Scripts have compiler errors" "$LOG" | awk '!seen[$0]++' | tail -80 || true
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|\[WalkAudit\]|\[MapBuilder\]|\[DoctorAssets\]|Scripts have compiler errors" "$LOG" | awk '!seen[$0]++' | tail -80 || true
 case "$CMD" in test-*)
   [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
   [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"

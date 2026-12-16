@@ -55,3 +55,4 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-050 | 2026-12-12 | On some shophouses the canopy hides the lower half of the name board when seen from close by. |
 | B-051 | 2026-12-12 | The game has no sound yet: wind and footsteps in snow, stove fire, waterfall, doors and zombies need audio. |
 | B-053 | 2026-12-15 | The island light bake needs more memory than the 16 GB development Mac has and swaps to the internal disk: keep about 20 GB free there (it used about 15 GB), or bake the island in smaller parts. |
+| B-054 | 2026-12-17 | Infected Doctor: spawn him on the island, finger and jaw bones, physics for sleeves and trousers if wanted, and a walk clip of his own (the shared zombie clip drags the left foot on its toes). |
