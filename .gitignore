@@ -59,3 +59,15 @@ sysinfo.txt
 /Assets/_Game/Data/World/Lighting/APV_*
 /Assets/_Game/Scenes/World/*
 !/Assets/_Game/Scenes/World/.gitkeep
+
+# Character art not to be published in the public repo: the Owner's own protagonist (D-163) and the CGTrader player model (D-164). Kept on the drive only.
+Assets/_Game/Art/Characters/Adrian/Models/
+Assets/_Game/Art/Characters/Adrian/Models.meta
+Assets/_Game/Art/Characters/Adrian/Textures/
+Assets/_Game/Art/Characters/Adrian/Textures.meta
+Assets/_Game/Art/Characters/Hero/Models/
+Assets/_Game/Art/Characters/Hero/Models.meta
+Assets/_Game/Art/Characters/Hero/Animations/
+Assets/_Game/Art/Characters/Hero/Animations.meta
+Assets/_Game/Art/Characters/Hero/Textures/
+Assets/_Game/Art/Characters/Hero/Textures.meta

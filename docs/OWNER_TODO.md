@@ -14,6 +14,11 @@
 - [ ] Character reference sheets (Adrian, Marcus, Elena, Isabelle, Victor, Maya, Lucas, Captain Daniel, Kellerman and the roster).
 - [ ] Playtest the mansion slice M01 to M05 and say what feels wrong (layout of the service wing, where the ten parts are, the driving).
 
+## Now
+- [ ] Player character (D-164): open https://www.cgtrader.com/items/6099796 and tell me the license line (for example "Royalty Free") and whether it says "No AI" or "Editorial". Needed before release.
+- [ ] Better player animations (B-055): sign in at mixamo.com with your free Adobe account and download the clips I list, as FBX for Unity, "Without Skin", 30 fps. Put them in Character_Production/09_Base_Meshes/Leather_Jacket_Man/mixamo.
+- [ ] Try the player: open Unity, menu Game > Dev > Open Animation Test Scene, press Play. WASD move, Shift sprint, Ctrl crouch, Space jump, right mouse aim, V switch shoulder.
+
 ## Later
 - [ ] Put the updated design document (8 km², first person, mansion story) in the project folder.
 - [ ] Name the game and choose a UI accent colour.

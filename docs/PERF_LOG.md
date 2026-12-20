@@ -77,3 +77,7 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 * One coat, one frame: 0.32 ms of processor time, measured in the editor on the Mac mini M4. Not measured in a player build.
 * Detail levels 249,000, 88,000 and 24,000 triangles. Art folder 54 MB.
 * Not measured: several doctors at once on the island.
+
+## 2026-12-20: third person player (D-163, D-164)
+* Animation test scene, scripted run of about 17 s at 60 frames: worst frame 3.6 ms in the editor on the Mac mini M4 (includes filming). Not measured in a player build.
+* Player character detail levels 310,000, 60,000 and 15,000 triangles; four 2K textures. Hero art folder about 55 MB (model 16 MB, idle source 25 MB).

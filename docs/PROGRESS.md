@@ -1,6 +1,7 @@
 # Progress
 
 **Current milestone:** master spec milestone 5 (story M06 to M15). Chapters 6 to 8 done with placeholders (D-149); next M09 onward.
+**Latest (2026-12-20):** third person player on the Owner's new character (D-163, D-164). Test scene `Scenes/Dev/AnimationTest.unity`; island not rebuilt. The repo is public, so both character models and their textures stay on the drive only (.gitignore); a fresh clone needs them copied in. Shared Quaternius clips look poor on him; waiting for the Owner's Mixamo download (B-055) and the license line. Tests: EditMode 133/133, PlayMode ThirdPersonTests passed (response 1 frame, speeds exact, no bone stretch, camera never inside walls, worst frame 3.6 ms).
 **Phase 0:** done (2026-12-11). SSD is APFS (D-117); the Windows build succeeds and only needs a run on a real Windows PC by the Owner.
 
 ## Milestone 1 (2026-12-10): first person mansion slice

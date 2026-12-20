@@ -56,3 +56,6 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-051 | 2026-12-12 | The game has no sound yet: wind and footsteps in snow, stove fire, waterfall, doors and zombies need audio. |
 | B-053 | 2026-12-15 | The island light bake needs more memory than the 16 GB development Mac has and swaps to the internal disk: keep about 20 GB free there (it used about 15 GB), or bake the island in smaller parts. |
 | B-054 | 2026-12-17 | Infected Doctor: spawn him on the island, finger and jaw bones, physics for sleeves and trousers if wanted, and a walk clip of his own (the shared zombie clip drags the left foot on its toes). |
+| B-055 | 2026-12-20 | Player animations: replace the Quaternius clips with Mixamo ones on the new character (idle variants, walk, jog, run, sprint, strafe, backward, turns, crouch, jump, land); the Owner downloads them with an Adobe sign in. Then write ANIMATION_REQUIREMENTS.md and the animation manifest from the final clip list. |
+| B-056 | 2026-12-20 | Put the third person player on the island and in the mansion at the next rebuild the Owner asks for (D-163). |
+| B-057 | 2026-12-20 | Adrian (D-163) stays in the project as a second character model; decide whether he is kept. His face has a faint seam across the nose at the reduced detail level. |

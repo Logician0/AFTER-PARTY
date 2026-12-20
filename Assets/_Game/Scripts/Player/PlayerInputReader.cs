@@ -25,6 +25,8 @@ namespace Game.Player
         readonly InputAction m_Scroll;
         readonly InputAction m_Next;
         readonly InputAction m_Previous;
+        readonly InputAction m_Aim;
+        readonly InputAction m_Shoulder;
         readonly InputAction[] m_Slots = new InputAction[4];
 
         /// <summary>Mouse degrees per pixel.</summary>
@@ -60,11 +62,15 @@ namespace Game.Player
             m_Scroll = new InputAction("WeaponScroll", InputActionType.Value, "<Mouse>/scroll/y");
             m_Next = new InputAction("NextWeapon", InputActionType.Button, "<Gamepad>/dpad/right");
             m_Previous = new InputAction("PreviousWeapon", InputActionType.Button, "<Gamepad>/dpad/left");
+            m_Aim = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
+            m_Aim.AddBinding("<Gamepad>/leftTrigger");
+            m_Shoulder = new InputAction("ShoulderSwitch", InputActionType.Button, "<Keyboard>/v");
+            m_Shoulder.AddBinding("<Gamepad>/rightStickPress");
             for (int i = 0; i < m_Slots.Length; i++)
                 m_Slots[i] = new InputAction($"WeaponSlot{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
         }
 
-        InputAction[] All => new[] { m_Move, m_Look, m_GamepadLook, m_Sprint, m_Crouch, m_Jump, m_LeanLeft, m_LeanRight, m_Interact, m_Attack,
+        InputAction[] All => new[] { m_Move, m_Look, m_GamepadLook, m_Sprint, m_Crouch, m_Jump, m_LeanLeft, m_LeanRight, m_Interact, m_Attack, m_Aim, m_Shoulder,
             m_Reload, m_Scroll, m_Next, m_Previous, m_Slots[0], m_Slots[1], m_Slots[2], m_Slots[3] };
 
         public void Enable()
@@ -104,6 +110,8 @@ namespace Game.Player
                 ReloadPressed = m_Reload.WasPressedThisFrame(),
                 WeaponSlot = slot,
                 WeaponCycle = cycle,
+                AimHeld = m_Aim.IsPressed(),
+                ShoulderSwitchPressed = m_Shoulder.WasPressedThisFrame(),
             };
         }
 
