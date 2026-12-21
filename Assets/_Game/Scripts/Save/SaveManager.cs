@@ -6,6 +6,7 @@ using Game.Player;
 using Game.Story;
 using Game.Survival;
 using Game.Vehicles;
+using Game.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -30,6 +31,15 @@ namespace Game.Save
         [SerializeField] List<WeaponDefinition> m_Weapons = new List<WeaponDefinition>();
         [SerializeField] List<string> m_CheckpointFlags = new List<string>();
 
+        /// <summary>Whether saves go to the disk now: never from Test and Explore, so that it cannot touch the story.</summary>
+        static bool OnDisk => WriteToDisk && !GameSession.Exploring;
+
+        /// <summary>The story save on the disk, or null when there is none.</summary>
+        public static SaveData Stored() => WriteToDisk ? SaveFiles.Read() : null;
+
+        /// <summary>Every weapon the game can give back from a save.</summary>
+        public IReadOnlyList<WeaponDefinition> Weapons => m_Weapons;
+
         /// <summary>The last save made this session (also kept in memory for tests).</summary>
         public SaveData LastSave { get; private set; }
 
@@ -53,7 +63,9 @@ namespace Game.Save
             if (Pending == null) return;
             SaveData data = Pending;
             Pending = null;
+            LastSave = data;
             RestorePlayer(data);
+            ArrivalHold.Begin(m_Player); // the land there may not be loaded yet
         }
 
         void OnDestroy() => Services.Unregister(this);
@@ -111,7 +123,7 @@ namespace Game.Save
             foreach (DroppedItem drop in DroppedItem.All)
                 data.Dropped.Add(new SavedDrop { Id = drop.Stack.Id, Count = drop.Stack.Count, Position = drop.Ground });
             LastSave = data;
-            if (WriteToDisk)
+            if (OnDisk)
             {
                 try { SaveFiles.Write(data); }
                 catch (System.Exception e) { Debug.LogWarning("[SaveManager] Could not write save: " + e.Message); }
@@ -136,7 +148,7 @@ namespace Game.Save
         /// <summary>Reloads the scene and applies the given save (default: the slot on disk, else the last save).</summary>
         public void Load(SaveData data = null)
         {
-            data ??= (WriteToDisk ? SaveFiles.Read() : null) ?? LastSave;
+            data ??= (OnDisk ? SaveFiles.Read() : null) ?? LastSave;
             if (data == null)
             {
                 GameEvents.RaiseNotice("There is no saved game to load");

@@ -124,7 +124,7 @@ namespace Game.Cutscenes
             m_SkipHeld = 0f;
             if (entry.Blocking)
             {
-                m_TimeScaleBefore = Time.timeScale;
+                m_TimeScaleBefore = Game.World.ArrivalHold.Active ? 1f : Time.timeScale; // the wait for the land ends by itself
                 Time.timeScale = 0f;
             }
             m_Root.SetActive(true);

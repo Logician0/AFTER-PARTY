@@ -17,6 +17,9 @@ namespace Game.Combat
         public float Fraction => Pool.Fraction;
         public bool IsDead => Pool.IsDead;
 
+        /// <summary>Takes no damage at all while true (Test and Explore).</summary>
+        public bool Invulnerable { get; set; }
+
         public event Action<DamageInfo> Damaged;
         public event Action<DamageInfo> Died;
 
@@ -29,7 +32,7 @@ namespace Game.Combat
 
         public void TakeDamage(DamageInfo damage)
         {
-            if (IsDead) return;
+            if (IsDead || Invulnerable) return;
             bool killed = Pool.Damage(damage.Amount);
             Damaged?.Invoke(damage);
             if (killed) Died?.Invoke(damage);

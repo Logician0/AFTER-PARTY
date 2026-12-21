@@ -18,8 +18,9 @@ namespace Game.EditorTools
     /// </summary>
     public static class BuildTools
     {
-        const string k_ProductName = "GAME_NAME";
-        const string k_CompanyName = "GAME_COMPANY";
+        const string k_ProductName = Game.Core.GameInfo.k_GameName;
+        const string k_CompanyName = k_ProductName; // no studio name yet; with the product name it says where saves lie
+        const string k_Icon = "Assets/_Game/Art/UI/AppIcon.png"; // drawn by tools/art/app_art.py
 
         const string k_BootScene = "Assets/_Game/Scenes/Boot/Boot.unity";
         const string k_MainMenuScene = "Assets/_Game/Scenes/MainMenu/MainMenu.unity";
@@ -56,8 +57,7 @@ namespace Game.EditorTools
                 .Concat(EditorBuildSettings.scenes.Where(s => !core.Contains(s.path)))
                 .ToArray();
 
-            PlayerSettings.productName = k_ProductName;
-            PlayerSettings.companyName = k_CompanyName;
+            ApplyIdentity();
             // IL2CPP for Windows is unavailable when building on a Mac (Bible 30.2).
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.colorSpace = ColorSpace.Linear;
@@ -102,11 +102,11 @@ namespace Game.EditorTools
         static string BuildRoot =>
             Environment.GetEnvironmentVariable("GAME_BUILD_ROOT") is { Length: > 0 } root ? root : "Builds";
 
-        /// <summary>Builds &lt;BuildRoot&gt;/Windows/GAME_NAME.exe (64 bit, Mono, LZ4).</summary>
+        /// <summary>Builds &lt;BuildRoot&gt;/Windows/After the Party.exe (64 bit, Mono, LZ4).</summary>
         public static void BuildWindows() =>
             Build(BuildTarget.StandaloneWindows64, Path.Combine(BuildRoot, "Windows", $"{k_ProductName}.exe"));
 
-        /// <summary>Builds &lt;BuildRoot&gt;/Mac/GAME_NAME.app.</summary>
+        /// <summary>Builds &lt;BuildRoot&gt;/Mac/After the Party.app.</summary>
         public static void BuildMac() =>
             Build(BuildTarget.StandaloneOSX, Path.Combine(BuildRoot, "Mac", $"{k_ProductName}.app"));
 
@@ -135,8 +135,20 @@ namespace Game.EditorTools
             Debug.LogWarning("[BuildTools] ValidateAssets is implemented in Phase 5 (BACKLOG B-002).");
         }
 
+        /// <summary>Name and icon of the application.</summary>
+        static void ApplyIdentity()
+        {
+            PlayerSettings.productName = k_ProductName;
+            PlayerSettings.companyName = k_CompanyName;
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(k_Icon);
+            if (icon == null) throw new Exception($"[BuildTools] No icon at {k_Icon}");
+            int[] sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Application);
+            PlayerSettings.SetIcons(NamedBuildTarget.Standalone, Enumerable.Repeat(icon, sizes.Length).ToArray(), IconKind.Application);
+        }
+
         static void Build(BuildTarget target, string locationPath)
         {
+            ApplyIdentity();
             Directory.CreateDirectory(Path.GetDirectoryName(locationPath)!);
             var options = new BuildPlayerOptions
             {

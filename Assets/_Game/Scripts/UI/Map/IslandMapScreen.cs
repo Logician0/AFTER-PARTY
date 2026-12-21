@@ -117,7 +117,8 @@ namespace Game.UI
             bar.rectTransform.pivot = new Vector2(0.5f, 0f);
             Text hint = UiFactory.CreateText(bar.transform, "Hint", 20, TextAnchor.MiddleCenter);
             UiFactory.Stretch(hint.rectTransform);
-            hint.text = "Click: set marker     Right click: remove marker     Drag: move     Scroll: zoom in and out     Space: back to you     M: close";
+            hint.text = "Click: set marker     Right click: remove marker     Drag: move     Scroll: zoom in and out     Space: back to you     " +
+                        (GameSession.Exploring ? "T: go to the marker     " : "") + "M: close";
             return m_Root;
         }
 
