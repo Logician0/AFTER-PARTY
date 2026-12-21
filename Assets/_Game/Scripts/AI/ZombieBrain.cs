@@ -89,6 +89,7 @@ namespace Game.AI
 
         void Awake()
         {
+            ZombieGait.Give(this);
             m_Agent = GetComponent<NavMeshAgent>();
             m_Health = GetComponent<Health>();
             m_Agent.speed = m_ChaseSpeed;
@@ -198,14 +199,17 @@ namespace Game.AI
         void Chase(float dt)
         {
             m_RepathTimer -= dt;
+            bool repath = m_RepathTimer <= 0f;
+            if (repath)
+            {
+                m_RepathTimer = m_RepathInterval;
+                LocalNavMesh.Want(m_Target);
+                if (!m_Agent.isActiveAndEnabled || !m_Agent.isOnNavMesh) FindGround();
+            }
             if (m_Agent.isActiveAndEnabled && m_Agent.isOnNavMesh)
             {
                 m_Agent.isStopped = false;
-                if (m_RepathTimer <= 0f)
-                {
-                    m_Agent.SetDestination(m_Target.position);
-                    m_RepathTimer = m_RepathInterval;
-                }
+                if (repath) m_Agent.SetDestination(m_Target.position);
             }
             else
             {
@@ -217,6 +221,15 @@ namespace Game.AI
                     next.y = ground.point.y; // follow terrain when there is no NavMesh
                 transform.position = next;
             }
+        }
+
+        /// <summary>Steps onto the NavMesh once there is one here; without it the agent would only hold the body fast.</summary>
+        void FindGround()
+        {
+            m_Agent.enabled = false;
+            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit ground, 1f, NavMesh.AllAreas)) return;
+            transform.position = ground.position;
+            m_Agent.enabled = true;
         }
 
         /// <summary>Keeps direct steering out of walls: what is left of a step after sliding along whatever it runs into.</summary>

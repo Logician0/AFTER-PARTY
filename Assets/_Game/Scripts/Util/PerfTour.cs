@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Game.Core;
 using Game.Cutscenes;
 using Game.Player;
 using Game.Sky;
+using Game.Story;
 using Game.World;
 using Unity.Profiling;
 using UnityEngine;
@@ -21,14 +23,15 @@ namespace Game.Util
     /// and walking are written to perf.csv with a picture of each spot. <c>-perfParts</c> also measures the first spot with parts of the world
     /// switched off, to show what costs the time. A spot line may go on with an hour of the day and a weather ("22 Storm"); a
     /// name starting with "drive" crosses the island at 14 m/s for half a minute. <c>-perfSweep &lt;metres&gt;</c> then looks in
-    /// four directions from a grid of places over the whole island (perf_sweep.csv, slowest first). Without arguments it does nothing.
+    /// four directions from a grid of places over the whole island (perf_sweep.csv, slowest first). <c>-perfOutbreak</c> lets the
+    /// island's infected out first. Without arguments it does nothing.
     /// </summary>
     public sealed class PerfTour : MonoBehaviour
     {
         const float k_Settle = 8f, k_Measure = 6f;
 
         string m_Spots, m_Out;
-        bool m_Parts;
+        bool m_Parts, m_Outbreak;
         float m_Sweep;
         readonly StringBuilder m_Table = new StringBuilder("spot,frames,mean ms,p95 ms,worst ms,cpu main ms,cpu render ms,gpu ms,frames over 33 ms,picture size,draw calls,triangles M,memory MB\n");
         readonly FrameTiming[] m_Timing = new FrameTiming[1];
@@ -38,13 +41,14 @@ namespace Game.Util
         {
             string[] args = System.Environment.GetCommandLineArgs();
             string spots = null, output = ".";
-            bool parts = false;
+            bool parts = false, outbreak = false;
             float sweep = 0f;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-perfTour" && i + 1 < args.Length) spots = args[i + 1];
                 if (args[i] == "-perfOut" && i + 1 < args.Length) output = args[i + 1];
                 if (args[i] == "-perfParts") parts = true;
+                if (args[i] == "-perfOutbreak") outbreak = true;
                 if (args[i] == "-perfSweep" && i + 1 < args.Length) sweep = float.Parse(args[i + 1], CultureInfo.InvariantCulture);
             }
             if (string.IsNullOrEmpty(spots)) return;
@@ -55,6 +59,7 @@ namespace Game.Util
             tour.m_Spots = spots;
             tour.m_Out = output;
             tour.m_Parts = parts;
+            tour.m_Outbreak = outbreak;
             tour.m_Sweep = sweep;
         }
 
@@ -70,6 +75,8 @@ namespace Game.Util
             }
             Debug.Log($"[PerfTour] island ready after {Time.realtimeSinceStartup - began:F1} s, {Screen.width}x{Screen.height}, {QualitySettings.names[QualitySettings.GetQualityLevel()]}");
             for (float t = 0f; t < 6f; t += 0.25f) { SkipCutscenes(); yield return new WaitForSecondsRealtime(0.25f); }
+
+            if (m_Outbreak) Services.Get<StoryState>().Set(StoryFlags.CctvSeen);
 
             bool first = true;
             foreach (string line in File.ReadAllLines(m_Spots))

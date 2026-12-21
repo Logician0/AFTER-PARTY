@@ -256,6 +256,8 @@ namespace Game.EditorTools
             locker.name = "Garage_MechanicLocker";
             locker.transform.SetParent(wing, false);
             locker.transform.localPosition = new Vector3(19.2f, k_FloorTop, 21.6f);
+            MeshFilter lockerBody = locker.GetComponentInChildren<MeshFilter>();
+            lockerBody.gameObject.AddComponent<BoxCollider>(); // takes the size of the mesh beside it
 
             foreach (var part in k_SuvParts)
             {

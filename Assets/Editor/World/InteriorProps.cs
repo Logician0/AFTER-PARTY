@@ -170,14 +170,29 @@ namespace Game.EditorTools.World
             }
             var lod = root.AddComponent<LODGroup>();
             lod.SetLODs(new[] { new LOD(size.magnitude > 1.5f ? 0.012f : 0.025f, new Renderer[] { renderer }) });
+            StaticEditorFlags flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic;
+            if (BouncesLight(size, Triangles(mesh))) flags |= StaticEditorFlags.ContributeGI;
             foreach (Transform t in root.GetComponentsInChildren<Transform>())
-                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags);
 
             Directory.CreateDirectory(k_Prefabs);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{k_Prefabs}/{id}.prefab");
             Object.DestroyImmediate(root);
             s_Built[id] = prefab;
             return prefab;
+        }
+
+        /// <summary>
+        /// Whether a piece takes part in the light bake (B-053). Every piece receives the baked light; only the large and
+        /// simple ones change it enough to see, and the detailed rest would fill the memory.
+        /// </summary>
+        internal static bool BouncesLight(Vector3 size, long triangles) => Mathf.Max(size.x, size.y, size.z) >= 1.2f && triangles <= 6000;
+
+        static long Triangles(Mesh mesh)
+        {
+            long indices = 0;
+            for (int i = 0; i < mesh.subMeshCount; i++) indices += mesh.GetIndexCount(i);
+            return indices / 3;
         }
 
         /// <summary>The mesh of an FBX, imported without its materials.</summary>

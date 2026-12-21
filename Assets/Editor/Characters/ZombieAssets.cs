@@ -122,12 +122,14 @@ namespace Game.EditorTools.Characters
             return definition;
         }
 
-        static void ConfigureHumanoid(string path, bool animations)
+        /// <summary>Humanoid import of a body or of a file with clips. source: the avatar to read the clips with, null for the file's own.</summary>
+        internal static void ConfigureHumanoid(string path, bool animations, Avatar source = null)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (importer == null) throw new FileNotFoundException("[ZombieAssets] Missing " + path + " (run tools/art/blender_humans.py)");
             importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.avatarSetup = source == null ? ModelImporterAvatarSetup.CreateFromThisModel : ModelImporterAvatarSetup.CopyFromOther;
+            importer.sourceAvatar = source;
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
             importer.importBlendShapes = false;
             importer.importAnimation = animations;
@@ -150,6 +152,7 @@ namespace Game.EditorTools.Characters
                 }).ToArray();
             }
             importer.SaveAndReimport();
+            if (source != null) return;
             Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
             if (avatar == null || !avatar.isValid || !avatar.isHuman)
                 throw new System.Exception($"[ZombieAssets] {path}: humanoid avatar failed (valid {avatar != null && avatar.isValid})");

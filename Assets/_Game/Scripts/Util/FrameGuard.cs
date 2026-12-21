@@ -14,7 +14,7 @@ namespace Game.Util
     public sealed class FrameGuard : MonoBehaviour
     {
         /// <summary>Above this mean frame time in ms it takes a step down; it steps up only if that is expected to stay under k_Easy.</summary>
-        public const float k_Slow = 29f, k_Easy = 25f;
+        public const float k_Slow = 27f, k_Easy = 24f;
 
         /// <summary>The steps from full quality down: distance of the detailed shapes, size of the picture, expected share of the frame time.</summary>
         public static readonly (float detail, float scale, float cost)[] k_Steps =

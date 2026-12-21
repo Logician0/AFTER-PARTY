@@ -26,6 +26,9 @@ namespace Game.EditorTools.Pipeline
         /// <summary>Stops of exposure added inside: URP has no eye adaptation, so rooms lit only by bounce read black.</summary>
         const float k_InteriorExposure = 1.7f;
 
+        /// <summary>Texture sizes are halved this many times during the bake.</summary>
+        const int k_BakeTextureLimit = 3;
+
         [MenuItem("Game/World/Bake Interior Lighting")]
         public static void BakeIsland()
         {
@@ -33,7 +36,17 @@ namespace Game.EditorTools.Pipeline
             Scene scene = EditorSceneManager.OpenScene(k_IslandScene, OpenSceneMode.Single);
             int buildings = Prepare();
             var timer = System.Diagnostics.Stopwatch.StartNew();
-            if (!Lightmapping.Bake()) throw new System.Exception("[InteriorLighting] Bake failed");
+            // Small textures while baking: bounce light and 64 pixel reflections need no detail, the memory does matter (B-053).
+            int textureLimit = QualitySettings.globalTextureMipmapLimit;
+            QualitySettings.globalTextureMipmapLimit = k_BakeTextureLimit;
+            try
+            {
+                if (!Lightmapping.Bake()) throw new System.Exception("[InteriorLighting] Bake failed");
+            }
+            finally
+            {
+                QualitySettings.globalTextureMipmapLimit = textureLimit;
+            }
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.DeleteAsset(k_Folder + "/APV_Island.CellSupportData.bytes"); // editor debug view data only
             Debug.Log($"[InteriorLighting] baked {buildings} buildings in {timer.Elapsed.TotalSeconds:F0} s");
@@ -73,7 +86,7 @@ namespace Game.EditorTools.Pipeline
             settings.indirectSampleCount = 256;
             settings.environmentSampleCount = 256;
             settings.maxBounces = 3;
-            settings.lightmapResolution = 2f;
+            settings.lightmapResolution = 0.5f; // nothing receives a lightmap; this only sizes the colour maps the bounce is read from
             settings.autoGenerate = false;
             Lightmapping.lightingSettings = settings;
 

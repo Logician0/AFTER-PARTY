@@ -44,6 +44,7 @@ case "$CMD" in
   mansion)   run -quit -executeMethod Game.EditorTools.MansionSliceBuilder.Build ;;
   island-preview) run -quit -executeMethod Game.EditorTools.World.IslandPreview.Write ;;
   zombies)   run -quit -executeMethod Game.EditorTools.Characters.ZombieAssets.Build ;;  # character roster (D-135)
+  crawler)   run -quit -executeMethod Game.EditorTools.Characters.CrawlerAssets.Build ;;  # the crawling zombies' animator (D-168)
   doctor)    run -quit -executeMethod Game.EditorTools.Characters.DoctorAssets.Build ;;  # infected doctor with live coat (D-162)
   adrian)    run -quit -executeMethod Game.EditorTools.Characters.AdrianAssets.Build ;;  # playable Adrian in third person (D-163)
   hero)      run -quit -executeMethod Game.EditorTools.Characters.HeroAssets.Build ;;  # the playable character, test scene (D-164)
@@ -60,6 +61,7 @@ case "$CMD" in
   mansion-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureMansion ;;  # needs graphics
   animal-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureAnimalsAndVehicles ;;  # D-138, needs graphics
   zombie-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureZombies ;;  # needs graphics
+  crawler-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureCrawlers ;;  # D-168, needs graphics
   city-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureCity ;;  # D-146, needs graphics
   mountain-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureMountain ;;  # D-154, needs graphics
   land-shots) "$UNITY" -batchmode -projectPath "$PROJ" -logFile "$LOG" -quit -executeMethod Game.EditorTools.World.WorldScreenshots.CaptureLand ;;  # D-155, needs graphics
@@ -75,7 +77,7 @@ CODE=$?
 set -e
 
 # Surface compile errors and our own log lines.
-grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|\[WalkAudit\]|\[MapBuilder\]|\[DoctorAssets\]|Scripts have compiler errors" "$LOG" | awk '!seen[$0]++' | tail -80 || true
+grep -E "error CS[0-9]+|\[BuildTools\]|\[QualityTierSetup\]|\[MansionSliceBuilder\]|\[IslandPreview\]|\[WorldBuilder\]|\[WorldScreenshots\]|\[InteriorLighting\]|\[WalkAudit\]|\[MapBuilder\]|\[DoctorAssets\]|\[CrawlerAssets\]|Scripts have compiler errors" "$LOG" | awk '!seen[$0]++' | tail -80 || true
 case "$CMD" in test-*)
   [[ "$CMD" == test-edit ]] && RESULT="$PROJ/TestResults/edit.xml"
   [[ "$CMD" == test-play ]] && RESULT="$PROJ/TestResults/play.xml"
