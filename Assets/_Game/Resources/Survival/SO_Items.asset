@@ -1,0 +1,424 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2175131d951c75de4ea58bdd080a2c3, type: 3}
+  m_Name: SO_Items
+  m_EditorClassIdentifier: Game.Runtime::Game.Inventory.ItemCatalogue
+  m_BagSlots: 24
+  m_BagWeight: 30
+  m_Items:
+  - Id: canned_food
+    Name: Canned food
+    Description: "Keeps for years. Fine cold, better in a hot meal."
+    Category: 0
+    StackSize: 6
+    Weight: 0.4
+    Food: 30
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: snack_bar
+    Name: Snack bar
+    Description: "Small, sweet and still wrapped."
+    Category: 0
+    StackSize: 10
+    Weight: 0.06
+    Food: 12
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: fresh_fruit
+    Name: Fresh fruit
+    Description: "Juicy. Helps a little against thirst too."
+    Category: 0
+    StackSize: 8
+    Weight: 0.2
+    Food: 12
+    Water: 8
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: vegetables
+    Name: Vegetables
+    Description: "Good raw, better cooked."
+    Category: 0
+    StackSize: 8
+    Weight: 0.25
+    Food: 10
+    Water: 4
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: hot_meal
+    Name: Hot meal
+    Description: "A proper cooked meal."
+    Category: 0
+    StackSize: 4
+    Weight: 0.6
+    Food: 65
+    Water: 15
+    Health: 5
+    AmmoId: 
+    AmmoCount: 0
+  - Id: bottled_water
+    Name: Bottled water
+    Description: "Clean and safe to drink."
+    Category: 1
+    StackSize: 6
+    Weight: 0.5
+    Food: 0
+    Water: 40
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: soda
+    Name: Soda
+    Description: "Warm and flat, but it is a drink."
+    Category: 1
+    StackSize: 6
+    Weight: 0.35
+    Food: 5
+    Water: 22
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: dirty_water
+    Name: Dirty water
+    Description: "Boil or filter it first. Drinking it makes you sick."
+    Category: 1
+    StackSize: 6
+    Weight: 0.5
+    Food: 0
+    Water: 25
+    Health: -8
+    AmmoId: 
+    AmmoCount: 0
+  - Id: bandage
+    Name: Bandage
+    Description: "Clean cloth for a wound."
+    Category: 2
+    StackSize: 10
+    Weight: 0.05
+    Food: 0
+    Water: 0
+    Health: 25
+    AmmoId: 
+    AmmoCount: 0
+  - Id: medkit
+    Name: Medkit
+    Description: "Everything for a bad wound."
+    Category: 2
+    StackSize: 3
+    Weight: 0.6
+    Food: 0
+    Water: 0
+    Health: 70
+    AmmoId: 
+    AmmoCount: 0
+  - Id: painkillers
+    Name: Painkillers
+    Description: "Takes the edge off."
+    Category: 2
+    StackSize: 10
+    Weight: 0.03
+    Food: 0
+    Water: 0
+    Health: 15
+    AmmoId: 
+    AmmoCount: 0
+  - Id: cloth
+    Name: Cloth
+    Description: "Torn sheets and clothes."
+    Category: 3
+    StackSize: 20
+    Weight: 0.05
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: antiseptic
+    Name: Antiseptic
+    Description: "Cleans wounds. Part of a medkit."
+    Category: 3
+    StackSize: 10
+    Weight: 0.1
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: scrap_metal
+    Name: Scrap metal
+    Description: "Bits of metal worth keeping."
+    Category: 3
+    StackSize: 20
+    Weight: 0.2
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: plastic
+    Name: Plastic
+    Description: "Bottles and wrapping."
+    Category: 3
+    StackSize: 20
+    Weight: 0.05
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: charcoal
+    Name: Charcoal
+    Description: "Burns well and cleans water."
+    Category: 3
+    StackSize: 20
+    Weight: 0.05
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: gunpowder
+    Name: Gunpowder
+    Description: "Keep it dry."
+    Category: 3
+    StackSize: 20
+    Weight: 0.05
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: water_filter
+    Name: Water filter
+    Description: "Good for one batch of dirty water."
+    Category: 3
+    StackSize: 5
+    Weight: 0.2
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: ammo_box_9mm
+    Name: 9mm rounds
+    Description: "A box of ten. Use it to load your pistol reserve."
+    Category: 4
+    StackSize: 6
+    Weight: 0.12
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: ammo_9mm
+    AmmoCount: 10
+  - Id: access_card
+    Name: Access card
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: cabinet_key
+    Name: Cabinet key
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: cage_key
+    Name: Cage key
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: hotel_food
+    Name: Box of food
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: hotel_medicine
+    Name: First aid supplies
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: hotel_water
+    Name: Water bottles
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: radio
+    Name: Radio
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv01_key_fob
+    Name: Key fob
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv02_battery
+    Name: Replacement battery
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv03_fuel_can
+    Name: Fuel can
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv04_spare_wheel
+    Name: Spare wheel
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv05_jack
+    Name: Jack
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv06_lug_toolkit
+    Name: Lug toolkit
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv07_coolant
+    Name: Coolant container
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv08_fuse
+    Name: Replacement fuse
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv09_repair_kit
+    Name: Repair kit
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: suv10_ignition_module
+    Name: Ignition module
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0
+  - Id: vip_key_card
+    Name: VIP key card
+    Description: ""
+    Category: 5
+    StackSize: 1
+    Weight: 0
+    Food: 0
+    Water: 0
+    Health: 0
+    AmmoId: 
+    AmmoCount: 0

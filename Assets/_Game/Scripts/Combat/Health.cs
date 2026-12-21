@@ -38,5 +38,8 @@ namespace Game.Combat
         public void Heal(float amount) => Pool.Heal(amount);
 
         public void ResetFull() => Pool.Reset();
+
+        /// <summary>Puts a saved value back without raising events (loading).</summary>
+        public void Restore(float value) => Pool.Restore(value);
     }
 }

@@ -1,0 +1,356 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 522512810c767e3893ee867cf53630c9, type: 3}
+  m_Name: SO_Loot
+  m_EditorClassIdentifier: Game.Runtime::Game.Inventory.LootTables
+  m_Tables:
+  - Id: kitchen
+    EmptyChance: 0.15
+    Rolls: 3
+    Entries:
+    - Id: canned_food
+      Min: 1
+      Max: 2
+      Weight: 5
+    - Id: snack_bar
+      Min: 1
+      Max: 2
+      Weight: 3
+    - Id: vegetables
+      Min: 1
+      Max: 2
+      Weight: 4
+    - Id: fresh_fruit
+      Min: 1
+      Max: 2
+      Weight: 3
+    - Id: bottled_water
+      Min: 1
+      Max: 2
+      Weight: 4
+    - Id: dirty_water
+      Min: 1
+      Max: 2
+      Weight: 3
+    - Id: plastic
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: charcoal
+      Min: 1
+      Max: 1
+      Weight: 1
+  - Id: drinks
+    EmptyChance: 0.1
+    Rolls: 2
+    Entries:
+    - Id: soda
+      Min: 1
+      Max: 3
+      Weight: 4
+    - Id: bottled_water
+      Min: 1
+      Max: 2
+      Weight: 4
+    - Id: snack_bar
+      Min: 1
+      Max: 3
+      Weight: 3
+  - Id: medical
+    EmptyChance: 0.1
+    Rolls: 3
+    Entries:
+    - Id: bandage
+      Min: 1
+      Max: 2
+      Weight: 5
+    - Id: painkillers
+      Min: 1
+      Max: 2
+      Weight: 5
+    - Id: antiseptic
+      Min: 1
+      Max: 1
+      Weight: 4
+    - Id: medkit
+      Min: 1
+      Max: 1
+      Weight: 1
+  - Id: bathroom
+    EmptyChance: 0.4
+    Rolls: 2
+    Entries:
+    - Id: painkillers
+      Min: 1
+      Max: 1
+      Weight: 3
+    - Id: antiseptic
+      Min: 1
+      Max: 1
+      Weight: 2
+    - Id: cloth
+      Min: 1
+      Max: 2
+      Weight: 4
+    - Id: dirty_water
+      Min: 1
+      Max: 2
+      Weight: 3
+  - Id: cabinet
+    EmptyChance: 0.35
+    Rolls: 2
+    Entries:
+    - Id: cloth
+      Min: 1
+      Max: 3
+      Weight: 5
+    - Id: snack_bar
+      Min: 1
+      Max: 1
+      Weight: 2
+    - Id: painkillers
+      Min: 1
+      Max: 1
+      Weight: 2
+    - Id: plastic
+      Min: 1
+      Max: 2
+      Weight: 3
+    - Id: ammo_box_9mm
+      Min: 1
+      Max: 1
+      Weight: 0.5
+  - Id: locker
+    EmptyChance: 0.25
+    Rolls: 2
+    Entries:
+    - Id: cloth
+      Min: 1
+      Max: 3
+      Weight: 4
+    - Id: bandage
+      Min: 1
+      Max: 1
+      Weight: 2
+    - Id: bottled_water
+      Min: 1
+      Max: 1
+      Weight: 2
+    - Id: snack_bar
+      Min: 1
+      Max: 2
+      Weight: 3
+    - Id: gunpowder
+      Min: 1
+      Max: 2
+      Weight: 1
+    - Id: ammo_box_9mm
+      Min: 1
+      Max: 1
+      Weight: 1
+  - Id: tools
+    EmptyChance: 0.2
+    Rolls: 3
+    Entries:
+    - Id: scrap_metal
+      Min: 1
+      Max: 4
+      Weight: 5
+    - Id: plastic
+      Min: 1
+      Max: 3
+      Weight: 3
+    - Id: charcoal
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: gunpowder
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: cloth
+      Min: 1
+      Max: 2
+      Weight: 2
+  - Id: box
+    EmptyChance: 0.3
+    Rolls: 2
+    Entries:
+    - Id: canned_food
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: scrap_metal
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: plastic
+      Min: 1
+      Max: 3
+      Weight: 3
+    - Id: cloth
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: bottled_water
+      Min: 1
+      Max: 2
+      Weight: 2
+  - Id: rubbish
+    EmptyChance: 0.4
+    Rolls: 2
+    Entries:
+    - Id: plastic
+      Min: 1
+      Max: 3
+      Weight: 4
+    - Id: cloth
+      Min: 1
+      Max: 2
+      Weight: 2
+    - Id: scrap_metal
+      Min: 1
+      Max: 1
+      Weight: 2
+    - Id: dirty_water
+      Min: 1
+      Max: 1
+      Weight: 2
+  m_Props:
+  - ObjectName: Kitchen_Counter
+    Label: Kitchen counter
+    Loot: kitchen
+    Station: kitchen
+  - ObjectName: kitchen_unit
+    Label: Kitchen
+    Loot: kitchen
+    Station: kitchen
+  - ObjectName: fridge
+    Label: Fridge
+    Loot: kitchen
+    Station: 
+  - ObjectName: electric_stove
+    Label: Stove
+    Loot: 
+    Station: kitchen
+  - ObjectName: stone_fire_pit
+    Label: Fire pit
+    Loot: 
+    Station: kitchen
+  - ObjectName: food_cart
+    Label: Food cart
+    Loot: kitchen
+    Station: kitchen
+  - ObjectName: shop_fridge
+    Label: Fridge
+    Loot: drinks
+    Station: 
+  - ObjectName: vending_machine
+    Label: Vending machine
+    Loot: drinks
+    Station: 
+  - ObjectName: medical_box
+    Label: Medical box
+    Loot: medical
+    Station: 
+  - ObjectName: vanity_basin
+    Label: Vanity
+    Loot: bathroom
+    Station: 
+  - ObjectName: Supply_Shelf
+    Label: Supply shelf
+    Loot: box
+    Station: 
+  - ObjectName: Office_Desk
+    Label: Desk
+    Loot: cabinet
+    Station: 
+  - ObjectName: Security_Desk
+    Label: Desk
+    Loot: locker
+    Station: 
+  - ObjectName: Garage_Shelf
+    Label: Shelf
+    Loot: tools
+    Station: workbench
+  - ObjectName: locker_row
+    Label: Lockers
+    Loot: locker
+    Station: 
+  - ObjectName: drawer_cabinet
+    Label: Drawers
+    Loot: cabinet
+    Station: 
+  - ObjectName: painted_wooden_cabinet
+    Label: Cabinet
+    Loot: cabinet
+    Station: 
+  - ObjectName: painted_wooden_nightstand
+    Label: Nightstand
+    Loot: cabinet
+    Station: 
+  - ObjectName: modern_wooden_cabinet
+    Label: Cabinet
+    Loot: cabinet
+    Station: 
+  - ObjectName: chinese_cabinet
+    Label: Cabinet
+    Loot: cabinet
+    Station: 
+  - ObjectName: vintage_cabinet_01
+    Label: Cabinet
+    Loot: cabinet
+    Station: 
+  - ObjectName: GothicCabinet_01
+    Label: Cabinet
+    Loot: cabinet
+    Station: 
+  - ObjectName: steel_frame_shelves_01
+    Label: Shelves
+    Loot: box
+    Station: 
+  - ObjectName: steel_frame_shelves_02
+    Label: Shelves
+    Loot: box
+    Station: 
+  - ObjectName: Garage_Workbench
+    Label: Workbench
+    Loot: tools
+    Station: workbench
+  - ObjectName: Workshop_Bench
+    Label: Workbench
+    Loot: tools
+    Station: workbench
+  - ObjectName: Kitchen_Island
+    Label: Kitchen island
+    Loot: kitchen
+    Station: kitchen
+  - ObjectName: tool_cart
+    Label: Tool cart
+    Loot: tools
+    Station: workbench
+  - ObjectName: bench_vice_01
+    Label: Workbench
+    Loot: 
+    Station: workbench
+  - ObjectName: cardboard_box_01
+    Label: Box
+    Loot: box
+    Station: 
+  - ObjectName: wooden_crate_01
+    Label: Crate
+    Loot: box
+    Station: 
+  - ObjectName: trashbag
+    Label: Rubbish bag
+    Loot: rubbish
+    Station: 

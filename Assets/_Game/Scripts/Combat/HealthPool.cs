@@ -31,5 +31,8 @@ namespace Game.Combat
         }
 
         public void Reset() => Current = Max;
+
+        /// <summary>Puts a saved value back; a loaded player is always alive.</summary>
+        public void Restore(float value) => Current = Mathf.Clamp(value, 1f, Max);
     }
 }

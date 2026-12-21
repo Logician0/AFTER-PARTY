@@ -4,6 +4,7 @@ using Game.Core;
 using Game.Inventory;
 using Game.Player;
 using Game.Story;
+using Game.Survival;
 using Game.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -98,7 +99,17 @@ namespace Game.Save
                     foreach (WeaponDefinition w in weapons.Owned) if (w != null && !string.IsNullOrEmpty(w.Id)) data.Weapons.Add(w.Id);
                     foreach (KeyValuePair<string, int> pair in weapons.Reserves) data.Ammo.Add(new IdCount(pair.Key, pair.Value));
                 }
+                if (m_Player.TryGetComponent(out Health health) && m_Player.TryGetComponent(out PlayerVitals vitals))
+                {
+                    data.HasVitals = true;
+                    float least = health.IsDead ? vitals.Tuning.RespawnLevel : 0f; // a save made while dead loads like a respawn
+                    data.Health = health.IsDead ? health.Max : health.Current;
+                    data.Food = Mathf.Max(vitals.Food, least);
+                    data.Water = Mathf.Max(vitals.Water, least);
+                }
             }
+            foreach (DroppedItem drop in DroppedItem.All)
+                data.Dropped.Add(new SavedDrop { Id = drop.Stack.Id, Count = drop.Stack.Count, Position = drop.Ground });
             LastSave = data;
             if (WriteToDisk)
             {
@@ -108,7 +119,6 @@ namespace Game.Save
             return data;
         }
 
-        /// <summary>Reloads the scene and applies the given save (default: the slot on disk, else the last save).</summary>
         DrivableVehicle m_LastVehicle;
 
         void LateUpdate()
@@ -123,10 +133,15 @@ namespace Game.Save
             return null;
         }
 
+        /// <summary>Reloads the scene and applies the given save (default: the slot on disk, else the last save).</summary>
         public void Load(SaveData data = null)
         {
             data ??= (WriteToDisk ? SaveFiles.Read() : null) ?? LastSave;
-            if (data == null) return;
+            if (data == null)
+            {
+                GameEvents.RaiseNotice("There is no saved game to load");
+                return;
+            }
             Pending = data;
             SceneManager.LoadScene(string.IsNullOrEmpty(data.Scene) ? gameObject.scene.name : data.Scene, LoadSceneMode.Single);
         }
@@ -164,6 +179,17 @@ namespace Game.Save
                 }
                 foreach (IdCount ammo in data.Ammo) weapons.AddAmmo(ammo.Id, ammo.Count - weapons.Reserve(ammo.Id));
             }
+
+            if (data.HasVitals)
+            {
+                if (m_Player.TryGetComponent(out Health health)) health.Restore(data.Health);
+                if (m_Player.TryGetComponent(out PlayerVitals vitals)) vitals.Restore(data.Food, data.Water);
+            }
+            foreach (SavedDrop drop in data.Dropped) DroppedItem.Spawn(new ItemStack(drop.Id, drop.Count), drop.Position);
+            // Items that no longer fit (a bag made smaller since the save) lie at the player's feet instead of being lost.
+            if (Items() is { } bag)
+                foreach (IdCount item in data.Items)
+                    DroppedItem.Spawn(new ItemStack(item.Id, item.Count - bag.Count(item.Id)), data.Position);
         }
     }
 }

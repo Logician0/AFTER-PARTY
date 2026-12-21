@@ -59,3 +59,8 @@ Every `TODO` in code has a line here (rule 7). Post v1.0 ideas are in Bible Part
 | B-055 | 2026-12-20 | Player animations: replace the Quaternius clips with Mixamo ones on the new character (idle variants, walk, jog, run, sprint, strafe, backward, turns, crouch, jump, land); the Owner downloads them with an Adobe sign in. Then write ANIMATION_REQUIREMENTS.md and the animation manifest from the final clip list. |
 | B-056 | 2026-12-20 | Put the third person player on the island and in the mansion at the next rebuild the Owner asks for (D-163). |
 | B-057 | 2026-12-20 | Adrian (D-163) stays in the project as a second character model; decide whether he is kept. His face has a faint seam across the nose at the reduced detail level. |
+| B-058 | 2026-12-21 | Death leaves a backpack with part of the bag at the place of death (Bible 10); now the player keeps everything (D-165). |
+| B-059 | 2026-12-21 | `Garage_MechanicLocker` in the mansion has no collider, so it cannot be searched; give it one at the next mansion rebuild. |
+| B-060 | 2026-12-21 | Weapon magazines are not saved, so a load fills them up. Needs a small hook in `PlayerWeapons` (character work owns that file now). |
+| B-061 | 2026-12-21 | Give the third person player the survival loop: `PlayerItems` starts it only for `FirstPersonController`; `ThirdPersonController` has its own InputLocked and no bag. |
+| B-062 | 2026-12-21 | Item models: dropped stacks are plain boxes, slots have colours instead of icons. |

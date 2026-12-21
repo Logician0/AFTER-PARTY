@@ -47,7 +47,11 @@ namespace Game.Inventory
         public void Interact(GameObject interactor)
         {
             if (!CanInteract(interactor) || !Unlocked) return;
-            interactor.GetComponent<PlayerItems>().Bag.Add(m_ItemId, m_Amount);
+            if (!interactor.GetComponent<PlayerItems>().Bag.TryAdd(m_ItemId, m_Amount))
+            {
+                GameEvents.RaiseNotice("Your bag is full");
+                return;
+            }
             StoryState state = Services.Get<StoryState>();
             if (state != null)
             {

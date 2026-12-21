@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b592eab89553c3fbd0c16ad905d70f6, type: 3}
+  m_Name: SO_Recipes
+  m_EditorClassIdentifier: Game.Runtime::Game.Crafting.RecipeBook
+  m_Recipes:
+  - Id: bandage
+    Name: 
+    Output:
+      Id: bandage
+      Count: 1
+    Ingredients:
+    - Id: cloth
+      Count: 2
+    Station: 
+    RequiredFlag: 
+  - Id: medkit
+    Name: 
+    Output:
+      Id: medkit
+      Count: 1
+    Ingredients:
+    - Id: bandage
+      Count: 2
+    - Id: antiseptic
+      Count: 1
+    - Id: painkillers
+      Count: 1
+    Station: 
+    RequiredFlag: 
+  - Id: hot_meal
+    Name: 
+    Output:
+      Id: hot_meal
+      Count: 1
+    Ingredients:
+    - Id: canned_food
+      Count: 1
+    - Id: vegetables
+      Count: 1
+    - Id: bottled_water
+      Count: 1
+    Station: kitchen
+    RequiredFlag: 
+  - Id: boiled_water
+    Name: Boiled water
+    Output:
+      Id: bottled_water
+      Count: 1
+    Ingredients:
+    - Id: dirty_water
+      Count: 1
+    Station: kitchen
+    RequiredFlag: 
+  - Id: water_filter
+    Name: 
+    Output:
+      Id: water_filter
+      Count: 1
+    Ingredients:
+    - Id: plastic
+      Count: 1
+    - Id: charcoal
+      Count: 1
+    - Id: cloth
+      Count: 1
+    Station: workbench
+    RequiredFlag: 
+  - Id: filtered_water
+    Name: Filtered water
+    Output:
+      Id: bottled_water
+      Count: 3
+    Ingredients:
+    - Id: dirty_water
+      Count: 3
+    - Id: water_filter
+      Count: 1
+    Station: 
+    RequiredFlag: 
+  - Id: ammo_9mm
+    Name: 
+    Output:
+      Id: ammo_box_9mm
+      Count: 1
+    Ingredients:
+    - Id: gunpowder
+      Count: 1
+    - Id: scrap_metal
+      Count: 2
+    Station: workbench
+    RequiredFlag: weaponUnlocked
