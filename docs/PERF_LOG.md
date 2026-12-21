@@ -81,3 +81,10 @@ Budgets (Medium, 16.6 ms): CPU main 8 ms, render 6 ms, physics 1.5 ms, AI 1.5 ms
 ## 2026-12-20: third person player (D-163, D-164)
 * Animation test scene, scripted run of about 17 s at 60 frames: worst frame 3.6 ms in the editor on the Mac mini M4 (includes filming). Not measured in a player build.
 * Player character detail levels 310,000, 60,000 and 15,000 triangles; four 2K textures. Hero art folder about 55 MB (model 16 MB, idle source 25 MB).
+
+## 2026-12-21 The app "After the Party" (D-166)
+* Mac mini M4, 16 GB, 1920 x 1080 window, `-perfTour` at 8 spots standing and walking plus one drive (`Logs/perf_app`).
+* Mean frame: thickest jungle 21 to 28 ms (36 to 47 fps), stormy meadow 25 ms, villas 18 to 23 ms, city 12 ms, golf resort 10 to 12 ms, snow mountain 13 to 15 ms, city drive 14 ms.
+* One frame of about 8,000 took longer than 33 ms: 99.5 ms in the city drive. The picture went down to 0.90 size at two jungle spots while walking.
+* Memory 2.0 to 2.3 GB. App 2035 MB, built in 25 min. Play ready about 50 s after the very first start, Test and Explore about 15 s on a later start. Loading is much slower while the window is not in front.
+* Not measured: fights with many zombies, flying fast over the island, a Windows PC.
